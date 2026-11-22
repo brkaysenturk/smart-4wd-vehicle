@@ -1,0 +1,119 @@
+#ifndef SMART_4WD_RF_PROTOCOL_H
+#define SMART_4WD_RF_PROTOCOL_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define RF_PACKET_MAGIC     0xA5U
+#define RF_FLAG_CALIBRATED  0x01U
+
+/**
+ * Eldiven Buton 1 ile secilen 4 sabit calisma modu.
+ */
+typedef enum
+{
+    MODE_1_CRUISE = 1U,
+    MODE_2_JOYSTICK = 2U,
+    MODE_3_AUTONOMOUS = 3U,
+    MODE_4_PARALLEL_PARK = 4U
+} DriveMode_t;
+
+/**
+ * nRF24L01+ 2.4 GHz uzerinden gonderilen 11 byte hizalanmis RF veri paketi.
+ * 32 byte FIFO sinirinin altinda olup paket kaybi tespiti icin seq_num tasir.
+ */
+#pragma pack(push, 1)
+typedef struct __attribute__((packed))
+{
+    uint8_t magic;              /* Baslangic bayti: 0xA5 */
+    uint16_t seq_num;           /* Artan paket sayaci */
+    uint8_t mode;               /* DriveMode_t (1..4) */
+    uint8_t cruise_speed_pct;   /* Mod 1 sabit hiz yuzdesi (0..100) */
+    int16_t pitch_deg_x10;      /* Eldiven Pitch acisi (0.1 derece birimi) */
+    int16_t roll_deg_x10;       /* Eldiven Roll acisi (0.1 derece birimi) */
+    uint8_t flags;              /* Bit 0: Kalibrasyon tamam bayragi */
+    uint8_t checksum;           /* Ilk 10 byte XOR + sabit salt dogrulama */
+} RfControlPacket_t;
+#pragma pack(pop)
+
+/**
+ * Paket saglama toplamini (checksum) hesaplar.
+ */
+static inline uint8_t RfProtocol_ComputeChecksum(const RfControlPacket_t *pkt)
+{
+    const uint8_t *raw = (const uint8_t *)pkt;
+    uint8_t x = 0x5AU;
+    uint8_t i;
+    for (i = 0U; i < (uint8_t)(sizeof(RfControlPacket_t) - 1U); ++i)
+    {
+        x ^= raw[i];
+    }
+    return x;
+}
+
+/**
+ * Verilen parametrelerden gecerli bir RF paketi olusturur ve checksum yazar.
+ */
+static inline void RfProtocol_Pack(RfControlPacket_t *pkt, uint16_t seq_num, DriveMode_t mode,
+                                   uint8_t cruise_speed_pct, float pitch_deg, float roll_deg,
+                                   uint8_t flags)
+{
+    int32_t pitch_scaled;
+    int32_t roll_scaled;
+
+    if (pkt == 0)
+    {
+        return;
+    }
+
+    if (pitch_deg > 90.0f) { pitch_deg = 90.0f; }
+    if (pitch_deg < -90.0f) { pitch_deg = -90.0f; }
+    if (roll_deg > 90.0f) { roll_deg = 90.0f; }
+    if (roll_deg < -90.0f) { roll_deg = -90.0f; }
+
+    pitch_scaled = (int32_t)(pitch_deg * 10.0f + (pitch_deg >= 0.0f ? 0.5f : -0.5f));
+    roll_scaled = (int32_t)(roll_deg * 10.0f + (roll_deg >= 0.0f ? 0.5f : -0.5f));
+
+    pkt->magic = RF_PACKET_MAGIC;
+    pkt->seq_num = seq_num;
+    pkt->mode = (uint8_t)mode;
+    pkt->cruise_speed_pct = cruise_speed_pct;
+    pkt->pitch_deg_x10 = (int16_t)pitch_scaled;
+    pkt->roll_deg_x10 = (int16_t)roll_scaled;
+    pkt->flags = flags;
+    pkt->checksum = RfProtocol_ComputeChecksum(pkt);
+}
+
+/**
+ * Gelen paketin magic, mod araligi, hiz araligi ve checksum alanlarini dogrular.
+ */
+static inline bool RfProtocol_Validate(const RfControlPacket_t *pkt)
+{
+    if (pkt == 0)
+    {
+        return false;
+    }
+    if (pkt->magic != RF_PACKET_MAGIC)
+    {
+        return false;
+    }
+    if (pkt->mode < (uint8_t)MODE_1_CRUISE || pkt->mode > (uint8_t)MODE_4_PARALLEL_PARK)
+    {
+        return false;
+    }
+    if (pkt->cruise_speed_pct > 100U)
+    {
+        return false;
+    }
+    return pkt->checksum == RfProtocol_ComputeChecksum(pkt);
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SMART_4WD_RF_PROTOCOL_H */
