@@ -1,0 +1,93 @@
+"""firmware/common/config.h ile birebir senkronize merkezi konfigurasyon (SSOT)."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class TimingConfig:
+    glove_calib_duration_ms: int = 1000
+    imu_sample_period_ms: int = 10
+    rf_tx_period_ms: int = 20
+    failsafe_timeout_ms: int = 500
+    ultrasonic_period_ms: int = 40
+    control_loop_period_ms: int = 10
+    oled_refresh_period_ms: int = 100
+    btn_debounce_ms: int = 35
+    selftest_step_ms: int = 220
+
+
+@dataclass(frozen=True)
+class FilterConfig:
+    kf_imu_q_angle: float = 0.001
+    kf_imu_q_bias: float = 0.003
+    kf_imu_r_measure: float = 0.030
+    median_window_size: int = 5
+    us_min_valid_cm: float = 2.0
+    us_max_valid_cm: float = 400.0
+    kf_dist_q_pos: float = 0.25
+    kf_dist_q_vel: float = 2.00
+    kf_dist_r_meas: float = 4.00
+
+
+@dataclass(frozen=True)
+class ControlConfig:
+    adas_engage_dist_cm: float = 55.0
+    adas_ref_dist_cm: float = 20.0
+    adas_critical_dist_cm: float = 18.0
+    adas_kp: float = 2.40
+    adas_kd: float = 0.85
+    deadzone_pitch_deg: float = 12.0
+    deadzone_roll_deg: float = 12.0
+    max_tilt_deg: float = 45.0
+    expo_factor: float = 0.45
+    pwm_timer_period: int = 999
+    min_pwm: int = 320
+    max_pwm: int = 720
+    pwm_slew_rate_per_sec: float = 1800.0
+    cruise_speed_step_pct: int = 10
+    cruise_max_speed_pct: int = 100
+    park_led_green_cm: float = 50.0
+    park_led_yellow_cm: float = 25.0
+    park_beep_min_ms: int = 80
+    park_beep_max_ms: int = 700
+    reverse_beep_period_ms: int = 350
+    failsafe_beep_period_ms: int = 250
+    brake_light_hold_ms: int = 300
+
+
+@dataclass(frozen=True)
+class ModeConfig:
+    servo_angle_right_deg: int = 0
+    servo_angle_center_deg: int = 90
+    servo_angle_left_deg: int = 180
+    servo_min_pulse_us: int = 500
+    servo_max_pulse_us: int = 2400
+    auto_cruise_speed_pct: int = 50
+    auto_turn_speed_pct: int = 60
+    auto_obstacle_stop_cm: float = 32.0
+    auto_brake_wait_ms: int = 250
+    auto_servo_settle_ms: int = 320
+    auto_turn_duration_ms: int = 480
+    auto_reverse_escape_ms: int = 380
+    park_search_speed_pct: int = 38
+    park_maneuver_speed_pct: int = 52
+    park_side_wall_max_cm: float = 25.0
+    park_gap_min_depth_cm: float = 35.0
+    park_min_gap_time_ms: int = 900
+    park_t1_back_right_ms: int = 650
+    park_t2_back_straight_ms: int = 550
+    park_t3_back_left_ms: int = 650
+    park_t4_forward_align_ms: int = 300
+    rf_channel: int = 76
+    rf_payload_size: int = 11
+
+
+@dataclass(frozen=True)
+class VehicleConfig:
+    timing: TimingConfig = TimingConfig()
+    filters: FilterConfig = FilterConfig()
+    control: ControlConfig = ControlConfig()
+    modes: ModeConfig = ModeConfig()
+
+
+CONFIG = VehicleConfig()
