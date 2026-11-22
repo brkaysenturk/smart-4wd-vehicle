@@ -1,0 +1,18 @@
+cff-version: 1.2.1
+message: "If you use this software in your research, please cite it as below."
+title: "STM32F103 and nRF24L01+ Glove-Controlled Smart Autonomous 4WD Vehicle"
+authors:
+  - family-names: "Senturk"
+    given-names: "Berkay"
+    affiliation: "Yildiz Technical University"
+version: 1.0.0
+date-released: 2026-11-22
+license: MIT
+repository-code: "https://github.com/brkaysenturk/smart-4wd-vehicle"
+keywords:
+  - "stm32f103"
+  - "nrf24l01"
+  - "kalman-filter"
+  - "adas-braking"
+  - "autonomous-vehicle"
+  - "gesture-control"

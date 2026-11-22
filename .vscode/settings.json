@@ -1,0 +1,13 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.associations": {
+    "*.svg": "xml"
+  },
+  "editor.formatOnSave": true,
+  "terminal.integrated.env.windows": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "RUFF_NO_CACHE": "true",
+    "PIP_NO_CACHE_DIR": "1"
+  }
+}

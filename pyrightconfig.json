@@ -1,0 +1,10 @@
+{
+  "venvPath": ".",
+  "venv": "venv",
+  "extraPaths": [
+    ".",
+    "smart_4wd_vehicle"
+  ],
+  "reportMissingImports": "warning",
+  "typeCheckingMode": "basic"
+}

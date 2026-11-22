@@ -1,0 +1,41 @@
+# Operating System
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# STM32CubeIDE / Embedded Build Artifacts
+Debug/
+Release/
+build/
+*.bin
+*.elf
+*.hex
+*.map
+*.list
+*.o
+*.d
+*.exe
+
+# VSCode local state
+.vscode/*.log
+.vscode/.browse.c_cpp.db*
+
+# Logs & Scratch
+*.log
+logs/*.csv
+scratch/
+temp/
