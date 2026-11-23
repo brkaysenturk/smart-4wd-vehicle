@@ -1,4 +1,4 @@
-"""300 DPI Sinyal Isleme, ADAS Frenleme ve Durum Makinesi Dogrulama Grafikleri Ureticisi."""
+"""300 DPI Sinyal Isleme, Cift Yonlu ADAS, LM393 Senkronizasyon ve Durum Makinesi Grafikleri."""
 
 import math
 from pathlib import Path
@@ -20,6 +20,7 @@ from smart_4wd_vehicle import (
     RfControlPacket,
     UltrasonicPipeline,
     VehicleFSM,
+    WheelOdometry,
     apply_deadzone_and_expo,
     compute_adas_throttle_scale,
     map_norm_to_pwm,
@@ -43,7 +44,6 @@ def plot_fig1_imu_kalman_and_expo() -> None:
     acc_noisy = []
     kf_est = []
 
-    t = 0.0
     for step in range(400):
         t = step * 0.01
         true_deg = 28.0 * math.sin(2.0 * math.pi * 0.35 * t)
@@ -99,16 +99,16 @@ def plot_fig2_ultrasonic_median_kalman() -> None:
 
     d_true = 110.0
     for step in range(70):
-        t = step * 0.04
+        t = step * 0.06
         true_v = 32.0 if 10 <= step < 50 else 0.0
-        d_true = max(16.0, d_true - true_v * 0.04)
+        d_true = max(16.0, d_true - true_v * 0.06)
         raw = d_true + rng.gauss(0.0, 1.4)
         if step in (12, 33, 46):
             raw = 0.0
         elif step in (21, 40):
             raw = 310.0
 
-        st = pipe.step(raw, 0.04)
+        st = pipe.step(raw, 0.06)
         t_list.append(t)
         raw_list.append(min(160.0, raw))
         med_list.append(st.median_cm)
@@ -119,7 +119,7 @@ def plot_fig2_ultrasonic_median_kalman() -> None:
     axes[0].scatter(t_list, raw_list, color="#ef5350", s=16, alpha=0.75, label="Ham HC-SR04 (Spike dahil)")
     axes[0].plot(t_list, med_list, color="#fb8c00", linewidth=1.4, label="5-Orneklemli Medyan")
     axes[0].plot(t_list, kf_list, color="#1565c0", linewidth=2.0, label="1D Kalman Mesafe Kestirimi")
-    axes[0].set_title("HC-SR04 Medyan + 1D Kalman Mesafe ve Yaklasma Hizi Kestirimi")
+    axes[0].set_title("Cift HC-SR04 Medyan + 1D Kalman Mesafe ve Yaklasma Hizi Kestirimi")
     axes[0].set_ylabel("Mesafe (cm)")
     axes[0].grid(True, alpha=0.3)
     axes[0].legend(loc="upper right", fontsize=8)
@@ -149,9 +149,9 @@ def plot_fig3_pd_adas_braking() -> None:
     ax.axvline(CONFIG.control.adas_engage_dist_cm, color="#fb8c00", linestyle="--", label="ADAS Mudahale Esigi (55 cm)")
     ax.axvline(CONFIG.control.adas_critical_dist_cm, color="#424242", linestyle=":", linewidth=1.8, label="Kritik Blokaj Limiti (18 cm)")
     ax.invert_xaxis()
-    ax.set_title("Kapali Cevrim PD Tabanli ADAS Frenleme Tepkisi")
-    ax.set_xlabel("On Engel Mesafesi (cm) [Yaklasma Yonu ->]")
-    ax.set_ylabel("Izin Verilen Ileri Gaz Orani (%)")
+    ax.set_title("Cift Yonlu (On/Arka) Kapali Cevrim PD ADAS Frenleme Tepkisi")
+    ax.set_xlabel("Engel Mesafesi (cm) [Yaklasma Yonu ->]")
+    ax.set_ylabel("Izin Verilen Gaz Orani (%)")
     ax.grid(True, alpha=0.3)
     ax.legend(loc="lower left", fontsize=8)
 
@@ -161,39 +161,48 @@ def plot_fig3_pd_adas_braking() -> None:
 def plot_fig4_modes_and_failsafe() -> None:
     fsm = VehicleFSM(start_ms=0)
     mgr = GloveButtonManager()
+    odom = WheelOdometry()
     t_s = []
     pwm_l = []
+    pwm_r = []
     brake_led = []
     rev_led = []
-    state_code = []
 
-    for ms in range(0, 4500, 20):
-        if ms == 1300:
+    for ms in range(0, 4800, 20):
+        if ms == 1500:
             mgr.current_mode = DriveMode.MODE_1_CRUISE
             mgr.cruise_speed_pct = 0
-        elif ms == 1700:
+        elif ms == 1900:
             mgr.cruise_speed_pct = 50
-        elif ms == 2400:
+        elif ms == 2600:
             mgr.current_mode = DriveMode.MODE_2_JOYSTICK
 
-        if 1300 <= ms <= 3200:
-            pitch = -32.0 if ms >= 2400 else 0.0
+        if 1900 <= ms < 2600:
+            odom.on_pulse_isr(False, 1, ms * 1000)
+            odom.on_pulse_isr(True, 1, ms * 1000)
+            if (ms // 20) % 2 == 0:
+                odom.on_pulse_isr(True, 1, ms * 1000 + 5000)
+            odom.update(0.02)
+
+        if 1500 <= ms <= 3400:
+            pitch = -32.0 if ms >= 2600 else 0.0
             pkt = RfControlPacket(ms // 20, mgr.current_mode, mgr.cruise_speed_pct, pitch, 0.0)
             fsm.on_rf_packet(pkt, ms)
 
-        out = fsm.update(ms, 0.02, 85.0, 0.0)
+        out = fsm.update(ms, 0.02, 85.0, 0.0, 40.0, 5.0, odom)
         t_s.append(ms * 0.001)
         pwm_l.append(out.pwm_left)
+        pwm_r.append(out.pwm_right)
         brake_led.append(1 if out.brake_led_on else 0)
         rev_led.append(1 if out.reverse_led_on else 0)
-        state_code.append(int(out.sys_state))
 
     fig, axes = plt.subplots(2, 1, figsize=(10.5, 5.8), sharex=True)
-    axes[0].plot(t_s, pwm_l, color="#0d47a1", linewidth=1.8, label="Sol Motor PWM")
-    axes[0].axvspan(0.0, 1.1, color="#fff9c4", alpha=0.6, label="Boot Self-Test")
-    axes[0].axvspan(3.2, 3.7, color="#eceff1", alpha=0.8, label="500 ms Watchdog Penceresi")
-    axes[0].axvspan(3.7, 4.5, color="#ffcdd2", alpha=0.6, label="Failsafe (SINYAL YOK)")
-    axes[0].set_title("Bagimsiz Acilis, Mod 1 (%0 -> %50), Geri Vites ve 500 ms Failsafe Sekansi")
+    axes[0].plot(t_s, pwm_l, color="#0d47a1", linewidth=1.8, label="Sol Motor PWM (LM393 Sync)")
+    axes[0].plot(t_s, pwm_r, color="#00897b", linewidth=1.4, linestyle="--", label="Sag Motor PWM")
+    axes[0].axvspan(0.0, 1.32, color="#fff9c4", alpha=0.6, label="Sirali Cift Servo Self-Test")
+    axes[0].axvspan(3.4, 3.9, color="#eceff1", alpha=0.8, label="500 ms Watchdog Penceresi")
+    axes[0].axvspan(3.9, 4.8, color="#ffcdd2", alpha=0.6, label="Failsafe (SINYAL YOK)")
+    axes[0].set_title("Cift Servo Self-Test, LM393 Senkron Surus, Arka ADAS Geri Vites ve 500 ms Failsafe")
     axes[0].set_ylabel("Motor PWM")
     axes[0].grid(True, alpha=0.3)
     axes[0].legend(loc="upper right", fontsize=8)

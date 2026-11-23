@@ -9,7 +9,8 @@ class TimingConfig:
     imu_sample_period_ms: int = 10
     rf_tx_period_ms: int = 20
     failsafe_timeout_ms: int = 500
-    ultrasonic_period_ms: int = 40
+    ultrasonic_period_ms: int = 60
+    ultrasonic_pingpong_ms: int = 30
     control_loop_period_ms: int = 10
     oled_refresh_period_ms: int = 100
     btn_debounce_ms: int = 35
@@ -27,6 +28,17 @@ class FilterConfig:
     kf_dist_q_pos: float = 0.25
     kf_dist_q_vel: float = 2.00
     kf_dist_r_meas: float = 4.00
+
+
+@dataclass(frozen=True)
+class OdometryConfig:
+    enc_slots_per_rev: int = 20
+    wheel_diameter_cm: float = 6.50
+    wheel_circumference_cm: float = 20.4204
+    enc_min_pulse_interval_us: int = 1500
+    enc_vel_ema_alpha: float = 0.25
+    enc_sync_kp: float = 2.20
+    enc_sync_max_pwm_trim: float = 80.0
 
 
 @dataclass(frozen=True)
@@ -73,6 +85,7 @@ class ModeConfig:
     park_maneuver_speed_pct: int = 52
     park_side_wall_max_cm: float = 25.0
     park_gap_min_depth_cm: float = 35.0
+    park_min_gap_cm: float = 32.0
     park_min_gap_time_ms: int = 900
     park_t1_back_right_ms: int = 650
     park_t2_back_straight_ms: int = 550
@@ -86,6 +99,7 @@ class ModeConfig:
 class VehicleConfig:
     timing: TimingConfig = TimingConfig()
     filters: FilterConfig = FilterConfig()
+    odometry: OdometryConfig = OdometryConfig()
     control: ControlConfig = ControlConfig()
     modes: ModeConfig = ModeConfig()
 

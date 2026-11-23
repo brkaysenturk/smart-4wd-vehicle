@@ -27,6 +27,7 @@ def test_c_firmware_compiles_without_double_promotion_and_passes(tmp_path: Path)
         str(ROOT / "tests" / "c_test_runner.c"),
         str(ROOT / "firmware" / "common" / "kalman_imu.c"),
         str(ROOT / "firmware" / "common" / "ultrasonic_filter.c"),
+        str(ROOT / "firmware" / "common" / "wheel_odometry.c"),
         str(ROOT / "firmware" / "common" / "drive_control.c"),
         str(ROOT / "firmware" / "vehicle" / "Core" / "Src" / "oled_ssd1306.c"),
     ]

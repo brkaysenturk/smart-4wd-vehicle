@@ -1,4 +1,4 @@
-"""Kalman IMU, Medyan+1D Kalman Ultrasonik, PD ADAS Frenleme ve Deadzone/Expo testleri."""
+"""Kalman IMU, Medyan+1D Kalman Ultrasonik, LM393 Odometri, PD ADAS ve Deadzone/Expo testleri."""
 
 import math
 import random
@@ -8,6 +8,7 @@ from smart_4wd_vehicle import (
     GloveCalibration,
     KalmanIMU,
     UltrasonicPipeline,
+    WheelOdometry,
     apply_deadzone_and_expo,
     compute_adas_throttle_scale,
     map_norm_to_pwm,
@@ -17,7 +18,6 @@ from smart_4wd_vehicle import (
 
 def test_glove_tare_calibration_and_kalman_convergence() -> None:
     cal = GloveCalibration()
-    # Elde 8 derece rahat durus acisi ve +2.0 dps gyro bias
     theta_rad = math.radians(8.0)
     ax = -math.sin(theta_rad)
     az = math.cos(theta_rad)
@@ -33,7 +33,6 @@ def test_glove_tare_calibration_and_kalman_convergence() -> None:
     est = 0.0
     true_angle = 0.0
     for step in range(250):
-        # Ilk 1 sn boyunca 22 deg/s ile 22 dereceye egil, sonra sabit tut
         rate = 22.0 if step < 100 else 0.0
         true_angle += rate * 0.01
         noisy_acc = true_angle + rng.gauss(0.0, 1.5)
@@ -49,19 +48,43 @@ def test_ultrasonic_median_filters_spikes_and_estimates_approach_speed() -> None
     for step in range(45):
         raw = d_true + rng.gauss(0.0, 0.8)
         if step in (8, 17, 29):
-            raw = 0.0  # sensor timeout / 0 cm hatasi
+            raw = 0.0
         if step == 22:
-            raw = 380.0  # tek orneklik sicrama hatasi
+            raw = 380.0
         state = pipe.step(raw, 0.04)
-        d_true -= 1.2  # 30 cm/s yaklasma
+        d_true -= 1.2
 
     assert state is not None
     assert abs(state.filtered_cm - d_true) < 10.0
     assert 15.0 < state.approach_speed_cms < 45.0
 
 
+def test_lm393_odometry_glitch_rejection_and_sync_trim() -> None:
+    odom = WheelOdometry()
+    t_us = 10_000
+    assert odom.on_pulse_isr(False, 1, t_us)
+    assert not odom.on_pulse_isr(False, 1, t_us + 400)  # < 1500 us glitch reddi
+    assert odom.ticks_left == 1
+
+    # 1 tam tur = 20 yarik = 20.4204 cm
+    for i in range(1, 20):
+        t_us += 25_000
+        odom.on_pulse_isr(False, 1, t_us)
+        odom.on_pulse_isr(True, 1, t_us)
+        if i % 2 == 0:
+            odom.on_pulse_isr(True, 1, t_us + 5000)
+
+    odom.update(0.50)
+    assert odom.active
+    assert odom.vel_right_cms > odom.vel_left_cms
+    assert odom.total_distance_cm > 20.0
+
+    trim = odom.compute_sync_trim(throttle_norm=0.5, steer_norm=0.0)
+    assert 0.0 < trim <= CONFIG.odometry.enc_sync_max_pwm_trim
+    assert odom.compute_sync_trim(throttle_norm=0.5, steer_norm=0.3) == 0.0
+
+
 def test_closed_loop_pd_adas_early_braking_with_high_speed() -> None:
-    # Ayni 40 cm mesafede hizli yaklasan arac daha sert frenlenmeli
     scale_slow, active_slow, blk_slow = compute_adas_throttle_scale(40.0, 5.0)
     scale_fast, active_fast, blk_fast = compute_adas_throttle_scale(40.0, 60.0)
 
@@ -69,7 +92,6 @@ def test_closed_loop_pd_adas_early_braking_with_high_speed() -> None:
     assert not blk_slow and not blk_fast
     assert scale_fast < scale_slow
 
-    # Kritik mesafe altinda ileri yon tamamen bloke edilir
     scale_crit, active_crit, blk_crit = compute_adas_throttle_scale(
         CONFIG.control.adas_critical_dist_cm - 1.0, 10.0
     )
@@ -90,6 +112,5 @@ def test_deadzone_expo_min_max_pwm_and_slew_limiter() -> None:
     assert map_norm_to_pwm(1.0) == CONFIG.control.max_pwm
     assert map_norm_to_pwm(-1.0) == -CONFIG.control.max_pwm
 
-    # Rampa sinirlayici bir 10 ms adimda maksimum 18 PWM degismeli (1800 * 0.01)
     stepped = slew_limit(0.0, 720.0, CONFIG.control.pwm_slew_rate_per_sec, 0.01)
     assert abs(stepped - 18.0) < 1e-6

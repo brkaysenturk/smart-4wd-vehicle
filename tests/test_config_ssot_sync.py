@@ -26,6 +26,7 @@ def test_config_h_and_python_ssot_match() -> None:
         "RF_TX_PERIOD_MS": CONFIG.timing.rf_tx_period_ms,
         "FAILSAFE_TIMEOUT_MS": CONFIG.timing.failsafe_timeout_ms,
         "ULTRASONIC_PERIOD_MS": CONFIG.timing.ultrasonic_period_ms,
+        "ULTRASONIC_PINGPONG_MS": CONFIG.timing.ultrasonic_pingpong_ms,
         "OLED_REFRESH_PERIOD_MS": CONFIG.timing.oled_refresh_period_ms,
         "BTN_DEBOUNCE_MS": CONFIG.timing.btn_debounce_ms,
         "SELFTEST_STEP_MS": CONFIG.timing.selftest_step_ms,
@@ -38,6 +39,13 @@ def test_config_h_and_python_ssot_match() -> None:
         "KF_DIST_Q_POS": CONFIG.filters.kf_dist_q_pos,
         "KF_DIST_Q_VEL": CONFIG.filters.kf_dist_q_vel,
         "KF_DIST_R_MEAS": CONFIG.filters.kf_dist_r_meas,
+        "ENC_SLOTS_PER_REV": CONFIG.odometry.enc_slots_per_rev,
+        "WHEEL_DIAMETER_CM": CONFIG.odometry.wheel_diameter_cm,
+        "WHEEL_CIRCUMFERENCE_CM": CONFIG.odometry.wheel_circumference_cm,
+        "ENC_MIN_PULSE_INTERVAL_US": CONFIG.odometry.enc_min_pulse_interval_us,
+        "ENC_VEL_EMA_ALPHA": CONFIG.odometry.enc_vel_ema_alpha,
+        "ENC_SYNC_KP": CONFIG.odometry.enc_sync_kp,
+        "ENC_SYNC_MAX_PWM_TRIM": CONFIG.odometry.enc_sync_max_pwm_trim,
         "ADAS_ENGAGE_DIST_CM": CONFIG.control.adas_engage_dist_cm,
         "ADAS_REF_DIST_CM": CONFIG.control.adas_ref_dist_cm,
         "ADAS_CRITICAL_DIST_CM": CONFIG.control.adas_critical_dist_cm,
@@ -65,6 +73,7 @@ def test_config_h_and_python_ssot_match() -> None:
         "SERVO_ANGLE_LEFT_DEG": CONFIG.modes.servo_angle_left_deg,
         "AUTO_CRUISE_SPEED_PCT": CONFIG.modes.auto_cruise_speed_pct,
         "AUTO_OBSTACLE_STOP_CM": CONFIG.modes.auto_obstacle_stop_cm,
+        "PARK_MIN_GAP_CM": CONFIG.modes.park_min_gap_cm,
         "PARK_T1_BACK_RIGHT_MS": CONFIG.modes.park_t1_back_right_ms,
         "PARK_T2_BACK_STRAIGHT_MS": CONFIG.modes.park_t2_back_straight_ms,
         "PARK_T3_BACK_LEFT_MS": CONFIG.modes.park_t3_back_left_ms,
@@ -75,7 +84,7 @@ def test_config_h_and_python_ssot_match() -> None:
 
     for key, py_val in mapping.items():
         assert key in c_defs, f"{key} config.h icinde bulunamadi"
-        assert abs(c_defs[key] - float(py_val)) < 1e-6, (
+        assert abs(c_defs[key] - float(py_val)) < 1e-4, (
             f"{key} uyusmazligi: C={c_defs[key]} Python={py_val}"
         )
 

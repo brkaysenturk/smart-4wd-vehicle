@@ -5,6 +5,7 @@ from .config import (
     ControlConfig,
     FilterConfig,
     ModeConfig,
+    OdometryConfig,
     TimingConfig,
     VehicleConfig,
 )
@@ -30,6 +31,7 @@ from .filters import (
     UltrasonicState,
     compute_accel_angles,
 )
+from .odometry import WheelOdometry
 from .rf_protocol import DriveMode, RfControlPacket
 
 __all__ = [
@@ -43,6 +45,7 @@ __all__ = [
     "KalmanIMU",
     "Median5Filter",
     "ModeConfig",
+    "OdometryConfig",
     "ParkLedColor",
     "ParkSubState",
     "RfControlPacket",
@@ -54,6 +57,7 @@ __all__ = [
     "VehicleCommandOutput",
     "VehicleConfig",
     "VehicleFSM",
+    "WheelOdometry",
     "apply_deadzone_and_expo",
     "compute_accel_angles",
     "compute_adas_throttle_scale",
