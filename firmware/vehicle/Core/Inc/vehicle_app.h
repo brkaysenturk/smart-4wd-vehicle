@@ -8,20 +8,25 @@ extern "C" {
 #endif
 
 /**
- * Arac donanimini, ultrasonik filtreyi, durum makinesini ve OLED'i baslatir.
+ * Arac donanimini, cift ultrasonik filtreyi, LM393 odometriyi,
+ * durum makinesini ve OLED'i baslatir.
  */
 void VehicleApp_Init(void);
 
 /**
  * Ana dongude (while(1)) surekli cagrilan bloklamasiz gorev dongusu.
- * Kesinlikle HAL_Delay() icermez.
  */
 void VehicleApp_LoopTick(void);
 
 /**
- * TIM4_CH3 Input Capture kesmesinden cagrilarak HC-SR04 Echo darbe suresini yakalar.
+ * TIM4_CH3 (On) veya TIM4_CH4 (Arka) Input Capture kesmesinden cagrilir.
  */
-void VehicleApp_OnEchoCaptureISR(uint32_t captured_ticks, uint8_t is_rising_edge);
+void VehicleApp_OnEchoCaptureISR(uint8_t is_rear, uint32_t captured_ticks, uint8_t is_rising_edge);
+
+/**
+ * PB10 (Sol) veya PB11 (Sag) EXTI kesmesinden cagrilarak LM393 darbesini sayar.
+ */
+void VehicleApp_OnEncoderPulseISR(uint8_t is_right);
 
 #ifdef __cplusplus
 }

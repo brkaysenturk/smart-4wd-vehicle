@@ -7,10 +7,8 @@
 #include "stm32f1xx_hal.h"
 #endif
 
-/* 128 x 64 / 8 = 1024 byte ekran tamponu */
 static uint8_t g_oled_buf[OLED_WIDTH * (OLED_HEIGHT / 8U)];
 
-/* Temel 5x7 ASCII font tablosu (0x20 ' ' .. 0x5A 'Z' arasi kompakt) */
 static const uint8_t g_font5x7[][5] = {
     {0x00, 0x00, 0x00, 0x00, 0x00}, /* 0x20 ' ' */
     {0x00, 0x00, 0x5F, 0x00, 0x00}, /* 0x21 '!' */
@@ -70,7 +68,10 @@ static const uint8_t g_font5x7[][5] = {
     {0x3F, 0x40, 0x38, 0x40, 0x3F}, /* 0x57 'W' */
     {0x63, 0x14, 0x08, 0x14, 0x63}, /* 0x58 'X' */
     {0x07, 0x08, 0x70, 0x08, 0x07}, /* 0x59 'Y' */
-    {0x61, 0x51, 0x49, 0x45, 0x43}  /* 0x5A 'Z' */
+    {0x61, 0x51, 0x49, 0x45, 0x43}, /* 0x5A 'Z' */
+    {0x00, 0x7F, 0x41, 0x41, 0x00}, /* 0x5B '[' */
+    {0x02, 0x04, 0x08, 0x10, 0x20}, /* 0x5C '\' */
+    {0x00, 0x41, 0x41, 0x7F, 0x00}  /* 0x5D ']' */
 };
 
 static bool oled_write_cmd(void *hi2c, uint8_t cmd)
@@ -126,7 +127,7 @@ static void oled_draw_char(uint8_t x, uint8_t page, char ch)
     {
         ch = (char)(ch - 'a' + 'A');
     }
-    if (ch < ' ' || ch > 'Z')
+    if (ch < ' ' || ch > ']')
     {
         ch = ' ';
     }
@@ -251,12 +252,14 @@ static void append_str(char *dst, uint8_t dst_len, const char *src)
 }
 
 void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
-                        float filtered_dist_cm, bool rf_connected,
-                        uint16_t rf_seq)
+                        float front_dist_cm, float rear_dist_cm,
+                        bool rf_connected, uint16_t rf_seq)
 {
     char line[24];
     char num[12];
-    uint32_t dist_int;
+    uint32_t front_int;
+    uint32_t rear_int;
+    int32_t spd_cms_int;
 
     if (cmd == 0)
     {
@@ -308,27 +311,39 @@ void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
     append_str(line, sizeof(line), num);
     OLED_DrawString(0U, 4U, line);
 
-    /* Satir 5: Kalman filtreli mesafe (cm) */
-    dist_int = (filtered_dist_cm >= 0.0f) ? (uint32_t)(filtered_dist_cm + 0.5f) : 0U;
+    /* Satir 5: On ve Arka Kalman filtreli mesafe (cm) */
+    front_int = (front_dist_cm >= 0.0f) ? (uint32_t)(front_dist_cm + 0.5f) : 0U;
+    rear_int = (rear_dist_cm >= 0.0f) ? (uint32_t)(rear_dist_cm + 0.5f) : 0U;
     line[0] = '\0';
-    append_str(line, sizeof(line), "MESAFE: ");
-    OLED_FormatUint(dist_int, num, sizeof(num));
+    append_str(line, sizeof(line), "ON:");
+    OLED_FormatUint(front_int, num, sizeof(num));
+    append_str(line, sizeof(line), num);
+    append_str(line, sizeof(line), " ARK:");
+    OLED_FormatUint(rear_int, num, sizeof(num));
     append_str(line, sizeof(line), num);
     append_str(line, sizeof(line), " CM");
     OLED_DrawString(0U, 5U, line);
 
-    /* Satir 6: Hiz yuzdesi ve ADAS uyarisi */
+    /* Satir 6: Hiz yuzdesi, LM393 gercek hiz (cm/s) ve ADAS durumu */
+    spd_cms_int = (int32_t)(cmd->actual_speed_cms + (cmd->actual_speed_cms >= 0.0f ? 0.5f : -0.5f));
     line[0] = '\0';
-    append_str(line, sizeof(line), "HIZ: %");
+    append_str(line, sizeof(line), "HIZ:%");
     OLED_FormatSignedInt((int32_t)cmd->speed_display_pct, num, sizeof(num));
     append_str(line, sizeof(line), num);
-    if (cmd->adas_forward_blocked)
+    if (cmd->adas_forward_blocked || cmd->adas_reverse_blocked)
     {
         append_str(line, sizeof(line), " [BLOK]");
     }
     else if (cmd->adas_active)
     {
         append_str(line, sizeof(line), " [ADAS]");
+    }
+    else
+    {
+        append_str(line, sizeof(line), " ");
+        OLED_FormatSignedInt(spd_cms_int, num, sizeof(num));
+        append_str(line, sizeof(line), num);
+        append_str(line, sizeof(line), "CM/S");
     }
     OLED_DrawString(0U, 6U, line);
 

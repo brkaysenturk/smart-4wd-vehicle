@@ -20,20 +20,38 @@ static void MX_TIM4_Init(void);
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
-    if (htim->Instance == TIM4 && htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
+    if (htim->Instance == TIM4)
     {
-        uint32_t cap = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_3);
-        uint8_t is_rising = (HAL_GPIO_ReadPin(HCSR04_ECHO_PORT, HCSR04_ECHO_PIN) == GPIO_PIN_SET) ? 1U : 0U;
-        VehicleApp_OnEchoCaptureISR(cap, is_rising);
+        if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
+        {
+            uint32_t cap = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_3);
+            uint8_t is_rising = (HAL_GPIO_ReadPin(FRONT_ECHO_PORT, FRONT_ECHO_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+            VehicleApp_OnEchoCaptureISR(0U, cap, is_rising);
+            __HAL_TIM_SET_CAPTUREPOLARITY(htim, TIM_CHANNEL_3,
+                                          is_rising ? TIM_INPUTCHANNELPOLARITY_FALLING
+                                                    : TIM_INPUTCHANNELPOLARITY_RISING);
+        }
+        else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_4)
+        {
+            uint32_t cap = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_4);
+            uint8_t is_rising = (HAL_GPIO_ReadPin(REAR_ECHO_PORT, REAR_ECHO_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+            VehicleApp_OnEchoCaptureISR(1U, cap, is_rising);
+            __HAL_TIM_SET_CAPTUREPOLARITY(htim, TIM_CHANNEL_4,
+                                          is_rising ? TIM_INPUTCHANNELPOLARITY_FALLING
+                                                    : TIM_INPUTCHANNELPOLARITY_RISING);
+        }
+    }
+}
 
-        if (is_rising != 0U)
-        {
-            __HAL_TIM_SET_CAPTUREPOLARITY(htim, TIM_CHANNEL_3, TIM_INPUTCHANNELPOLARITY_FALLING);
-        }
-        else
-        {
-            __HAL_TIM_SET_CAPTUREPOLARITY(htim, TIM_CHANNEL_3, TIM_INPUTCHANNELPOLARITY_RISING);
-        }
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == ENC_LEFT_PIN)
+    {
+        VehicleApp_OnEncoderPulseISR(0U);
+    }
+    else if (GPIO_Pin == ENC_RIGHT_PIN)
+    {
+        VehicleApp_OnEncoderPulseISR(1U);
     }
 }
 
@@ -152,7 +170,7 @@ static void MX_TIM3_Init(void)
     htim3.Instance = TIM3;
     htim3.Init.Prescaler = 71U;   /* 1 MHz sayac (1 us adim) */
     htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim3.Init.Period = 19999U;   /* 20000 us = 20 ms -> 50 Hz SG90 Servo */
+    htim3.Init.Period = 19999U;   /* 20000 us = 20 ms -> 50 Hz Cift SG90 Servo */
     htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     if (HAL_TIM_PWM_Init(&htim3) != HAL_OK)
     {
@@ -163,7 +181,8 @@ static void MX_TIM3_Init(void)
     sConfigOC.Pulse = 1500U;
     sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
     sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-    HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_3);
+    HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_3); /* On Servo PB0 */
+    HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_4); /* Arka Servo PB1 */
 }
 
 static void MX_TIM4_Init(void)
@@ -171,7 +190,7 @@ static void MX_TIM4_Init(void)
     TIM_IC_InitTypeDef sConfigIC = {0};
 
     htim4.Instance = TIM4;
-    htim4.Init.Prescaler = 71U;   /* 1 MHz (1 us hassasiyetli HC-SR04 Echo yakalama) */
+    htim4.Init.Prescaler = 71U;   /* 1 MHz (1 us hassasiyetli Cift HC-SR04 Echo yakalama) */
     htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
     htim4.Init.Period = 0xFFFFU;
     htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -188,21 +207,28 @@ static void MX_TIM4_Init(void)
     {
         Error_Handler();
     }
+    if (HAL_TIM_IC_ConfigChannel(&htim4, &sConfigIC, TIM_CHANNEL_4) != HAL_OK)
+    {
+        Error_Handler();
+    }
 }
 
 static void MX_GPIO_Init(void)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
+    __HAL_RCC_AFIO_CLK_ENABLE();
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_GPIOC_CLK_ENABLE();
 
-    /* Tum cikislari guvenli LOW durumuna al */
+    /* JTAG pinlerini (PB3, PB4) serbest birak, yalnizca Serial Wire Debug (SWD) kalsin */
+    __HAL_AFIO_REMAP_SWJ_NOJTAG();
+
     HAL_GPIO_WritePin(GPIOA, MOTOR_L_IN1_PIN | MOTOR_L_IN2_PIN | NRF_CSN_PIN
                              | PARK_LED_Y_PIN | PARK_LED_R_PIN | BRAKE_LED_PIN
                              | REVERSE_LED_PIN | BUZZER_PIN, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOB, NRF_CE_PIN | HCSR04_TRIG_PIN | MOTOR_R_IN1_PIN
+    HAL_GPIO_WritePin(GPIOB, NRF_CE_PIN | FRONT_TRIG_PIN | REAR_TRIG_PIN | MOTOR_R_IN1_PIN
                              | MOTOR_R_IN2_PIN | MOTOR_STBY_PIN | PARK_LED_G_PIN, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(ONBOARD_LED_PORT, ONBOARD_LED_PIN, GPIO_PIN_SET);
 
@@ -215,12 +241,21 @@ static void MX_GPIO_Init(void)
                           | REVERSE_LED_PIN | BUZZER_PIN;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = NRF_CE_PIN | HCSR04_TRIG_PIN | MOTOR_R_IN1_PIN
+    GPIO_InitStruct.Pin = NRF_CE_PIN | FRONT_TRIG_PIN | REAR_TRIG_PIN | MOTOR_R_IN1_PIN
                           | MOTOR_R_IN2_PIN | MOTOR_STBY_PIN | PARK_LED_G_PIN;
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
     GPIO_InitStruct.Pin = ONBOARD_LED_PIN;
     HAL_GPIO_Init(ONBOARD_LED_PORT, &GPIO_InitStruct);
+
+    /* 2x LM393 (FC-03) Optik Enkoder Kesme Pinleri (PB10: EXTI10, PB11: EXTI11) */
+    GPIO_InitStruct.Pin = ENC_LEFT_PIN | ENC_RIGHT_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+    HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2U, 0U);
+    HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
 void Error_Handler(void)
