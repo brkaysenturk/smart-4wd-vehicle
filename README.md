@@ -3,10 +3,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCU](https://img.shields.io/badge/MCU-STM32F103C8T6%2072MHz-03234B.svg)](https://www.st.com/)
 [![Comms](https://img.shields.io/badge/RF-nRF24L01%2B%202.4GHz-brightgreen.svg)](firmware/common/rf_protocol.h)
-[![Sensors](https://img.shields.io/badge/Sensors-MPU6050%20%2B%20HCSR04-00AEEF.svg)](docs/hardware_bom_and_wiring.md)
-[![Control](https://img.shields.io/badge/Control-Kalman%20%2B%20PD%20ADAS-orange.svg)](docs/control_and_signal_processing.md)
+[![Sensors](https://img.shields.io/badge/Sensors-MPU6050%20%2B%202xHCSR04%20%2B%202xLM393-00AEEF.svg)](docs/hardware_bom_and_wiring.md)
+[![Control](https://img.shields.io/badge/Control-Kalman%20%2B%20Dual%20ADAS%20%2B%20Odometry-orange.svg)](docs/control_and_signal_processing.md)
 
-Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)** tabanlı iki bağımsız düğümden (giyilebilir **Eldiven Vericisi** ve **4WD Akıllı Araç Alıcısı**) oluşan, **nRF24L01+ 2.4 GHz** kablosuz haberleşmeli, **Kalman sensör füzyonlu**, kapalı çevrim **PD ADAS frenlemeli** ve **otonom parkur / otomatik paralel park** yetenekli akıllı robotik araç sistemidir.
+Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)** tabanlı iki bağımsız düğümden (giyilebilir **Eldiven Vericisi** ve **4WD Akıllı Araç Alıcısı**) oluşan, **nRF24L01+ 2.4 GHz** kablosuz haberleşmeli, **2x HC-SR04 + 2x SG90 Servo** çift yönlü taramalı, **2x LM393 (FC-03)** optik enkoder odometrili, **Kalman sensör füzyonlu** ve **çift yönlü kapalı çevrim PD ADAS frenlemeli** akıllı robotik araç sistemidir.
 
 ---
 
@@ -15,7 +15,7 @@ Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)
 1. [Sistem Mimarisi](#1-sistem-mimarisi)
 2. [Özellikler ve Çalışma Modları](#2-özellikler-ve-çalışma-modları)
 3. [Güç, Pin Güvenliği ve Donanım](#3-güç-pin-güvenliği-ve-donanım)
-4. [Kontrol ve Sinyal İşleme](#4-kontrol-ve-sinyal-işleme)
+4. [Kontrol, Odometri ve Sinyal İşleme](#4-kontrol-odometri-ve-sinyal-işleme)
 5. [Doğrulama Testleri ve Grafikler](#5-doğrulama-testleri-ve-grafikler)
 6. [Dizin Yapısı](#6-dizin-yapısı)
 7. [Hızlı Başlangıç](#7-hızlı-başlangıç)
@@ -27,46 +27,47 @@ Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)
 
 ![Sistem Mimarisi](docs/assets/sistem_mimarisi.svg)
 
-Sistem **Webots simülasyonu olmadan**, doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı C99 gömülü yazılımı ve bu C modüllerini yerel olarak `gcc -Wdouble-promotion -Werror` ile doğrulayan birim test/grafik altyapısı üzerine kuruludur.
+Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı C99 gömülü yazılımı ve bu C modüllerini yerel olarak `gcc -Wdouble-promotion -Werror` ile doğrulayan birim test/grafik altyapısı üzerine kuruludur.
 
 ---
 
 ## 2. Özellikler ve Çalışma Modları
 
 - **Bağımsız Açılış (Hangi Taraf Önce Açılırsa Açılsın):**
-  - **Araç:** Donanımı (`SPI`, `I2C`, `TIM2/3/4`) başlatır, `0° -> 180° -> 90°` SG90 servo taraması yapar, tüm LED ve buzzer testlerini tamamlar. Sinyal yoksa motorları kilitleyip OLED'de **`SINYAL BEKLENIYOR`** gösterir. Bağlantı kurulduğu an **Mod 1 ve %0 hızla** açılır.
+  - **Araç:** Donanımı (`SPI`, `I2C`, `TIM2/3/4`, `EXTI10/11`) başlatır, akım darbesini önlemek için **sıralı** olarak önce Ön SG90 (`0° -> 180° -> 90°`) sonra Arka SG90 (`0° -> 180° -> 90°`) taraması yapar, tüm LED ve buzzer testlerini tamamlar. Sinyal yoksa motorları kilitleyip OLED'de **`SINYAL BEKLENIYOR`** gösterir. Bağlantı kurulduğu an **Mod 1 ve %0 hızla** açılır.
   - **Eldiven:** Açılışta `~1 saniye` boyunca gyro bias ve elin rahat duruş açısını (Tare) otomatik kalibre eder (`PC13` LED ile gösterir), ardından `50 Hz` paket yayınına başlar.
 - **Sabit Görevli 3 Buton (`INPUT_PULLUP` + Yazılımsal Debouncing):**
   - **Buton 1 (`PB12` - Mod):** Sadece modlar arası geçiş yapar (`Mod 1 -> 2 -> 3 -> 4 -> 1`).
   - **Buton 2 (`PB13` - Hız +):** Sadece **Mod 1**'de sabit hızı `+%10` artırır (diğer modlarda işlevsizdir).
   - **Buton 3 (`PB14` - Hız -):** Sadece **Mod 1**'de sabit hızı `-%10` azaltır (diğer modlarda işlevsizdir).
 - **4 Sürüş Modu:**
-  1. **MOD 1 — Sabit Hız (Cruise Control):** `%0` hız ile başlar; Roll ile oransal yön kontrolü ve kapalı çevrim PD ADAS frenleme.
-  2. **MOD 2 — Tam Oransal Eldiven Kontrolü (Joystick):** Pitch ile ileri/geri hız, Roll ile dönüş keskinliği (arcade/diferansiyel miksaj).
-  3. **MOD 3 — Otonom Parkur (Dur-Bak-Dön):** Engel algıladığında durur, SG90 servo ile `0°` sağ ve `180°` sol tarama yaparak en açık yöne döner.
-  4. **MOD 4 — Otomatik Paralel Park:** SG90 servoyu yana çevirir, zamanlayıcı tabanlı boşluk arar; yeterli boşlukta durup kalibre edilebilir `T1 / T2 / T3 / T4` süreleriyle paralel parkı tamamlar.
+  1. **MOD 1 — Sabit Hız (Cruise Control):** `%0` hız ile başlar; Roll ile oransal yön kontrolü, LM393 düz gidiş hız senkronizasyonu ve ön kapalı çevrim PD ADAS frenleme.
+  2. **MOD 2 — Tam Oransal Eldiven Kontrolü (Joystick):** Pitch ile ileri/geri hız, Roll ile dönüş keskinliği; ileri ve geri yönde **çift yönlü PD ADAS frenleme** ve arka sensör destekli gerçek geri park sensörü.
+  3. **MOD 3 — Otonom Parkur (Dur-Bak-Dön):** Engel algıladığında durur, Ön SG90 servo ile `0°` sağ ve `180°` sol tarama yaparak en açık yöne döner; iki yön de kapalıysa arka HC-SR04 korumalı geri kaçış yapar.
+  4. **MOD 4 — Enkoder + Çift Sensörlü Otomatik Paralel Park:** Ön SG90 servoyu yana (`0°`) çevirir, `2x LM393` enkoderle gerçek `>= 32 cm` boşluk ölçer; `T1 / T2 / T3 / T4` park manevrasında Arka SG90 + Arka HC-SR04 korumasıyla arkadaki engele çarpmadan parkı tamamlar.
 - **500 ms Watchdog Failsafe & Gerçek Araç Aydınlatması:**
-  - `500 ms` yeni RF paketi gelmezse motorlar anında durdurulur, arka `2x Kırmızı` fren LED'leri yanar, buzzer uyarı verir ve OLED'de **`SINYAL YOK`** yazar.
-  - Geri viteste arka `1x Beyaz` geri vites LED'i yanar, ön park sensörü devre dışı bırakılır ve aktif buzzer sabit periyotta geri vites ikazı verir.
+  - `500 ms` yeni RF paketi gelmezse motorlar anında durdurulur, arka `2x Kırmızı` fren LED'leri yanar, buzzer uyarı verir ve OLED'de **`SINYAL YOK - FAILSAFE`** yazar.
+  - Geri viteste arka `1x Beyaz` geri vites LED'i yanar ve arka HC-SR04 mesafesine göre park sensörü bip sıklığı/LED rengi dinamik olarak değişir.
 
 ---
 
 ## 3. Güç, Pin Güvenliği ve Donanım
 
-- **FPU Olmayan Cortex-M3 Optimizasyonu:** `double` kesinlikle yoktur; tüm hesaplamalar tek duyarlıklı `float` (`atan2f`, `sqrtf`, `fabsf`) kullanır. `64 KB Flash` sınırını korumak için OLED yazdırmada `sprintf` float formatlaması yerine tamsayı ölçekleme kullanılır.
-- **5V Toleranslı (FT) Pin Güvenliği:** `HC-SR04 ECHO` (`5V`) doğrudan `TIM4_CH3` Input Capture olan **FT** `PB8` pinine bağlanmıştır. Opsiyonel `2x LM393` optik enkoder için **FT** `PB10`/`PB11` (`EXTI`) pinleri rezerve tutulur.
-- Tüm malzeme listesi, güç katmanı (6xAA 9V + IC125B S + 5V Buck + 470-1000 uF + YL-105; 3xAA 4.5V + 10 uF // 100 nF) ve eksiksiz pin tabloları [Donanım ve Bağlantı Kılavuzu](docs/hardware_bom_and_wiring.md) içindedir.
+- **FPU Olmayan Cortex-M3 Optimizasyonu:** `double` kesinlikle yoktur; tüm hesaplamalar tek duyarlıklı `float` (`atan2f`, `sqrtf`, `fabsf`) kullanır. `64 KB Flash` sınırını korumak için OLED yazdırmada `sprintf` yerine tamsayı ölçekleme kullanılır.
+- **5V Toleranslı (FT) Pin Güvenliği:** Ön `HC-SR04 ECHO` (`PB8`, `TIM4_CH3`), Arka `HC-SR04 ECHO` (`PB9`, `TIM4_CH4`) ve `2x LM393 Enkoder` (`PB10`/`PB11`, `EXTI10/11`) hatlarının tamamı STM32F103 datasheet'ine göre **FT (5V toleranslı)** pinlere atanmıştır.
+- **30 ms Ping-Pong Akustik Koruma:** Ön ve arka HC-SR04 sensörleri birbirinin yankısını bozmamak için 30 ms arayla sıralı tetiklenir.
+- Tüm malzeme listesi, güç katmanı ve eksiksiz pin tabloları [Donanım ve Bağlantı Kılavuzu](docs/hardware_bom_and_wiring.md) içindedir.
 
 ---
 
-## 4. Kontrol ve Sinyal İşleme
+## 4. Kontrol, Odometri ve Sinyal İşleme
 
 | Modül | Algoritma | Dosya |
 | :--- | :--- | :--- |
 | Eldiven IMU | 100 Hz 2-Durumlu `[angle, bias]` Kalman + 1 sn Tare | [kalman_imu.c](firmware/common/kalman_imu.c) |
-| Ön Ultrasonik | 5-Örneklemli Medyan + 1D `[d, d_dot]` Kalman | [ultrasonic_filter.c](firmware/common/ultrasonic_filter.c) |
-| ADAS Frenleme | Kapalı Çevrim PD + `< 18 cm` Kritik Blokaj | [drive_control.c](firmware/common/drive_control.c) |
-| Sürüş Haritası | `+/- 12 derece` Deadzone + Kübik Expo + `MIN/MAX_PWM` + Slew-Rate | [drive_control.c](firmware/common/drive_control.c) |
+| Çift Ultrasonik | 30 ms Ping-Pong + 5-Örneklemli Medyan + 1D `[d, d_dot]` Kalman | [ultrasonic_filter.c](firmware/common/ultrasonic_filter.c) |
+| 2x LM393 Odometri | 1500 us Glitch Reddi + EMA Hız + Düz Gidiş PWM Sync Trim | [wheel_odometry.c](firmware/common/wheel_odometry.c) |
+| Çift Yönlü ADAS | Ön & Arka Kapalı Çevrim PD Frenleme + `< 18 cm` Blokaj | [drive_control.c](firmware/common/drive_control.c) |
 
 Detaylı açıklamalar ve 300 DPI doğrulama grafikleri için: [Kontrol ve Sinyal İşleme Dokümanı](docs/control_and_signal_processing.md).
 
@@ -74,7 +75,7 @@ Detaylı açıklamalar ve 300 DPI doğrulama grafikleri için: [Kontrol ve Sinya
 
 ## 5. Doğrulama Testleri ve Grafikler
 
-Bu projede gömülü C99 modülleri (`firmware/common/` ve `oled_ssd1306.c`) doğrudan **GCC (`-std=c99 -Wall -Wextra -Werror -Wdouble-promotion`)** ile derlenip çalıştırılarak test edilir:
+Gömülü C99 modülleri (`firmware/common/` ve `oled_ssd1306.c`) doğrudan **GCC (`-std=c99 -Wall -Wextra -Werror -Wdouble-promotion`)** ile derlenip çalıştırılarak test edilir:
 
 ```bash
 python -B -m pytest tests/ -v
@@ -92,9 +93,9 @@ smart-4wd-vehicle/
 ├── analysis/                       # 300 DPI dogrulama grafikleri ureticisi
 │   └── figures/                    # fig1..fig4 PNG grafikleri
 ├── component_test/                 # Sasisiz masaustu (bench) donanim test yazilimi
-├── docs/                           # Donanim BOM, pin haritasi, kontrol ve SVG semalar
+├── docs/                           # Donanim BOM, pin haritasi, kontrol ve koyu SVG semalar
 ├── firmware/
-│   ├── common/                     # SSOT config.h, rf_protocol.h, Kalman, ADAS, FSM
+│   ├── common/                     # SSOT config.h, rf_protocol.h, Kalman, Odometry, ADAS, FSM
 │   ├── vehicle/                    # Arac STM32CubeIDE HAL uygulamasi
 │   └── glove/                      # Eldiven STM32CubeIDE HAL uygulamasi
 ├── smart_4wd_vehicle/              # C99 modullerinin birebir eslenigi Python paketi

@@ -1,20 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670">
   <defs>
     <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
       <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
     </filter>
   </defs>
 
-  <!-- Koyu Arka Plan -->
-  <rect width="1120" height="650" fill="#121212"/>
-  <text x="560" y="38" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="21" font-weight="bold" fill="#f8fafc" text-anchor="middle">STM32F103 &amp; nRF24L01+ Eldiven Kontrollu Akilli 4WD Arac — Sistem Mimarisi</text>
+  <rect width="1120" height="670" fill="#121212"/>
+  <text x="560" y="36" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#f8fafc" text-anchor="middle">STM32F103 &amp; nRF24L01+ Eldiven Kontrollu 4WD Arac (2x HC-SR04 + 2x SG90 + 2x LM393)</text>
 
-  <!-- ELDIVEN DUGUMU (MAVI / SIYAN TEMA) -->
-  <rect x="28" y="64" width="444" height="552" rx="14" fill="#091929" stroke="#0284c7" stroke-width="2.5" filter="url(#glow)"/>
-  <text x="250" y="95" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#38bdf8" text-anchor="middle">1. VERICI DUGUMU (GIYILEBILIR ELDIVEN)</text>
-  <text x="250" y="116" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">3xAA Pil (4.5V) -&gt; Fiziksel Anahtar -&gt; STM32 5V -&gt; 3.3V LDO</text>
+  <!-- ELDIVEN DUGUMU -->
+  <rect x="28" y="62" width="444" height="574" rx="14" fill="#091929" stroke="#0284c7" stroke-width="2.5" filter="url(#glow)"/>
+  <text x="250" y="92" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#38bdf8" text-anchor="middle">1. VERICI DUGUMU (GIYILEBILIR ELDIVEN)</text>
+  <text x="250" y="114" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">3xAA Pil (4.5V) -&gt; Fiziksel Anahtar -&gt; STM32 5V -&gt; 3.3V LDO</text>
 
-  <!-- Eldiven Algilama / Girdi Kumesi -->
   <rect x="46" y="132" width="408" height="114" rx="10" fill="#190b24" stroke="#9333ea" stroke-width="1.5"/>
   <text x="250" y="151" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">Eldiven Algilama ve Kullanici Arayuzu</text>
 
@@ -28,77 +26,74 @@
   <text x="350" y="199" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">PB12: Mod | PB13/14: Hiz +/-</text>
   <text x="350" y="217" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#c084fc" text-anchor="middle">INPUT_PULLUP + 35 ms Debounce</text>
 
-  <!-- Eldiven STM32 -->
-  <rect x="64" y="276" width="372" height="128" rx="10" fill="#0a2540" stroke="#38bdf8" stroke-width="2" filter="url(#glow)"/>
-  <text x="250" y="303" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">STM32F103C8T6 (Blue Pill — 72 MHz)</text>
-  <text x="250" y="327" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Acilista ~1 sn Tare + Gyro Bias Kalibrasyonu (PC13 LED)</text>
-  <text x="250" y="349" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• 100 Hz 2-Durumlu Tek-Duyarlikli Float Kalman Filtresi</text>
-  <text x="250" y="371" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Sabit Gorevli Buton Yoneticisi + 50 Hz Paketleyici</text>
-  <text x="250" y="391" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#7dd3fc" text-anchor="middle">Bloklamasiz Mimari (Sifir HAL_Delay / Sifir double)</text>
+  <rect x="64" y="280" width="372" height="130" rx="10" fill="#0a2540" stroke="#38bdf8" stroke-width="2" filter="url(#glow)"/>
+  <text x="250" y="307" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">STM32F103C8T6 (Blue Pill — 72 MHz)</text>
+  <text x="250" y="331" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Acilista ~1 sn Tare + Gyro Bias Kalibrasyonu (PC13 LED)</text>
+  <text x="250" y="353" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• 100 Hz 2-Durumlu Tek-Duyarlikli Float Kalman Filtresi</text>
+  <text x="250" y="375" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Sabit Gorevli Buton Yoneticisi + 50 Hz Paketleyici</text>
+  <text x="250" y="395" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#7dd3fc" text-anchor="middle">Bloklamasiz Mimari (Sifir HAL_Delay / Sifir double)</text>
 
-  <!-- Eldiven nRF24 -->
-  <rect x="95" y="446" width="310" height="100" rx="10" fill="#291404" stroke="#f97316" stroke-width="2" filter="url(#glow)"/>
-  <text x="250" y="473" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#fb923c" text-anchor="middle">nRF24L01+ (2.4 GHz PCB Anten — TX)</text>
-  <text x="250" y="495" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">SPI1: PA4 (CSN), PA5 (SCK), PA6 (MISO), PA7 (MOSI)</text>
-  <text x="250" y="514" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#fed7aa" text-anchor="middle">PB1 (CE) | 3.3V + 10 uF // 100 nF Lokal Filtre</text>
-  <text x="250" y="532" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">Kanal 76 (2.476 GHz), 1 Mbps, Auto-ACK &amp; 16-bit CRC</text>
+  <rect x="95" y="458" width="310" height="104" rx="10" fill="#291404" stroke="#f97316" stroke-width="2" filter="url(#glow)"/>
+  <text x="250" y="485" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#fb923c" text-anchor="middle">nRF24L01+ (2.4 GHz PCB Anten — TX)</text>
+  <text x="250" y="507" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">SPI1: PA4 (CSN), PA5 (SCK), PA6 (MISO), PA7 (MOSI)</text>
+  <text x="250" y="526" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#fed7aa" text-anchor="middle">PB1 (CE) | 3.3V + 10 uF // 100 nF Lokal Filtre</text>
+  <text x="250" y="544" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">Kanal 76 (2.476 GHz), 1 Mbps, Auto-ACK &amp; 16-bit CRC</text>
 
-  <line x1="150" y1="236" x2="180" y2="276" stroke="#38bdf8" stroke-width="2"/>
-  <line x1="350" y1="236" x2="320" y2="276" stroke="#38bdf8" stroke-width="2"/>
-  <line x1="250" y1="404" x2="250" y2="446" stroke="#f97316" stroke-width="2.5"/>
+  <line x1="150" y1="236" x2="180" y2="280" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="350" y1="236" x2="320" y2="280" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="250" y1="410" x2="250" y2="458" stroke="#f97316" stroke-width="2.5"/>
 
-  <!-- RF KABLOSUZ KOPRU -->
-  <line x1="405" y1="496" x2="618" y2="496" stroke="#ef4444" stroke-width="3" stroke-dasharray="8,5"/>
-  <polygon points="618,496 604,489 604,503" fill="#ef4444"/>
-  <rect x="444" y="452" width="136" height="72" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8" filter="url(#glow)"/>
-  <text x="512" y="473" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#f87171" text-anchor="middle">2.4 GHz RF Link</text>
-  <text x="512" y="491" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">11 Byte Packed Struct</text>
-  <text x="512" y="508" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fca5a5" text-anchor="middle">seq_num + XOR Checksum</text>
+  <!-- RF KOPRU -->
+  <line x1="405" y1="510" x2="618" y2="510" stroke="#ef4444" stroke-width="3" stroke-dasharray="8,5"/>
+  <polygon points="618,510 604,503 604,517" fill="#ef4444"/>
+  <rect x="444" y="466" width="136" height="72" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8" filter="url(#glow)"/>
+  <text x="512" y="487" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#f87171" text-anchor="middle">2.4 GHz RF Link</text>
+  <text x="512" y="505" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">11 Byte Packed Struct</text>
+  <text x="512" y="522" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fca5a5" text-anchor="middle">seq_num + XOR Checksum</text>
 
   <!-- ARAC DUGUMU -->
-  <rect x="592" y="64" width="500" height="552" rx="14" fill="#091929" stroke="#10b981" stroke-width="2.5" filter="url(#glow)"/>
-  <text x="842" y="95" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#34d399" text-anchor="middle">2. ALICI DUGUMU (4WD AKILLI OTONOM ARAC)</text>
-  <text x="842" y="116" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">6xAA Pil (9V) -&gt; IC125B S Anahtar -&gt; Motor Surucu (9V) + 5V Buck</text>
+  <rect x="592" y="62" width="500" height="574" rx="14" fill="#091929" stroke="#10b981" stroke-width="2.5" filter="url(#glow)"/>
+  <text x="842" y="92" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#34d399" text-anchor="middle">2. ALICI DUGUMU (4WD AKILLI OTONOM ARAC)</text>
+  <text x="842" y="114" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">6xAA Pil (9V) / 3S Li-ion -&gt; IC125B S Anahtar -&gt; Motor Surucu + 5V Buck</text>
 
-  <!-- Arac Algilama ve Kokpit Kumesi -->
-  <rect x="610" y="132" width="464" height="114" rx="10" fill="#190b24" stroke="#9333ea" stroke-width="1.5"/>
-  <text x="842" y="151" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">On Radar Algilama, OLED Kokpit ve Aydinlatma</text>
+  <rect x="610" y="130" width="464" height="128" rx="10" fill="#190b24" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="842" y="149" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">Cift Radar (On + Arka), 2x LM393 Enkoder ve Kokpit</text>
 
-  <rect x="622" y="160" width="212" height="78" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.5"/>
-  <text x="728" y="180" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">HC-SR04 + SG90 Servo</text>
-  <text x="728" y="198" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">ECHO: PB8 (TIM4_CH3, 5V FT Pin)</text>
-  <text x="728" y="214" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">TRIG: PB9 (FT) | Servo: PB0 (TIM3)</text>
-  <text x="728" y="230" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#c084fc" text-anchor="middle">Medyan-5 + 1D Kalman Filtre</text>
+  <rect x="620" y="158" width="218" height="92" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="729" y="177" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">2x HC-SR04 + 2x SG90 Servo</text>
+  <text x="729" y="195" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">On ECHO PB8 (FT) | Arka ECHO PB9 (FT)</text>
+  <text x="729" y="211" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">TRIG: PB5/PB4 | Servo: PB0/PB1 (TIM3)</text>
+  <text x="729" y="227" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#c084fc" text-anchor="middle">30 ms Ping-Pong + 2x Medyan/Kalman</text>
+  <text x="729" y="242" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#34d399" text-anchor="middle">2x LM393 Enkoder: PB10 / PB11 (EXTI)</text>
 
-  <rect x="850" y="160" width="212" height="78" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.5"/>
-  <text x="956" y="180" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">OLED Kokpit &amp; Ikazlar</text>
-  <text x="956" y="198" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">OLED I2C1: PB6 (SCL) / PB7 (SDA)</text>
-  <text x="956" y="214" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Park RGB/GYR: PB15, PA8, PA9</text>
-  <text x="956" y="230" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#c084fc" text-anchor="middle">Fren: PA10 | Geri: PA11 | Buzzer: PA12</text>
+  <rect x="850" y="158" width="214" height="92" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="957" y="177" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">OLED Kokpit &amp; Ikazlar</text>
+  <text x="957" y="195" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">OLED I2C1: PB6 (SCL) / PB7 (SDA)</text>
+  <text x="957" y="211" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">Park RGB/GYR: PB15, PA8, PA9</text>
+  <text x="957" y="227" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#c084fc" text-anchor="middle">Fren: PA10 | Geri: PA11 | Buzzer: PA12</text>
+  <text x="957" y="242" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#38bdf8" text-anchor="middle">ON/ARK CM + CM/S Canli Gosterim</text>
 
-  <!-- Arac STM32 -->
-  <rect x="634" y="276" width="416" height="128" rx="10" fill="#0a2540" stroke="#38bdf8" stroke-width="2" filter="url(#glow)"/>
-  <text x="842" y="303" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">STM32F103C8T6 (Blue Pill — 72 MHz)</text>
-  <text x="842" y="327" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Boot Self-Test -&gt; SINYAL BEKLENIYOR -&gt; Mod 1..4 &amp; 500 ms Failsafe</text>
-  <text x="842" y="349" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Deadzone (+/-12 deg) + Expo + Kapali Cevrim PD ADAS Frenleme</text>
-  <text x="842" y="371" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Slew-Rate Rampa + sprintf-siz Tamsayi OLED Kokpit Surucusu</text>
-  <text x="842" y="391" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#34d399" text-anchor="middle">Rezerve LM393 Enkoder EXTI Pinleri: PB10 / PB11 (5V Toleransli FT)</text>
+  <rect x="630" y="280" width="424" height="130" rx="10" fill="#0a2540" stroke="#38bdf8" stroke-width="2" filter="url(#glow)"/>
+  <text x="842" y="307" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">STM32F103C8T6 (Blue Pill — 72 MHz)</text>
+  <text x="842" y="331" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Sirali Cift Servo Self-Test -&gt; SINYAL BEKLENIYOR -&gt; Mod 1..4</text>
+  <text x="842" y="353" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• Cift Yonlu (On/Arka) Kapali Cevrim PD ADAS + 500 ms Failsafe</text>
+  <text x="842" y="375" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">• LM393 Duz Gidis Hiz Senkronizasyonu + Enkoderli Paralel Park</text>
+  <text x="842" y="395" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#34d399" text-anchor="middle">Glitch Reddi (1500 us) + Slew-Rate Rampa + sprintf-siz OLED</text>
 
-  <!-- Arac nRF24 ve Motor Surucu -->
-  <rect x="622" y="446" width="208" height="100" rx="10" fill="#291404" stroke="#f97316" stroke-width="2" filter="url(#glow)"/>
-  <text x="726" y="473" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#fb923c" text-anchor="middle">nRF24L01+ &amp; YL-105 (RX)</text>
-  <text x="726" y="495" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">SPI1: PA4..PA7 + PB1 (CE)</text>
-  <text x="726" y="514" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#fed7aa" text-anchor="middle">YL-105 5V -&gt; 3.3V Adaptor</text>
-  <text x="726" y="532" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">500 ms Paket Zaman Asimi</text>
+  <rect x="622" y="458" width="208" height="104" rx="10" fill="#291404" stroke="#f97316" stroke-width="2" filter="url(#glow)"/>
+  <text x="726" y="485" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#fb923c" text-anchor="middle">nRF24L01+ &amp; YL-105 (RX)</text>
+  <text x="726" y="507" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">SPI1: PA4..PA7 + PB3 (CE, FT)</text>
+  <text x="726" y="526" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#fed7aa" text-anchor="middle">YL-105 5V -&gt; 3.3V Adaptor</text>
+  <text x="726" y="544" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">SWD-Only Modu (PB3/PB4 Serbest)</text>
 
-  <rect x="846" y="446" width="220" height="100" rx="10" fill="#0f5132" stroke="#10b981" stroke-width="2" filter="url(#glow)"/>
-  <text x="956" y="473" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399" text-anchor="middle">Motor Surucu &amp; 4x TT Motor</text>
-  <text x="956" y="495" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">TIM2 PWM: PA0 (Sol) / PA1 (Sag)</text>
-  <text x="956" y="514" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#d1fae5" text-anchor="middle">Yon: PA2/PA3, PB12/PB13, STBY PB14</text>
-  <text x="956" y="532" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#6ee7b7" text-anchor="middle">MIN_PWM=320 .. MAX_PWM=720</text>
+  <rect x="846" y="458" width="220" height="104" rx="10" fill="#0f5132" stroke="#10b981" stroke-width="2" filter="url(#glow)"/>
+  <text x="956" y="485" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399" text-anchor="middle">Motor Surucu &amp; 4x TT Motor</text>
+  <text x="956" y="507" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">TIM2 PWM: PA0 (Sol) / PA1 (Sag)</text>
+  <text x="956" y="526" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#d1fae5" text-anchor="middle">Yon: PA2/PA3, PB12/PB13, STBY PB14</text>
+  <text x="956" y="544" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#6ee7b7" text-anchor="middle">MIN_PWM=320 .. MAX_PWM=720</text>
 
-  <line x1="728" y1="238" x2="765" y2="276" stroke="#38bdf8" stroke-width="2"/>
-  <line x1="956" y1="238" x2="915" y2="276" stroke="#38bdf8" stroke-width="2"/>
-  <line x1="726" y1="446" x2="770" y2="404" stroke="#f97316" stroke-width="2.5"/>
-  <line x1="956" y1="446" x2="910" y2="404" stroke="#10b981" stroke-width="2.5"/>
+  <line x1="729" y1="250" x2="765" y2="280" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="957" y1="250" x2="915" y2="280" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="726" y1="458" x2="770" y2="410" stroke="#f97316" stroke-width="2.5"/>
+  <line x1="956" y1="458" x2="910" y2="410" stroke="#10b981" stroke-width="2.5"/>
 </svg>

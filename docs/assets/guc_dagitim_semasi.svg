@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 550" width="1100" height="550">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
   <defs>
     <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
       <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
     </filter>
   </defs>
 
-  <rect width="1100" height="550" fill="#121212"/>
-  <text x="550" y="36" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#f8fafc" text-anchor="middle">Guc Dagitim Mimarisi, Parazit Bastirma ve Yildiz Topraklama (Ortak GND)</text>
+  <rect width="1100" height="560" fill="#121212"/>
+  <text x="550" y="36" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#f8fafc" text-anchor="middle">Guc Dagitim Mimarisi (2x SG90 + 2x HC-SR04 + 2x LM393 + Yildiz GND)</text>
 
   <!-- ARAC GUC KATMANI -->
-  <rect x="24" y="58" width="642" height="464" rx="14" fill="#1c1005" stroke="#ea580c" stroke-width="2.5" filter="url(#glow)"/>
-  <text x="345" y="86" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#fb923c" text-anchor="middle">1. ARAC GUC KATMANI (6xAA ALKALIN = 9.0V ANA HAT)</text>
+  <rect x="24" y="58" width="642" height="474" rx="14" fill="#1c1005" stroke="#ea580c" stroke-width="2.5" filter="url(#glow)"/>
+  <text x="345" y="86" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#fb923c" text-anchor="middle">1. ARAC GUC KATMANI (6xAA = 9.0V veya 3S Li-ion)</text>
 
   <rect x="44" y="112" width="156" height="86" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8"/>
   <text x="122" y="138" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f87171" text-anchor="middle">6xAA Alkalin Pil</text>
@@ -27,28 +27,31 @@
   <text x="332" y="268" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">LM2596 / MP1584 (5.00V)</text>
   <text x="332" y="288" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#7dd3fc" text-anchor="middle">+ 470-1000 uF Cikis Kond.</text>
 
-  <rect x="462" y="196" width="184" height="182" rx="8" fill="#0f5132" stroke="#10b981" stroke-width="1.8"/>
-  <text x="554" y="220" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399" text-anchor="middle">5V Pertinaks Dagitim</text>
-  <text x="554" y="244" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• STM32 5V -&gt; 3.3V OLED</text>
-  <text x="554" y="266" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• SG90 Mikro Servo (5V)</text>
-  <text x="554" y="288" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• HC-SR04 Ultrasonik (5V)</text>
-  <text x="554" y="310" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• YL-105 -&gt; 3.3V nRF24L01+</text>
-  <text x="554" y="332" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• Aktif Buzzer (+)</text>
+  <rect x="462" y="182" width="184" height="216" rx="8" fill="#0f5132" stroke="#10b981" stroke-width="1.8"/>
+  <text x="554" y="206" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399" text-anchor="middle">5V Pertinaks Dagitim</text>
+  <text x="554" y="230" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• STM32 5V -&gt; 3.3V OLED</text>
+  <text x="554" y="252" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x SG90 Servo (On+Arka)</text>
+  <text x="554" y="274" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x HC-SR04 (On+Arka)</text>
+  <text x="554" y="296" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x LM393 (3.3V / 5V FT)</text>
+  <text x="554" y="318" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• YL-105 -&gt; 3.3V nRF24L01+</text>
+  <text x="554" y="340" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• Aktif Buzzer (+)</text>
+  <text x="554" y="366" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle">Sirali Servo Self-Test</text>
+  <text x="554" y="380" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle">(Akim Darbesini Yariya Iner)</text>
 
-  <rect x="64" y="424" width="562" height="68" rx="10" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
-  <text x="345" y="450" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#f8fafc" text-anchor="middle">ORTAK YILDIZ GND BARASI (Arac Pertinaks Karti)</text>
-  <text x="345" y="472" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1" text-anchor="middle">Pil (-), Motor Surucu GND, Buck GND, STM32 GND, SG90, HC-SR04, YL-105, LED ve Buzzer GND</text>
+  <rect x="64" y="434" width="562" height="68" rx="10" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="345" y="460" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#f8fafc" text-anchor="middle">ORTAK YILDIZ GND BARASI (Arac Pertinaks Karti)</text>
+  <text x="345" y="482" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1" text-anchor="middle">Pil (-), Motor Surucu, Buck, STM32, 2x SG90, 2x HC-SR04, 2x LM393, YL-105, LED/Buzzer</text>
 
   <line x1="200" y1="154" x2="240" y2="154" stroke="#ef4444" stroke-width="2.5"/>
   <line x1="218" y1="154" x2="218" y2="268" stroke="#ef4444" stroke-width="2.5"/>
   <line x1="218" y1="268" x2="240" y2="268" stroke="#ef4444" stroke-width="2.5"/>
   <line x1="424" y1="268" x2="462" y2="268" stroke="#38bdf8" stroke-width="2.5"/>
-  <line x1="122" y1="198" x2="122" y2="424" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="332" y1="312" x2="332" y2="424" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="554" y1="378" x2="554" y2="424" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="122" y1="198" x2="122" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="332" y1="312" x2="332" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="554" y1="398" x2="554" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
 
   <!-- ELDIVEN GUC KATMANI -->
-  <rect x="690" y="58" width="386" height="464" rx="14" fill="#190b24" stroke="#9333ea" stroke-width="2.5" filter="url(#glow)"/>
+  <rect x="690" y="58" width="386" height="474" rx="14" fill="#190b24" stroke="#9333ea" stroke-width="2.5" filter="url(#glow)"/>
   <text x="883" y="86" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#c084fc" text-anchor="middle">2. ELDIVEN GUC KATMANI (3xAA = 4.5V)</text>
 
   <rect x="742" y="114" width="282" height="74" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8"/>
@@ -65,13 +68,13 @@
   <text x="792" y="396" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">Bacaklara En Yakin</text>
 
   <rect x="892" y="332" width="160" height="84" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.8"/>
-  <text x="972" y="358" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">MPU-6050 (3.3V)</text>
-  <text x="972" y="378" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">GY-521 IMU VCC</text>
+  <text x="972" y="358" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">MPU-6050 (GY-521)</text>
+  <text x="972" y="378" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">VCC: 4.5V / 3.3V LDO</text>
   <text x="972" y="396" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle">I2C1 400 kHz</text>
 
-  <rect x="722" y="438" width="322" height="54" rx="8" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
-  <text x="883" y="462" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc" text-anchor="middle">Eldiven Ortak GND (Pertinaks)</text>
-  <text x="883" y="480" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="middle">Pil (-), STM32, nRF24, MPU-6050 ve 3x Taktik Buton GND</text>
+  <rect x="722" y="446" width="322" height="54" rx="8" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="883" y="470" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc" text-anchor="middle">Eldiven Ortak GND (Pertinaks)</text>
+  <text x="883" y="488" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="middle">Pil (-), STM32, nRF24, MPU-6050 ve 3x Taktik Buton GND</text>
 
   <line x1="883" y1="188" x2="883" y2="222" stroke="#ef4444" stroke-width="2.5"/>
   <line x1="830" y1="296" x2="792" y2="332" stroke="#38bdf8" stroke-width="2.2"/>

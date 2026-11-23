@@ -5,17 +5,21 @@ All notable changes to the STM32F103 & nRF24L01+ Glove-Controlled Smart Autonomo
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-24
+
+### Added
+- **Dual HC-SR04 + Dual SG90 Servo Upgrade (`firmware/vehicle/`, `firmware/common/`):**
+  - Added rear ultrasonic sensor on 5V-tolerant `PB9` (`TIM4_CH4` Input Capture) and rear SG90 servo on `PB1` (`TIM3_CH4` 50 Hz), relocating `NRF_CE` to `PB3` and `REAR_TRIG` to `PB4` under SWD-Only (`__HAL_AFIO_REMAP_SWJ_NOJTAG()`).
+  - Implemented 30 ms sequential ping-pong triggering (`ULTRASONIC_PINGPONG_MS`) to eliminate acoustic crosstalk and sequential dual-servo self-test to halve peak 5V buck current draw.
+  - Enabled bidirectional closed-loop PD ADAS braking (`adas_forward_blocked` & `adas_reverse_blocked`), real distance-based rear parking alerts in reverse, and rear obstacle protection during Mode 3 escape and Mode 4 parallel parking (`T1/T2/T3`).
+- **2x LM393 (FC-03) Optical Wheel Encoder Odometry (`wheel_odometry.c`, `odometry.py`):**
+  - Activated `PB10` (`EXTI10`) and `PB11` (`EXTI11`) rising-edge interrupts with 1500 us optical glitch rejection.
+  - Added 100 Hz EMA wheel speed estimation, straight-line PWM synchronization trim (`ENC_SYNC_KP`, `ENC_SYNC_MAX_PWM_TRIM`), distance-based Mode 4 parallel parking gap measurement (`PARK_MIN_GAP_CM = 32.0`), and live `ON/ARK CM` + `CM/S` telemetry on `oled_ssd1306.c`.
+
 ## [1.0.0] - 2026-11-22
 
 ### Added
 - **STM32F103 & nRF24L01+ Dual-Node HAL Architecture (`firmware/`):**
   - `firmware/common/`: SSOT `config.h`, 11-byte packed `RfControlPacket_t`, single-precision `float` 2-state IMU Kalman + 1-second Tare calibration (`kalman_imu.c`), 5-sample median + 1D `[d, d_dot]` ultrasonic Kalman filter (`ultrasonic_filter.c`), deadzone/expo/`MIN_PWM`/`MAX_PWM`/slew-rate limiter, closed-loop PD ADAS braking, fixed-duty 3-button debounced manager, and complete vehicle state machine (`drive_control.c`).
-  - `firmware/vehicle/`: Non-blocking STM32 HAL application (`vehicle_app.c`) with `TIM2` motor PWM, `TIM3` 50 Hz SG90 servo sweep, 5V-tolerant (`FT` `PB8`) `TIM4_CH3` Input Capture HC-SR04 measurement, `sprintf`-free `oled_ssd1306.c` cockpit UI, lighting (front park RGB/GYR, rear 2x red brake, rear 1x white reverse), and active buzzer patterns.
-  - `firmware/glove/`: Non-blocking STM32 HAL transmitter (`glove_app.c`) with MPU-6050 I2C1 burst read, 1-second auto Tare calibration (`PC13` LED indicator), 100 Hz Kalman estimation, and 50 Hz RF transmission.
-- **Bench Component Verification (`component_test/`):** Step-by-step pre-assembly test suite for LEDs, buzzer, servo, ultrasonic sensor, motors, and RF link.
-- **Python Digital Twin & Native C99 Verification (`smart_4wd_vehicle/`, `tests/`):**
-  - Exact Python mirror package (`smart_4wd_vehicle/`) and SSOT synchronization checks (`test_config_ssot_sync.py`).
-  - Native GCC C99 (`-std=c99 -Wall -Wextra -Werror -Wdouble-promotion`) firmware unit test runner (`c_test_runner.c`, `test_c_firmware_native.py`).
-- **300 DPI Technical Plots & SVG Diagrams (`analysis/`, `docs/`):**
-  - 4 validation figures (`fig1`..`fig4`) via `analysis/generate_validation_plots.py`.
-  - Architecture, power distribution, and state machine SVGs plus complete BOM/wiring and control documentation.
+  - `firmware/vehicle/` & `firmware/glove/`: Non-blocking STM32 HAL applications, `sprintf`-free OLED cockpit UI, and MPU-6050 14-byte burst driver.
+- **Bench Component Verification (`component_test/`), Python Digital Twin (`smart_4wd_vehicle/`), Native C99 Tests (`tests/`), and 300 DPI Validation Plots (`analysis/`).**
