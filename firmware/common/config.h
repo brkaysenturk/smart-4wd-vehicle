@@ -6,9 +6,12 @@
  * STM32F103 & nRF24L01+ ELDIVEN KONTROLLU AKILLI OTONOM 4WD ARAC
  * MERKEZI KONFIGURASYON VE KALIBRASYON DOSYASI (SINGLE SOURCE OF TRUTH - SSOT)
  * ================================================================================
- * Bu dosya hem arac hem de eldiven STM32F103C8T6 dugumleri tarafindan ortak
- * kullanilir. FPU bulunmayan Cortex-M3 cekirdegi icin tum ondalikli sabitler
- * tek duyarlikli 'float' (f soneki) olarak tanimlanmistir.
+ * Donanim Yapilandirmasi:
+ *   - 2x HC-SR04 Ultrasonik Sensor (On + Arka, TIM4_CH3/CH4 5V FT Input Capture)
+ *   - 2x SG90 Mikro Servo (On + Arka, TIM3_CH3/CH4 50 Hz)
+ *   - 2x LM393 / FC-03 Optik Enkoder (Sol + Sag, PB10/PB11 5V FT EXTI, 20 Yarik)
+ * FPU bulunmayan Cortex-M3 cekirdegi icin tum ondalikli sabitler tek duyarlikli
+ * 'float' (f soneki) olarak tanimlanmistir.
  * ================================================================================
  */
 
@@ -25,8 +28,9 @@
 #define IMU_SAMPLE_PERIOD_MS        10U     /* 100 Hz MPU-6050 okuma ve Kalman adimi */
 #define RF_TX_PERIOD_MS             20U     /* 50 Hz nRF24L01+ veri yayin periyodu */
 #define FAILSAFE_TIMEOUT_MS         500U    /* 500 ms sinyal kesilirse acil durus */
-#define ULTRASONIC_PERIOD_MS        40U     /* 25 Hz HC-SR04 olcum periyodu */
-#define CONTROL_LOOP_PERIOD_MS      10U     /* 100 Hz arac kontrol ve rampa dongusu */
+#define ULTRASONIC_PERIOD_MS        60U     /* Her bir HC-SR04 etkin ornekleme periyodu (ms) */
+#define ULTRASONIC_PINGPONG_MS      30U     /* On/Arka sirali tetikleme araligi (crosstalk onleme) */
+#define CONTROL_LOOP_PERIOD_MS      10U     /* 100 Hz arac kontrol, odometri ve rampa dongusu */
 #define OLED_REFRESH_PERIOD_MS      100U    /* 10 Hz kokpit OLED guncelleme */
 #define BTN_DEBOUNCE_MS             35U     /* Buton yazilimsal ark sondurme suresi */
 
@@ -35,7 +39,7 @@
 #define KF_IMU_Q_BIAS               0.003f  /* Jiroskop bias surec gurultusu */
 #define KF_IMU_R_MEASURE            0.030f  /* Ivmeolcer olcum gurultusu varyansi */
 
-/* 4. ARAC HC-SR04 MEDYAN + 1D KALMAN FILTRESI PARAMETRELERI */
+/* 4. ARAC CIFT HC-SR04 (ON + ARKA) MEDYAN + 1D KALMAN FILTRESI */
 #define MEDIAN_WINDOW_SIZE          5U      /* Anlik spike reddi icin medyan penceresi */
 #define US_MIN_VALID_CM             2.0f    /* Fiziksel minimum gecerli olcum (cm) */
 #define US_MAX_VALID_CM             400.0f  /* Fiziksel maksimum gecerli olcum (cm) */
@@ -43,64 +47,74 @@
 #define KF_DIST_Q_VEL               2.00f   /* Yaklasma hizi surec gurultusu */
 #define KF_DIST_R_MEAS              4.00f   /* HC-SR04 olcum gurultusu varyansi */
 
-/* 5. KAPALI CEVRIM PD TABANLI ADAS FRENLEME (MOD 1 VE MOD 2) */
+/* 5. CIFT YONLU (ON + ARKA) KAPALI CEVRIM PD ADAS FRENLEME */
 #define ADAS_ENGAGE_DIST_CM         55.0f   /* ADAS PD frenleme mudahale esigi (cm) */
 #define ADAS_REF_DIST_CM            20.0f   /* Hedef yumusak durus mesafesi (cm) */
-#define ADAS_CRITICAL_DIST_CM       18.0f   /* Kritik mesafe: ileri yon tamamen bloke (cm) */
+#define ADAS_CRITICAL_DIST_CM       18.0f   /* Kritik mesafe: ilgili yon tamamen bloke (cm) */
 #define ADAS_KP                     2.40f   /* Konum hatasi oransal fren kazanci */
 #define ADAS_KD                     0.85f   /* Yaklasma hizi turevsel fren kazanci */
 
-/* 6. DEADZONE, EXPO, PWM SINIRLARI VE SLEW-RATE RAMPA KORUMASI */
+/* 6. 2x LM393 (FC-03) OPTIK ENKODER VE ODOMETRI PARAMETRELERI */
+#define ENC_SLOTS_PER_REV           20U     /* Sari TT motor optik enkoder disk yarik sayisi */
+#define WHEEL_DIAMETER_CM           6.50f   /* Standart 4WD sari TT tekerlek capi (cm) */
+#define WHEEL_CIRCUMFERENCE_CM      20.4204f /* PI * 6.50 cm -> 1.021 cm / yarik */
+#define ENC_MIN_PULSE_INTERVAL_US   1500U   /* Optik glitch reddi minimum darbe araligi (us) */
+#define ENC_VEL_EMA_ALPHA           0.25f   /* Tekerlek hizi alcak geciren EMA katsayisi */
+#define ENC_SYNC_KP                 2.20f   /* Duz gidiste sag/sol hiz esitleme oransal kazanci */
+#define ENC_SYNC_MAX_PWM_TRIM       80.0f   /* Duz gidis senkronizasyonu azami PWM duzeltmesi */
+
+/* 7. DEADZONE, EXPO, PWM SINIRLARI VE SLEW-RATE RAMPA KORUMASI */
 #define DEADZONE_PITCH_DEG          12.0f   /* Eldiven one/arkaya olu bolge (+/- derece) */
 #define DEADZONE_ROLL_DEG           12.0f   /* Eldiven saga/sola olu bolge (+/- derece) */
 #define MAX_TILT_DEG                45.0f   /* Tam olcek egim acisi (+/- derece) */
 #define EXPO_FACTOR                 0.45f   /* Hassas dusuk hiz kontrolu expo katsayisi */
-#define PWM_TIMER_PERIOD            999U    /* TIM2 ARR degeri (0..999 -> 1 kHz/20 kHz) */
+#define PWM_TIMER_PERIOD            999U    /* TIM2 ARR degeri (0..999) */
 #define MIN_PWM                     320U    /* 4WD skid-steer surtunmesini yenen taban PWM */
 #define MAX_PWM                     720U    /* 6V TT motor koruma tavani (6xAA = 9V kaynak) */
 #define PWM_SLEW_RATE_PER_SEC       1800.0f /* Saniyede izin verilen azami PWM degisimi */
 #define CRUISE_SPEED_STEP_PCT       10U     /* Mod 1 Hiz +/- buton artis adimi (%) */
 #define CRUISE_MAX_SPEED_PCT        100U    /* Mod 1 azami hiz yuzdesi */
 
-/* 7. AYDINLATMA, PARK SENSORU VE BUZZER ESIKLERI */
+/* 8. AYDINLATMA, ON/ARKA PARK SENSORU VE BUZZER ESIKLERI */
 #define PARK_LED_GREEN_CM           50.0f   /* > 50 cm: Yesil guvenli bolge */
 #define PARK_LED_YELLOW_CM          25.0f   /* 25..50 cm: Sari uyari, < 25 cm: Kirmizi */
 #define PARK_BEEP_MIN_MS            80U     /* Cok yakin engelde en hizli bip periyodu */
 #define PARK_BEEP_MAX_MS            700U    /* Uzak engelde en yavas bip periyodu */
-#define REVERSE_BEEP_PERIOD_MS      350U    /* Geri vites sabit akustik ikaz periyodu */
+#define REVERSE_BEEP_PERIOD_MS      350U    /* Geri viteste engel uzakken sabit ikaz periyodu */
 #define FAILSAFE_BEEP_PERIOD_MS     250U    /* Sinyal yok failsafe ikaz periyodu */
 #define BRAKE_LIGHT_HOLD_MS         300U    /* Yavaslama sonrasi fren lambasi tutma suresi */
 
-/* 8. SG90 MIKRO SERVO ACILARI VE DARBE GENISLIKLERI (TIM3 50 HZ) */
+/* 9. CIFT SG90 MIKRO SERVO ACILARI VE DARBE GENISLIKLERI (TIM3 50 HZ) */
 #define SERVO_ANGLE_RIGHT_DEG       0U      /* 0 derece: Sag tarama acisi */
-#define SERVO_ANGLE_CENTER_DEG      90U     /* 90 derece: Tam on surus acisi */
+#define SERVO_ANGLE_CENTER_DEG      90U     /* 90 derece: Tam merkez (on veya arka) */
 #define SERVO_ANGLE_LEFT_DEG        180U    /* 180 derece: Sol tarama acisi */
 #define SERVO_MIN_PULSE_US          500U    /* 0 derece PWM darbesi (us) */
 #define SERVO_MAX_PULSE_US          2400U   /* 180 derece PWM darbesi (us) */
 
-/* 9. MOD 3 (OTONOM DUR-BAK-DON) VE MOD 4 (OTOMATIK PARALEL PARK) */
+/* 10. MOD 3 (OTONOM DUR-BAK-DON) VE MOD 4 (SENSOR + ENKODERLI PARALEL PARK) */
 #define AUTO_CRUISE_SPEED_PCT       50U     /* Mod 3 otonom ileri seyir hizi (%) */
 #define AUTO_TURN_SPEED_PCT         60U     /* Mod 3 donus motor gucu (%) */
 #define AUTO_OBSTACLE_STOP_CM       32.0f   /* Mod 3 engel durma mesafesi (cm) */
 #define AUTO_BRAKE_WAIT_MS          250U    /* Durduktan sonra sarsinti sonumleme suresi */
 #define AUTO_SERVO_SETTLE_MS        320U    /* SG90 donus + HC-SR04 olcum oturma suresi */
 #define AUTO_TURN_DURATION_MS       480U    /* ~90 derece diferansiyel donus suresi (ms) */
-#define AUTO_REVERSE_ESCAPE_MS      380U    /* Iki yon de kapaliysa geri cikis suresi */
+#define AUTO_REVERSE_ESCAPE_MS      380U    /* Iki yon de kapaliysa arka sensor korumali geri cikis */
 
 #define PARK_SEARCH_SPEED_PCT       38U     /* Mod 4 bosluk arama hizi (%) */
 #define PARK_MANEUVER_SPEED_PCT     52U     /* Mod 4 manevra motor gucu (%) */
 #define PARK_SIDE_WALL_MAX_CM       25.0f   /* Yandaki ilk engeli/araci tanima siniri (cm) */
 #define PARK_GAP_MIN_DEPTH_CM       35.0f   /* Park boslugu kabul minimum derinligi (cm) */
-#define PARK_MIN_GAP_TIME_MS        900U    /* Yeterli park boyu icin gereken gecis suresi */
+#define PARK_MIN_GAP_CM             32.0f   /* LM393 enkoderle olculen asgari park cebi boyu (cm) */
+#define PARK_MIN_GAP_TIME_MS        900U    /* Enkoder yoksa yedek bosluk zamanlayici esigi (ms) */
 #define PARK_T1_BACK_RIGHT_MS       650U    /* T1: Geri-saga kirarak cebe giris suresi */
-#define PARK_T2_BACK_STRAIGHT_MS    550U    /* T2: Duz geri giris suresi */
+#define PARK_T2_BACK_STRAIGHT_MS    550U    /* T2: Duz geri giris suresi (Arka HC-SR04 korumali) */
 #define PARK_T3_BACK_LEFT_MS        650U    /* T3: Geri-sola toparlama suresi */
 #define PARK_T4_FORWARD_ALIGN_MS    300U    /* T4: Cep icinde ileri kisa duzeltme suresi */
 
-/* 10. ACILIS SELF-TEST ZAMANLAMASI */
+/* 11. ACILIS SELF-TEST ZAMANLAMASI (SIRALI CIFT SERVO + LED + BUZZER) */
 #define SELFTEST_STEP_MS            220U    /* Her self-test adiminin suresi (ms) */
 
-/* 11. nRF24L01+ HABERLESME PARAMETRELERI */
+/* 12. nRF24L01+ HABERLESME PARAMETRELERI */
 #define RF_CHANNEL                  76U     /* 2.476 GHz (Wi-Fi kalabaligindan uzak kanal) */
 #define RF_PAYLOAD_SIZE             11U     /* RfControlPacket_t boyutu (byte, < 32) */
 

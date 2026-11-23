@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "rf_protocol.h"
+#include "wheel_odometry.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,7 +37,7 @@ typedef enum
 } AutoSubState_t;
 
 /**
- * Mod 4 (Otomatik Paralel Park) alt durumlari.
+ * Mod 4 (Cift Sensor + LM393 Enkoderli Otomatik Paralel Park) alt durumlari.
  */
 typedef enum
 {
@@ -64,10 +65,6 @@ typedef enum
 
 /**
  * Debounce destekli eldiven buton yoneticisi.
- * Kurallar:
- *   Buton 1 (Mod): Sadece modlar arasi gecis (1 -> 2 -> 3 -> 4 -> 1).
- *   Buton 2 (Hiz +): Sadece Mod 1'de sabit hizi +%10 artirir; diger modlarda islevsiz.
- *   Buton 3 (Hiz -): Sadece Mod 1'de sabit hizi -%10 azaltir; diger modlarda islevsiz.
  */
 typedef struct
 {
@@ -79,7 +76,7 @@ typedef struct
 } GloveButtonManager_t;
 
 /**
- * Arac kontrol cikisi (motor PWM, servo, LED ve buzzer komutlari).
+ * Arac kontrol cikisi (motor PWM, cift servo, LED, buzzer ve ADAS/odometri durumu).
  */
 typedef struct
 {
@@ -87,14 +84,17 @@ typedef struct
     DriveMode_t active_mode;
     int16_t pwm_left;               /* -MAX_PWM .. +MAX_PWM */
     int16_t pwm_right;              /* -MAX_PWM .. +MAX_PWM */
-    uint8_t servo_angle_deg;        /* 0, 90 veya 180 derece */
+    uint8_t front_servo_angle_deg;  /* On SG90: 0, 90 veya 180 derece */
+    uint8_t rear_servo_angle_deg;   /* Arka SG90: 0, 90 veya 180 derece */
     ParkLedColor_t park_led_color;  /* Yesil / Sari / Kirmizi / Kapali */
     bool brake_led_on;              /* Arka 2x Kirmizi Fren LED */
     bool reverse_led_on;            /* Arka 1x Beyaz Geri Vites LED */
     bool buzzer_on;                 /* Aktif Buzzer anlik cikis durumu */
-    bool adas_active;               /* Kapali cevrim PD ADAS freni devrede mi */
-    bool adas_forward_blocked;      /* Kritik mesafe altinda ileri yon kilitli mi */
+    bool adas_active;               /* Kapali cevrim PD ADAS freni devrede mi (on veya arka) */
+    bool adas_forward_blocked;      /* On kritik mesafe altinda ileri yon kilitli mi */
+    bool adas_reverse_blocked;      /* Arka kritik mesafe altinda geri yon kilitli mi */
     int8_t speed_display_pct;       /* OLED kokpit hiz yuzdesi (-100 .. +100) */
+    float actual_speed_cms;         /* LM393 optik enkoder cizgisel hizi (cm/s) */
 } VehicleCommandOutput_t;
 
 /**
@@ -110,7 +110,7 @@ typedef struct
     bool has_ever_connected;
     bool rx_seen_first_packet;
 
-    /* Rampa sinirlayici (slew-rate limiter) mevcut PWM durumlari */
+    /* Rampa sinirlayici mevcut PWM durumlari */
     float current_pwm_left;
     float current_pwm_right;
     float prev_target_speed_norm;
@@ -123,10 +123,11 @@ typedef struct
     float auto_dist_left_cm;
     bool auto_turn_right;
 
-    /* Mod 4 Otomatik Paralel Park durum degiskenleri */
+    /* Mod 4 Otomatik Paralel Park durum degiskenleri (Enkoder + Arka HC-SR04 korumali) */
     ParkSubState_t park_state;
     uint32_t park_state_start_ms;
     uint32_t park_gap_start_ms;
+    float park_gap_start_dist_cm;
     bool park_gap_timing;
 
     /* Buzzer periyodik zamanlayici */
@@ -141,7 +142,7 @@ float DriveControl_SlewLimit(float current_val, float target_val,
                              float max_rate_per_sec, float dt_s);
 float DriveControl_ComputeAdasThrottleScale(float dist_cm, float approach_speed_cms,
                                             bool *out_adas_active,
-                                            bool *out_forward_blocked);
+                                            bool *out_dir_blocked);
 
 void GloveButtonManager_Init(GloveButtonManager_t *mgr);
 void GloveButtonManager_Update(GloveButtonManager_t *mgr, uint32_t now_ms,
@@ -152,7 +153,9 @@ void GloveButtonManager_Update(GloveButtonManager_t *mgr, uint32_t now_ms,
 void VehicleFSM_Init(VehicleFSM_t *fsm, uint32_t now_ms);
 void VehicleFSM_OnRfPacket(VehicleFSM_t *fsm, const RfControlPacket_t *pkt, uint32_t now_ms);
 void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
-                       float dist_cm, float approach_speed_cms,
+                       float front_dist_cm, float front_approach_cms,
+                       float rear_dist_cm, float rear_approach_cms,
+                       const WheelOdometry_t *odom,
                        bool sensors_ok, VehicleCommandOutput_t *out_cmd);
 
 #ifdef __cplusplus

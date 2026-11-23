@@ -34,7 +34,6 @@ float DriveControl_ApplyDeadzoneAndExpo(float angle_deg, float deadzone_deg,
     x = clampf_local(x, 0.0f, 1.0f);
     expo = clampf_local(expo, 0.0f, 1.0f);
 
-    /* Kubik expo egrisi: f(x) = (1 - expo) * x + expo * x^3 */
     shaped = (1.0f - expo) * x + expo * (x * x * x);
     return sign * shaped;
 }
@@ -83,7 +82,7 @@ float DriveControl_SlewLimit(float current_val, float target_val,
 
 float DriveControl_ComputeAdasThrottleScale(float dist_cm, float approach_speed_cms,
                                             bool *out_adas_active,
-                                            bool *out_forward_blocked)
+                                            bool *out_dir_blocked)
 {
     float err_cm;
     float brake_demand;
@@ -92,13 +91,13 @@ float DriveControl_ComputeAdasThrottleScale(float dist_cm, float approach_speed_
     if (dist_cm <= ADAS_CRITICAL_DIST_CM)
     {
         if (out_adas_active != 0) { *out_adas_active = true; }
-        if (out_forward_blocked != 0) { *out_forward_blocked = true; }
+        if (out_dir_blocked != 0) { *out_dir_blocked = true; }
         return 0.0f;
     }
 
-    if (out_forward_blocked != 0)
+    if (out_dir_blocked != 0)
     {
-        *out_forward_blocked = false;
+        *out_dir_blocked = false;
     }
 
     if (dist_cm >= ADAS_ENGAGE_DIST_CM)
@@ -107,9 +106,6 @@ float DriveControl_ComputeAdasThrottleScale(float dist_cm, float approach_speed_
         return 1.0f;
     }
 
-    /* Kapali cevrim PD ADAS frenleme:
-       e(t) = dist_cm - ADAS_REF_DIST_CM, de/dt = -approach_speed_cms
-       Dinamik guvenlik tamponu yaklasma hizina gore erken frenleme saglar. */
     err_cm = dist_cm - ADAS_REF_DIST_CM;
     if (err_cm < 0.0f)
     {
@@ -179,12 +175,10 @@ void GloveButtonManager_Update(GloveButtonManager_t *mgr, uint32_t now_ms,
             bool prev_stable = mgr->stable_state[i];
             mgr->stable_state[i] = mgr->raw_state[i];
 
-            /* Yükselen kenar (butona yeni basildi) */
             if (!prev_stable && mgr->stable_state[i])
             {
                 if (i == 0U)
                 {
-                    /* Buton 1 (Mod): Sadece 1 -> 2 -> 3 -> 4 -> 1 gecisi yapar */
                     uint8_t next_mode = (uint8_t)mgr->current_mode + 1U;
                     if (next_mode > (uint8_t)MODE_4_PARALLEL_PARK)
                     {
@@ -193,13 +187,11 @@ void GloveButtonManager_Update(GloveButtonManager_t *mgr, uint32_t now_ms,
                     mgr->current_mode = (DriveMode_t)next_mode;
                     if (mgr->current_mode == MODE_1_CRUISE)
                     {
-                        /* Mod 1'e geciste guvenlik icin hiz %0'dan baslar */
                         mgr->cruise_speed_pct = 0U;
                     }
                 }
                 else if (i == 1U)
                 {
-                    /* Buton 2 (Hiz +): Yalnizca Mod 1'de calisir */
                     if (mgr->current_mode == MODE_1_CRUISE)
                     {
                         uint16_t next_spd = (uint16_t)mgr->cruise_speed_pct + CRUISE_SPEED_STEP_PCT;
@@ -212,7 +204,6 @@ void GloveButtonManager_Update(GloveButtonManager_t *mgr, uint32_t now_ms,
                 }
                 else if (i == 2U)
                 {
-                    /* Buton 3 (Hiz -): Yalnizca Mod 1'de calisir */
                     if (mgr->current_mode == MODE_1_CRUISE)
                     {
                         if (mgr->cruise_speed_pct >= CRUISE_SPEED_STEP_PCT)
@@ -244,6 +235,7 @@ static void reset_mode4_state(VehicleFSM_t *fsm, uint32_t now_ms)
     fsm->park_state = PARK_TURN_SENSOR_SIDE;
     fsm->park_state_start_ms = now_ms;
     fsm->park_gap_start_ms = now_ms;
+    fsm->park_gap_start_dist_cm = 0.0f;
     fsm->park_gap_timing = false;
 }
 
@@ -270,7 +262,6 @@ void VehicleFSM_Init(VehicleFSM_t *fsm, uint32_t now_ms)
     reset_mode4_state(fsm, now_ms);
 }
 
-/* Aktif RF paketinden gelen en son degerleri saklamak icin dahili paket tamponu */
 static RfControlPacket_t g_last_pkt_copy;
 
 void VehicleFSM_OnRfPacket(VehicleFSM_t *fsm, const RfControlPacket_t *pkt, uint32_t now_ms)
@@ -296,7 +287,6 @@ void VehicleFSM_OnRfPacket(VehicleFSM_t *fsm, const RfControlPacket_t *pkt, uint
     if (!fsm->has_ever_connected)
     {
         fsm->has_ever_connected = true;
-        /* Baglanti ilk kuruldugunda guvenlik icin Mod 1 ve %0 hiz beklenir */
         fsm->active_mode = incoming_mode;
         reset_mode3_state(fsm, now_ms);
         reset_mode4_state(fsm, now_ms);
@@ -354,8 +344,19 @@ static bool update_periodic_buzzer(VehicleFSM_t *fsm, uint32_t now_ms, uint32_t 
     return fsm->buzzer_phase;
 }
 
+static uint32_t compute_park_beep_half_ms(float dist_cm)
+{
+    float ratio = (dist_cm - ADAS_CRITICAL_DIST_CM)
+                  / (PARK_LED_GREEN_CM - ADAS_CRITICAL_DIST_CM);
+    ratio = clampf_local(ratio, 0.0f, 1.0f);
+    return (uint32_t)(PARK_BEEP_MIN_MS
+                      + ratio * (float)(PARK_BEEP_MAX_MS - PARK_BEEP_MIN_MS)) / 2U;
+}
+
 void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
-                       float dist_cm, float approach_speed_cms,
+                       float front_dist_cm, float front_approach_cms,
+                       float rear_dist_cm, float rear_approach_cms,
+                       const WheelOdometry_t *odom,
                        bool sensors_ok, VehicleCommandOutput_t *out_cmd)
 {
     float target_norm_l = 0.0f;
@@ -364,15 +365,21 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
     float target_pwm_r = 0.0f;
     float throttle_norm = 0.0f;
     float steer_norm = 0.0f;
-    bool adas_active = false;
-    bool adas_blocked = false;
+    bool adas_front_active = false;
+    bool adas_rear_active = false;
+    bool adas_fwd_blocked = false;
+    bool adas_rev_blocked = false;
     bool is_reversing = false;
     bool is_braking = false;
-    uint8_t servo_deg = SERVO_ANGLE_CENTER_DEG;
+    uint8_t front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+    uint8_t rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
     ParkLedColor_t park_led = PARK_LED_OFF;
     bool brake_led = false;
     bool reverse_led = false;
     bool buzzer = false;
+    float odom_speed_cms = (odom != 0) ? odom->vehicle_speed_cms : 0.0f;
+    float odom_abs_cm = (odom != 0) ? odom->traveled_abs_cm : 0.0f;
+    bool odom_active = (odom != 0 && odom->active);
 
     if (fsm == 0 || out_cmd == 0)
     {
@@ -381,38 +388,42 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
 
     (void)sensors_ok;
 
-    /* 1. BOOT SELF-TEST SEKANS YONETIMI (BLOKLAMASIZ) */
+    /* 1. BOOT SELF-TEST SEKANS YONETIMI (SIRALI CIFT SERVO -> AKIM KORUMASI) */
     if (fsm->sys_state == SYS_BOOT_SELFTEST)
     {
         uint32_t elapsed = now_ms - fsm->boot_start_ms;
         uint32_t step = elapsed / SELFTEST_STEP_MS;
 
-        /* 0: 0 deg + Yesil LED, 1: 180 deg + Sari LED, 2: 90 deg + Kirmizi LED,
-           3: Fren LED, 4: Geri Vites LED + Buzzer onay sesi */
+        /* 0..2: On SG90 (0 -> 180 -> 90) + Park LED G/Y/R
+           3..5: Arka SG90 (0 -> 180 -> 90) + Fren LED / Geri LED + Buzzer onay */
         if (step == 0U)
         {
-            servo_deg = SERVO_ANGLE_RIGHT_DEG;
+            front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
             park_led = PARK_LED_GREEN;
         }
         else if (step == 1U)
         {
-            servo_deg = SERVO_ANGLE_LEFT_DEG;
+            front_servo_deg = SERVO_ANGLE_LEFT_DEG;
             park_led = PARK_LED_YELLOW;
         }
         else if (step == 2U)
         {
-            servo_deg = SERVO_ANGLE_CENTER_DEG;
+            front_servo_deg = SERVO_ANGLE_CENTER_DEG;
             park_led = PARK_LED_RED;
         }
         else if (step == 3U)
         {
-            servo_deg = SERVO_ANGLE_CENTER_DEG;
+            rear_servo_deg = SERVO_ANGLE_RIGHT_DEG;
             brake_led = true;
         }
         else if (step == 4U)
         {
-            servo_deg = SERVO_ANGLE_CENTER_DEG;
+            rear_servo_deg = SERVO_ANGLE_LEFT_DEG;
             reverse_led = true;
+        }
+        else if (step == 5U)
+        {
+            rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
             buzzer = true;
         }
         else
@@ -424,14 +435,17 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         out_cmd->active_mode = fsm->active_mode;
         out_cmd->pwm_left = 0;
         out_cmd->pwm_right = 0;
-        out_cmd->servo_angle_deg = servo_deg;
+        out_cmd->front_servo_angle_deg = front_servo_deg;
+        out_cmd->rear_servo_angle_deg = rear_servo_deg;
         out_cmd->park_led_color = park_led;
         out_cmd->brake_led_on = brake_led;
         out_cmd->reverse_led_on = reverse_led;
         out_cmd->buzzer_on = buzzer;
         out_cmd->adas_active = false;
         out_cmd->adas_forward_blocked = false;
+        out_cmd->adas_reverse_blocked = false;
         out_cmd->speed_display_pct = 0;
+        out_cmd->actual_speed_cms = odom_speed_cms;
         return;
     }
 
@@ -457,20 +471,22 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         out_cmd->active_mode = MODE_1_CRUISE;
         out_cmd->pwm_left = 0;
         out_cmd->pwm_right = 0;
-        out_cmd->servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
+        out_cmd->front_servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
+        out_cmd->rear_servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
         out_cmd->park_led_color = PARK_LED_OFF;
         out_cmd->brake_led_on = true;
         out_cmd->reverse_led_on = false;
         out_cmd->buzzer_on = false;
         out_cmd->adas_active = false;
         out_cmd->adas_forward_blocked = false;
+        out_cmd->adas_reverse_blocked = false;
         out_cmd->speed_display_pct = 0;
+        out_cmd->actual_speed_cms = odom_speed_cms;
         return;
     }
 
     if (fsm->sys_state == SYS_FAILSAFE)
     {
-        /* Failsafe: motorlari aninda durdur, arka fren LED'i yak, buzzer uyari ver */
         fsm->current_pwm_left = 0.0f;
         fsm->current_pwm_right = 0.0f;
         buzzer = update_periodic_buzzer(fsm, now_ms, FAILSAFE_BEEP_PERIOD_MS / 2U, true);
@@ -479,14 +495,17 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         out_cmd->active_mode = fsm->active_mode;
         out_cmd->pwm_left = 0;
         out_cmd->pwm_right = 0;
-        out_cmd->servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
+        out_cmd->front_servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
+        out_cmd->rear_servo_angle_deg = SERVO_ANGLE_CENTER_DEG;
         out_cmd->park_led_color = PARK_LED_RED;
         out_cmd->brake_led_on = true;
         out_cmd->reverse_led_on = false;
         out_cmd->buzzer_on = buzzer;
         out_cmd->adas_active = false;
         out_cmd->adas_forward_blocked = false;
+        out_cmd->adas_reverse_blocked = false;
         out_cmd->speed_display_pct = 0;
+        out_cmd->actual_speed_cms = odom_speed_cms;
         return;
     }
 
@@ -496,16 +515,13 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         float roll_deg = (float)g_last_pkt_copy.roll_deg_x10 * 0.1f;
         float base_speed = (float)g_last_pkt_copy.cruise_speed_pct / 100.0f;
         float adas_scale = DriveControl_ComputeAdasThrottleScale(
-            dist_cm, approach_speed_cms, &adas_active, &adas_blocked);
+            front_dist_cm, front_approach_cms, &adas_front_active, &adas_fwd_blocked);
 
-        servo_deg = SERVO_ANGLE_CENTER_DEG;
+        front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+        rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
         steer_norm = DriveControl_ApplyDeadzoneAndExpo(roll_deg, DEADZONE_ROLL_DEG,
                                                        MAX_TILT_DEG, EXPO_FACTOR);
-        throttle_norm = base_speed * adas_scale;
-        if (adas_blocked && throttle_norm > 0.0f)
-        {
-            throttle_norm = 0.0f;
-        }
+        throttle_norm = adas_fwd_blocked ? 0.0f : (base_speed * adas_scale);
 
         target_norm_l = clampf_local(throttle_norm + steer_norm * 0.70f, -1.0f, 1.0f);
         target_norm_r = clampf_local(throttle_norm - steer_norm * 0.70f, -1.0f, 1.0f);
@@ -516,24 +532,31 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         float roll_deg = (float)g_last_pkt_copy.roll_deg_x10 * 0.1f;
         float raw_throttle = DriveControl_ApplyDeadzoneAndExpo(
             pitch_deg, DEADZONE_PITCH_DEG, MAX_TILT_DEG, EXPO_FACTOR);
+        float front_scale;
+        float rear_scale;
+
         steer_norm = DriveControl_ApplyDeadzoneAndExpo(
             roll_deg, DEADZONE_ROLL_DEG, MAX_TILT_DEG, EXPO_FACTOR);
+        front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+        rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
 
-        servo_deg = SERVO_ANGLE_CENTER_DEG;
+        front_scale = DriveControl_ComputeAdasThrottleScale(
+            front_dist_cm, front_approach_cms, &adas_front_active, &adas_fwd_blocked);
+        rear_scale = DriveControl_ComputeAdasThrottleScale(
+            rear_dist_cm, rear_approach_cms, &adas_rear_active, &adas_rev_blocked);
 
         if (raw_throttle > 0.0f)
         {
-            float adas_scale = DriveControl_ComputeAdasThrottleScale(
-                dist_cm, approach_speed_cms, &adas_active, &adas_blocked);
-            throttle_norm = adas_blocked ? 0.0f : (raw_throttle * adas_scale);
+            throttle_norm = adas_fwd_blocked ? 0.0f : (raw_throttle * front_scale);
+        }
+        else if (raw_throttle < 0.0f)
+        {
+            /* Cift yonlu ADAS: Geri giderken arka HC-SR04 PD frenleme + blokaj uygular */
+            throttle_norm = adas_rev_blocked ? 0.0f : (raw_throttle * rear_scale);
         }
         else
         {
-            /* Kritik mesafe altinda da geri gitmeye veya yerinde donmeye izin verilir */
-            float adas_scale = DriveControl_ComputeAdasThrottleScale(
-                dist_cm, approach_speed_cms, &adas_active, &adas_blocked);
-            (void)adas_scale;
-            throttle_norm = raw_throttle;
+            throttle_norm = 0.0f;
         }
 
         target_norm_l = clampf_local(throttle_norm + steer_norm * 0.85f, -1.0f, 1.0f);
@@ -545,11 +568,13 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         float auto_spd = (float)AUTO_CRUISE_SPEED_PCT / 100.0f;
         float turn_spd = (float)AUTO_TURN_SPEED_PCT / 100.0f;
 
+        rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
+
         switch (fsm->auto_state)
         {
             case AUTO_DRIVE_FORWARD:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
-                if (dist_cm <= AUTO_OBSTACLE_STOP_CM)
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                if (front_dist_cm <= AUTO_OBSTACLE_STOP_CM)
                 {
                     fsm->auto_state = AUTO_BRAKE_WAIT;
                     fsm->auto_state_start_ms = now_ms;
@@ -565,7 +590,7 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 break;
 
             case AUTO_BRAKE_WAIT:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 is_braking = true;
                 if (elapsed >= AUTO_BRAKE_WAIT_MS)
                 {
@@ -575,22 +600,22 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 break;
 
             case AUTO_LOOK_RIGHT:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
                 is_braking = true;
                 if (elapsed >= AUTO_SERVO_SETTLE_MS)
                 {
-                    fsm->auto_dist_right_cm = dist_cm;
+                    fsm->auto_dist_right_cm = front_dist_cm;
                     fsm->auto_state = AUTO_LOOK_LEFT;
                     fsm->auto_state_start_ms = now_ms;
                 }
                 break;
 
             case AUTO_LOOK_LEFT:
-                servo_deg = SERVO_ANGLE_LEFT_DEG;
+                front_servo_deg = SERVO_ANGLE_LEFT_DEG;
                 is_braking = true;
                 if (elapsed >= AUTO_SERVO_SETTLE_MS)
                 {
-                    fsm->auto_dist_left_cm = dist_cm;
+                    fsm->auto_dist_left_cm = front_dist_cm;
                     if (fsm->auto_dist_right_cm < AUTO_OBSTACLE_STOP_CM &&
                         fsm->auto_dist_left_cm < AUTO_OBSTACLE_STOP_CM)
                     {
@@ -606,20 +631,32 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 break;
 
             case AUTO_REVERSE_ESCAPE:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
-                throttle_norm = -0.45f;
-                target_norm_l = -0.45f;
-                target_norm_r = -0.45f;
-                if (elapsed >= AUTO_REVERSE_ESCAPE_MS)
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                /* Arka HC-SR04 guvenligi: arkada engel varsa geri kacisi erken kes */
+                if (rear_dist_cm <= ADAS_CRITICAL_DIST_CM)
                 {
+                    adas_rev_blocked = true;
+                    is_braking = true;
                     fsm->auto_turn_right = (fsm->auto_dist_right_cm >= fsm->auto_dist_left_cm);
                     fsm->auto_state = AUTO_DECIDE_AND_TURN;
                     fsm->auto_state_start_ms = now_ms;
                 }
+                else
+                {
+                    throttle_norm = -0.45f;
+                    target_norm_l = -0.45f;
+                    target_norm_r = -0.45f;
+                    if (elapsed >= AUTO_REVERSE_ESCAPE_MS)
+                    {
+                        fsm->auto_turn_right = (fsm->auto_dist_right_cm >= fsm->auto_dist_left_cm);
+                        fsm->auto_state = AUTO_DECIDE_AND_TURN;
+                        fsm->auto_state_start_ms = now_ms;
+                    }
+                }
                 break;
 
             case AUTO_DECIDE_AND_TURN:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 if (fsm->auto_turn_right)
                 {
                     target_norm_l = turn_spd;
@@ -639,7 +676,7 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
 
             case AUTO_SERVO_RECENTER:
             default:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 if (elapsed >= 120U)
                 {
                     fsm->auto_state = AUTO_DRIVE_FORWARD;
@@ -657,7 +694,8 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         switch (fsm->park_state)
         {
             case PARK_TURN_SENSOR_SIDE:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 if (elapsed >= AUTO_SERVO_SETTLE_MS)
                 {
                     fsm->park_state = PARK_PASS_FIRST_OBSTACLE;
@@ -666,28 +704,34 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 break;
 
             case PARK_PASS_FIRST_OBSTACLE:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 throttle_norm = search_spd;
                 target_norm_l = search_spd;
                 target_norm_r = search_spd;
-                /* Sagda park etmis araci/duvari gectikten sonra bosluk aramaya basla */
-                if (dist_cm > PARK_GAP_MIN_DEPTH_CM && elapsed >= 250U)
+                if (front_dist_cm > PARK_GAP_MIN_DEPTH_CM && elapsed >= 250U)
                 {
                     fsm->park_state = PARK_MEASURE_GAP;
                     fsm->park_state_start_ms = now_ms;
                     fsm->park_gap_start_ms = now_ms;
+                    fsm->park_gap_start_dist_cm = odom_abs_cm;
                     fsm->park_gap_timing = true;
                 }
                 break;
 
             case PARK_MEASURE_GAP:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 throttle_norm = search_spd;
                 target_norm_l = search_spd;
                 target_norm_r = search_spd;
-                if (dist_cm >= PARK_GAP_MIN_DEPTH_CM)
+                if (front_dist_cm >= PARK_GAP_MIN_DEPTH_CM)
                 {
-                    if ((uint32_t)(now_ms - fsm->park_gap_start_ms) >= PARK_MIN_GAP_TIME_MS)
+                    /* Enkoder aktifse gercek cm olcumu, degilse zamanlayici yedeklemesi */
+                    bool gap_ok = odom_active
+                                      ? ((odom_abs_cm - fsm->park_gap_start_dist_cm) >= PARK_MIN_GAP_CM)
+                                      : ((uint32_t)(now_ms - fsm->park_gap_start_ms) >= PARK_MIN_GAP_TIME_MS);
+                    if (gap_ok)
                     {
                         fsm->park_state = PARK_STOP_BEFORE_MANEUVER;
                         fsm->park_state_start_ms = now_ms;
@@ -695,13 +739,14 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 }
                 else
                 {
-                    /* Bosluk yeterince uzun degilse zamanlayiciyi sifirla */
                     fsm->park_gap_start_ms = now_ms;
+                    fsm->park_gap_start_dist_cm = odom_abs_cm;
                 }
                 break;
 
             case PARK_STOP_BEFORE_MANEUVER:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 is_braking = true;
                 if (elapsed >= AUTO_BRAKE_WAIT_MS)
                 {
@@ -711,81 +756,130 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
                 break;
 
             case PARK_PHASE_T1_BACK_RIGHT:
-                servo_deg = SERVO_ANGLE_RIGHT_DEG;
-                throttle_norm = -man_spd;
-                /* Geri saga kirarak cebe gir: sol tekerlekler daha hizli geri */
-                target_norm_l = -man_spd;
-                target_norm_r = -man_spd * 0.25f;
-                if (elapsed >= PARK_T1_BACK_RIGHT_MS)
+                front_servo_deg = SERVO_ANGLE_RIGHT_DEG;
+                rear_servo_deg = SERVO_ANGLE_RIGHT_DEG; /* Arka servo sag arka koseyi gozetler */
+                if (rear_dist_cm <= ADAS_CRITICAL_DIST_CM)
                 {
-                    fsm->park_state = PARK_PHASE_T2_BACK_STRAIGHT;
+                    adas_rev_blocked = true;
+                    is_braking = true;
+                    fsm->park_state = PARK_PHASE_T3_BACK_LEFT;
                     fsm->park_state_start_ms = now_ms;
+                }
+                else
+                {
+                    throttle_norm = -man_spd;
+                    target_norm_l = -man_spd;
+                    target_norm_r = -man_spd * 0.25f;
+                    if (elapsed >= PARK_T1_BACK_RIGHT_MS)
+                    {
+                        fsm->park_state = PARK_PHASE_T2_BACK_STRAIGHT;
+                        fsm->park_state_start_ms = now_ms;
+                    }
                 }
                 break;
 
             case PARK_PHASE_T2_BACK_STRAIGHT:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
-                throttle_norm = -man_spd;
-                target_norm_l = -man_spd;
-                target_norm_r = -man_spd;
-                if (elapsed >= PARK_T2_BACK_STRAIGHT_MS)
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG; /* Tam arka engel takibi */
+                if (rear_dist_cm <= ADAS_CRITICAL_DIST_CM)
                 {
+                    adas_rev_blocked = true;
+                    is_braking = true;
                     fsm->park_state = PARK_PHASE_T3_BACK_LEFT;
                     fsm->park_state_start_ms = now_ms;
+                }
+                else
+                {
+                    throttle_norm = -man_spd;
+                    target_norm_l = -man_spd;
+                    target_norm_r = -man_spd;
+                    if (elapsed >= PARK_T2_BACK_STRAIGHT_MS)
+                    {
+                        fsm->park_state = PARK_PHASE_T3_BACK_LEFT;
+                        fsm->park_state_start_ms = now_ms;
+                    }
                 }
                 break;
 
             case PARK_PHASE_T3_BACK_LEFT:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
-                throttle_norm = -man_spd;
-                /* Geri sola toparlama: sag tekerlekler daha hizli geri */
-                target_norm_l = -man_spd * 0.25f;
-                target_norm_r = -man_spd;
-                if (elapsed >= PARK_T3_BACK_LEFT_MS)
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                if (rear_dist_cm <= ADAS_CRITICAL_DIST_CM)
                 {
+                    adas_rev_blocked = true;
+                    is_braking = true;
                     fsm->park_state = PARK_PHASE_T4_ALIGN_FWD;
                     fsm->park_state_start_ms = now_ms;
+                }
+                else
+                {
+                    throttle_norm = -man_spd;
+                    target_norm_l = -man_spd * 0.25f;
+                    target_norm_r = -man_spd;
+                    if (elapsed >= PARK_T3_BACK_LEFT_MS)
+                    {
+                        fsm->park_state = PARK_PHASE_T4_ALIGN_FWD;
+                        fsm->park_state_start_ms = now_ms;
+                    }
                 }
                 break;
 
             case PARK_PHASE_T4_ALIGN_FWD:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
-                throttle_norm = search_spd * 0.85f;
-                target_norm_l = throttle_norm;
-                target_norm_r = throttle_norm;
-                if (elapsed >= PARK_T4_FORWARD_ALIGN_MS)
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                if (front_dist_cm <= ADAS_CRITICAL_DIST_CM)
                 {
+                    adas_fwd_blocked = true;
+                    is_braking = true;
                     fsm->park_state = PARK_DONE;
                     fsm->park_state_start_ms = now_ms;
+                }
+                else
+                {
+                    throttle_norm = search_spd * 0.85f;
+                    target_norm_l = throttle_norm;
+                    target_norm_r = throttle_norm;
+                    if (elapsed >= PARK_T4_FORWARD_ALIGN_MS)
+                    {
+                        fsm->park_state = PARK_DONE;
+                        fsm->park_state_start_ms = now_ms;
+                    }
                 }
                 break;
 
             case PARK_DONE:
             default:
-                servo_deg = SERVO_ANGLE_CENTER_DEG;
+                front_servo_deg = SERVO_ANGLE_CENTER_DEG;
+                rear_servo_deg = SERVO_ANGLE_CENTER_DEG;
                 throttle_norm = 0.0f;
                 is_braking = true;
                 break;
         }
     }
 
-    /* 4. PWM HARITALAMA VE SLEW-RATE RAMPA SINIRLAYICISI */
+    /* 4. PWM HARITALAMA, LM393 DUZ GIDIS SENKRONIZASYONU VE SLEW-RATE RAMPA */
     target_pwm_l = DriveControl_MapNormToPwm(target_norm_l, MIN_PWM, MAX_PWM);
     target_pwm_r = DriveControl_MapNormToPwm(target_norm_r, MIN_PWM, MAX_PWM);
+
+    if (odom_active && fabsf(target_pwm_l) > 1.0f && fabsf(target_pwm_r) > 1.0f)
+    {
+        float sync_trim = WheelOdometry_ComputeSyncTrim(odom, throttle_norm, steer_norm);
+        target_pwm_l = clampf_local(target_pwm_l + sync_trim, -(float)MAX_PWM, (float)MAX_PWM);
+        target_pwm_r = clampf_local(target_pwm_r - sync_trim, -(float)MAX_PWM, (float)MAX_PWM);
+    }
 
     fsm->current_pwm_left = DriveControl_SlewLimit(
         fsm->current_pwm_left, target_pwm_l, PWM_SLEW_RATE_PER_SEC, dt_s);
     fsm->current_pwm_right = DriveControl_SlewLimit(
         fsm->current_pwm_right, target_pwm_r, PWM_SLEW_RATE_PER_SEC, dt_s);
 
-    /* 5. AYDINLATMA VE AKUSTIK GERI BILDIRIM SENARYOLARI */
+    /* 5. CIFT YONLU AYDINLATMA VE GERCEK ON/ARKA PARK SENSORU BUZZER */
     is_reversing = ((target_norm_l < -0.02f && target_norm_r < -0.02f) ||
                     (fsm->current_pwm_left < -10.0f && fsm->current_pwm_right < -10.0f));
 
     if (!is_reversing)
     {
-        /* Ileri veya bekleme: ADAS freni, yavaslama veya notr bolgeye cekiste fren lambasi */
-        if (adas_active || adas_blocked || is_braking)
+        if (adas_front_active || adas_fwd_blocked || adas_rev_blocked || is_braking)
         {
             brake_led = true;
         }
@@ -807,37 +901,41 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         else if (fabsf(target_norm_l) < 0.02f && fabsf(target_norm_r) < 0.02f &&
                  fsm->active_mode == MODE_1_CRUISE && g_last_pkt_copy.cruise_speed_pct == 0U)
         {
-            /* %0 hizda hareketsiz beklerken fren lambasi yanik kalir */
             brake_led = true;
         }
+    }
+    else if (adas_rear_active || adas_rev_blocked)
+    {
+        /* Geri giderken arka ADAS frenleme devredeyse fren lambasi da yanar */
+        brake_led = true;
     }
 
     fsm->prev_target_speed_norm = throttle_norm;
 
-    if (is_reversing)
+    if (is_reversing || adas_rev_blocked)
     {
-        /* Geri viteste arka beyaz LED yanar, on park sensoru devre disi birakilir,
-           sabit araliklarla geri vites ikaz sesi verilir. */
-        reverse_led = true;
-        park_led = PARK_LED_OFF;
-        buzzer = update_periodic_buzzer(fsm, now_ms, REVERSE_BEEP_PERIOD_MS / 2U, true);
+        /* Geri viteste veya arka ADAS blokajinda gercek ARKA HC-SR04 park sensoru devrede */
+        reverse_led = is_reversing;
+        park_led = compute_park_led_color(rear_dist_cm);
+        if (rear_dist_cm < PARK_LED_GREEN_CM)
+        {
+            buzzer = update_periodic_buzzer(fsm, now_ms, compute_park_beep_half_ms(rear_dist_cm), true);
+        }
+        else
+        {
+            buzzer = update_periodic_buzzer(fsm, now_ms, REVERSE_BEEP_PERIOD_MS / 2U, true);
+        }
     }
     else
     {
         reverse_led = false;
-        /* Sadece servo one bakarken veya Mod 1/2'de on park sensoru aktif */
-        if (servo_deg == SERVO_ANGLE_CENTER_DEG)
+        if (front_servo_deg == SERVO_ANGLE_CENTER_DEG)
         {
-            park_led = compute_park_led_color(dist_cm);
-            if (dist_cm < PARK_LED_GREEN_CM)
+            park_led = compute_park_led_color(front_dist_cm);
+            if (front_dist_cm < PARK_LED_GREEN_CM)
             {
-                float ratio = (dist_cm - ADAS_CRITICAL_DIST_CM)
-                              / (PARK_LED_GREEN_CM - ADAS_CRITICAL_DIST_CM);
-                uint32_t half_ms;
-                ratio = clampf_local(ratio, 0.0f, 1.0f);
-                half_ms = (uint32_t)(PARK_BEEP_MIN_MS
-                                     + ratio * (float)(PARK_BEEP_MAX_MS - PARK_BEEP_MIN_MS)) / 2U;
-                buzzer = update_periodic_buzzer(fsm, now_ms, half_ms, true);
+                buzzer = update_periodic_buzzer(
+                    fsm, now_ms, compute_park_beep_half_ms(front_dist_cm), true);
             }
             else
             {
@@ -861,13 +959,16 @@ void VehicleFSM_Update(VehicleFSM_t *fsm, uint32_t now_ms, float dt_s,
         out_cmd->active_mode = fsm->active_mode;
         out_cmd->pwm_left = (int16_t)fsm->current_pwm_left;
         out_cmd->pwm_right = (int16_t)fsm->current_pwm_right;
-        out_cmd->servo_angle_deg = servo_deg;
+        out_cmd->front_servo_angle_deg = front_servo_deg;
+        out_cmd->rear_servo_angle_deg = rear_servo_deg;
         out_cmd->park_led_color = park_led;
         out_cmd->brake_led_on = brake_led;
         out_cmd->reverse_led_on = reverse_led;
         out_cmd->buzzer_on = buzzer;
-        out_cmd->adas_active = adas_active;
-        out_cmd->adas_forward_blocked = adas_blocked;
+        out_cmd->adas_active = (adas_front_active || adas_rear_active);
+        out_cmd->adas_forward_blocked = adas_fwd_blocked;
+        out_cmd->adas_reverse_blocked = adas_rev_blocked;
         out_cmd->speed_display_pct = (int8_t)(pct + (pct >= 0.0f ? 0.5f : -0.5f));
+        out_cmd->actual_speed_cms = odom_speed_cms;
     }
 }
