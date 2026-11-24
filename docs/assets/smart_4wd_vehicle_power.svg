@@ -1,82 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
-  <defs>
-    <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
-    </filter>
-  </defs>
-
-  <rect width="1100" height="560" fill="#121212"/>
-  <text x="550" y="36" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#f8fafc" text-anchor="middle">Guc Dagitim Mimarisi (2x SG90 + 2x HC-SR04 + 2x LM393 + Yildiz GND)</text>
-
-  <!-- ARAC GUC KATMANI -->
-  <rect x="24" y="58" width="642" height="474" rx="14" fill="#1c1005" stroke="#ea580c" stroke-width="2.5" filter="url(#glow)"/>
-  <text x="345" y="86" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#fb923c" text-anchor="middle">1. ARAC GUC KATMANI (6xAA = 9.0V veya 3S Li-ion)</text>
-
-  <rect x="44" y="112" width="156" height="86" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8"/>
-  <text x="122" y="138" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f87171" text-anchor="middle">6xAA Alkalin Pil</text>
-  <text x="122" y="158" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">9V + IC125B S Anahtar</text>
-  <text x="122" y="176" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fca5a5" text-anchor="middle">20-22 AWG + KF301 Klemens</text>
-
-  <rect x="240" y="112" width="184" height="86" rx="8" fill="#291404" stroke="#f97316" stroke-width="1.8"/>
-  <text x="332" y="136" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#fb923c" text-anchor="middle">Motor Surucu (VM=9V)</text>
-  <text x="332" y="156" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">L298N / TB6612FNG</text>
-  <text x="332" y="174" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fed7aa" text-anchor="middle">4x TT Motor + 4x 100nF EMI</text>
-
-  <rect x="240" y="224" width="184" height="88" rx="8" fill="#0a2540" stroke="#38bdf8" stroke-width="1.8"/>
-  <text x="332" y="248" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#38bdf8" text-anchor="middle">5V Buck Regulator</text>
-  <text x="332" y="268" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">LM2596 / MP1584 (5.00V)</text>
-  <text x="332" y="288" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#7dd3fc" text-anchor="middle">+ 470-1000 uF Cikis Kond.</text>
-
-  <rect x="462" y="182" width="184" height="216" rx="8" fill="#0f5132" stroke="#10b981" stroke-width="1.8"/>
-  <text x="554" y="206" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399" text-anchor="middle">5V Pertinaks Dagitim</text>
-  <text x="554" y="230" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• STM32 5V -&gt; 3.3V OLED</text>
-  <text x="554" y="252" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x SG90 Servo (On+Arka)</text>
-  <text x="554" y="274" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x HC-SR04 (On+Arka)</text>
-  <text x="554" y="296" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• 2x LM393 (3.3V / 5V FT)</text>
-  <text x="554" y="318" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• YL-105 -&gt; 3.3V nRF24L01+</text>
-  <text x="554" y="340" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">• Aktif Buzzer (+)</text>
-  <text x="554" y="366" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle">Sirali Servo Self-Test</text>
-  <text x="554" y="380" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle">(Akim Darbesini Yariya Iner)</text>
-
-  <rect x="64" y="434" width="562" height="68" rx="10" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
-  <text x="345" y="460" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#f8fafc" text-anchor="middle">ORTAK YILDIZ GND BARASI (Arac Pertinaks Karti)</text>
-  <text x="345" y="482" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1" text-anchor="middle">Pil (-), Motor Surucu, Buck, STM32, 2x SG90, 2x HC-SR04, 2x LM393, YL-105, LED/Buzzer</text>
-
-  <line x1="200" y1="154" x2="240" y2="154" stroke="#ef4444" stroke-width="2.5"/>
-  <line x1="218" y1="154" x2="218" y2="268" stroke="#ef4444" stroke-width="2.5"/>
-  <line x1="218" y1="268" x2="240" y2="268" stroke="#ef4444" stroke-width="2.5"/>
-  <line x1="424" y1="268" x2="462" y2="268" stroke="#38bdf8" stroke-width="2.5"/>
-  <line x1="122" y1="198" x2="122" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="332" y1="312" x2="332" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="554" y1="398" x2="554" y2="434" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
-
-  <!-- ELDIVEN GUC KATMANI -->
-  <rect x="690" y="58" width="386" height="474" rx="14" fill="#190b24" stroke="#9333ea" stroke-width="2.5" filter="url(#glow)"/>
-  <text x="883" y="86" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#c084fc" text-anchor="middle">2. ELDIVEN GUC KATMANI (3xAA = 4.5V)</text>
-
-  <rect x="742" y="114" width="282" height="74" rx="8" fill="#2a0a10" stroke="#ef4444" stroke-width="1.8"/>
-  <text x="883" y="142" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f87171" text-anchor="middle">3xAA Alkalin Pil (4.5V)</text>
-  <text x="883" y="164" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">Kirmizi (+) -&gt; Fiziksel ON/OFF Anahtari</text>
-
-  <rect x="742" y="222" width="282" height="74" rx="8" fill="#0a2540" stroke="#38bdf8" stroke-width="1.8"/>
-  <text x="883" y="250" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#38bdf8" text-anchor="middle">STM32 Blue Pill 5V Pini</text>
-  <text x="883" y="272" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Dahili 3.3V LDO Regulator Cikisi</text>
-
-  <rect x="712" y="332" width="160" height="84" rx="8" fill="#291404" stroke="#f97316" stroke-width="1.8"/>
-  <text x="792" y="358" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c" text-anchor="middle">nRF24L01+ (3.3V)</text>
-  <text x="792" y="378" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">+ 10 uF // 100 nF</text>
-  <text x="792" y="396" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74" text-anchor="middle">Bacaklara En Yakin</text>
-
-  <rect x="892" y="332" width="160" height="84" rx="8" fill="#1a0826" stroke="#a855f7" stroke-width="1.8"/>
-  <text x="972" y="358" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#c084fc" text-anchor="middle">MPU-6050 (GY-521)</text>
-  <text x="972" y="378" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">VCC: 4.5V / 3.3V LDO</text>
-  <text x="972" y="396" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle">I2C1 400 kHz</text>
-
-  <rect x="722" y="446" width="322" height="54" rx="8" fill="#18181b" stroke="#94a3b8" stroke-width="1.8"/>
-  <text x="883" y="470" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc" text-anchor="middle">Eldiven Ortak GND (Pertinaks)</text>
-  <text x="883" y="488" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="middle">Pil (-), STM32, nRF24, MPU-6050 ve 3x Taktik Buton GND</text>
-
-  <line x1="883" y1="188" x2="883" y2="222" stroke="#ef4444" stroke-width="2.5"/>
-  <line x1="830" y1="296" x2="792" y2="332" stroke="#38bdf8" stroke-width="2.2"/>
-  <line x1="936" y1="296" x2="972" y2="332" stroke="#38bdf8" stroke-width="2.2"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; background-color: #FFFFFF; color-scheme: light;" width="1480" height="760" viewBox="0 0 1480 760" role="img">
+<defs>
+<marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
+<marker id="arrow-0369A1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0369A1"/></marker>
+<marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="1480" height="760" fill="#FFFFFF"/>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution &amp; Star Grounding (v1.2)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Isolated High-Current Motor Rail (9V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V-Tolerant (FT) Pin Protection</text>
+<rect x="28" y="84" width="886" height="646" rx="14" ry="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="46" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">1. VEHICLE POWER DOMAIN (6xAA Alkaline 9.0V or 3S Li-ion 11.1V)</text>
+<rect x="52" y="130" width="244" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Primary Battery Pack</text>
+<text x="68" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">9.0V (6xAA) / 11.1V (3S)</text>
+<text x="68" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Main rocker switch (IC125B S)</text>
+<text x="68" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 20-22 AWG power harness</text>
+<text x="68" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- KF301 screw terminal input</text>
+<text x="68" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Split before motor &amp; buck rails</text>
+<rect x="336" y="130" width="250" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="336" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="352" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Motor Driver Rail (VM)</text>
+<text x="352" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">L298N / TB6612FNG (9V Raw)</text>
+<text x="352" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drives 4x 6V yellow TT motors</text>
+<text x="352" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MAX_PWM = 720/999 limits V_eff</text>
+<text x="352" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4x 100 nF ceramic EMI caps</text>
+<text x="352" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Direct heavy-gauge return to GND</text>
+<rect x="336" y="326" width="250" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
+<rect x="336" y="326" width="5" height="166" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="352" y="351" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Buck Regulator</text>
+<text x="352" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">LM2596 / MP1584 (5.00V Out)</text>
+<text x="352" y="389" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Steps 9V/11.1V down to 5.00V</text>
+<text x="352" y="406" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470-1000 uF bulk output cap</text>
+<text x="352" y="423" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Isolates MCU from motor sag</text>
+<text x="352" y="440" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Feeds 5V perfboard distribution</text>
+<rect x="626" y="130" width="264" height="362" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
+<rect x="626" y="130" width="5" height="362" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="642" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Perfboard Distribution</text>
+<text x="642" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">Regulated Logic, Radar &amp; Servos</text>
+<text x="642" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- STM32 5V pin -&gt; 3.3V LDO -&gt; OLED</text>
+<text x="642" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x SG90 Servos (Front + Rear)</text>
+<text x="642" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x HC-SR04 Sensors (5V Vcc)</text>
+<text x="642" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 Optical Encoders</text>
+<text x="642" y="261" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- YL-105 Adapter -&gt; 3.3V nRF24L01+</text>
+<text x="642" y="278" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Active 5V Buzzer &amp; Park LEDs</text>
+<text x="642" y="295" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Sequential dual-servo boot test</text>
+<text x="642" y="312" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Halves peak 5V Buck inrush load</text>
+<text x="642" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- ECHO/EXTI strictly on 5V FT pins</text>
+<text x="642" y="346" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB8, PB9, PB10, PB11, PB3 = FT</text>
+<text x="876" y="482" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Zero 3.3V Overvoltage</text>
+<rect x="52" y="554" width="838" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="554" width="5" height="148" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="579" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">VEHICLE COMMON STAR GROUND BUS (Perfboard Copper Rail)</text>
+<text x="68" y="597" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Single-Point Low-Impedance Reference Eliminating Ground Loops &amp; Reset Brownouts</text>
+<text x="68" y="617" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ties Battery (-), Motor Driver GND, 5V Buck GND, STM32 GND, 2x SG90 GND, 2x HC-SR04 GND, 2x LM393 GND, YL-105 GND, OLED &amp; LEDs</text>
+<text x="68" y="634" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- High-current motor return paths routed separately to the star node away from I2C1 / SPI1 signal ground</text>
+<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Software slew-rate limiter (1800 PWM/s) prevents simultaneous motor surge voltage dips</text>
+<path d="M 296 210 L 336 210" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<path d="M 296 236 L 316 236 L 316 408 L 336 408" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<path d="M 586 408 L 626 408" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="578.0" y="376" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="606" y="389.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">5.00V</text>
+<path d="M 174 292 L 174 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<rect x="146.0" y="414" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.1" opacity="1.0"/>
+<text x="174" y="427.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#475569" font-weight="bold" text-anchor="middle" opacity="1.0">GND</text>
+<path d="M 461 492 L 461 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<path d="M 758 492 L 758 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<rect x="944" y="84" width="508" height="646" rx="14" ry="14" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="962" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">2. GLOVE POWER DOMAIN (3xAA Alkaline 4.5V)</text>
+<rect x="984" y="130" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
+<rect x="984" y="130" width="5" height="112" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1000" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3xAA Alkaline Battery Pack (4.5V)</text>
+<text x="1000" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">Wearable Wrist Enclosure</text>
+<text x="1000" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Red (+) wired through physical ON/OFF toggle switch</text>
+<text x="1000" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Low-weight pack sufficient for &lt; 120 mA glove draw</text>
+<rect x="984" y="286" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
+<rect x="984" y="286" width="5" height="112" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1000" y="311" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (5V Input -&gt; 3.3V LDO)</text>
+<text x="1000" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">Onboard RT9193 / AMS1117 3.3V Regulator</text>
+<text x="1000" y="349" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Regulates 4.5V battery input cleanly to 3.3V logic rail</text>
+<text x="1000" y="366" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drives Cortex-M3 core, PC13 LED &amp; SPI1/I2C1 peripherals</text>
+<rect x="970" y="444" width="214" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="970" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="986" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">nRF24L01+ (3.3V)</text>
+<text x="986" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Local RF Decoupling</text>
+<text x="986" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3.3V Vcc from STM32 LDO</text>
+<text x="986" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 10 uF // 100 nF at pins</text>
+<text x="986" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Prevents TX droop resets</text>
+<rect x="1206" y="444" width="220" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="1206" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1222" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 (GY-521)</text>
+<text x="1222" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C1 400 kHz Sensor</text>
+<text x="1222" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Powered via 3.3V / 4.5V</text>
+<text x="1222" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Onboard GY-521 LDO</text>
+<text x="1222" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB6 (SCL) / PB7 (SDA)</text>
+<rect x="970" y="604" width="456" height="98" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
+<rect x="970" y="604" width="5" height="98" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="986" y="629" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">GLOVE COMMON GND BUS (Perfboard)</text>
+<text x="986" y="647" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Shared Reference for Battery (-), STM32, nRF24, MPU-6050 &amp; 3x Buttons</text>
+<text x="986" y="667" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB12 / PB13 / PB14 tactile buttons pull directly to common GND</text>
+<path d="M 1198 242 L 1198 286" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<rect x="1170.0" y="254" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="1198" y="267.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">4.5V</text>
+<path d="M 1130 398 L 1077 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="1056.0" y="408" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="1084" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">3.3V</text>
+<path d="M 1266 398 L 1316 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="1284.0" y="408" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="1312" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">3.3V</text>
+<path d="M 1077 568 L 1077 604" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<path d="M 1316 568 L 1316 604" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
 </svg>

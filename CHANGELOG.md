@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-24
+
+### Added
+- **Categorized Test Suite & Consistency Contract (`tests/{control,firmware,platform}/`):** Organized Python and native C99 tests into domain directories and renamed the SSOT verifier to `tests/platform/test_config_consistency.py` (`13 passed`).
+
+### Changed
+- **Firmware Directory Standardization (`stm32/`):** Renamed `firmware/` to `stm32/` across C sources, native GCC C test runners, documentation, and CI (`test` + `firmware` workflow jobs).
+- **Cross-Repository Template & Asset Alignment (`docs/`, dotfiles, `.github/workflows/ci.yml`):** Renamed architecture, flowchart, and power diagrams to `smart_4wd_vehicle_{architecture,flowchart,power}.svg`, standardized `CITATION.cff` keywords, and aligned `README.md`, `AGENTS.md`, `.gitattributes`, `.vscode/settings.json`, `ruff.toml`, and `setup_env.bat`.
+
 ## [1.1.0] - 2026-11-24
 
 ### Added

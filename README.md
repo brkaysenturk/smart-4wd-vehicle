@@ -1,10 +1,10 @@
-# STM32F103 & nRF24L01+ Tabanlı Eldiven Kontrollü Akıllı Otonom 4WD Araç
+# Eldiven Kontrollü Akıllı Otonom 4WD Araç
 
 ## Yıldız Teknik Üniversitesi — Kontrol ve Otomasyon Mühendisliği Bölümü
 
 Mekatronik Dersi Tasarım Projesi
 
-[![Release: v1.1](https://img.shields.io/badge/Release-v1.1-success.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/releases/tag/v1.1)
+[![Release: v1.2](https://img.shields.io/badge/Release-v1.2%20Pre--release-f59e0b.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/releases/tag/v1.2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10-3.12](https://img.shields.io/badge/Python-3.10--3.12-blue.svg)](https://www.python.org/)
 [![CI](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml/badge.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml)
@@ -15,6 +15,8 @@ Mekatronik Dersi Tasarım Projesi
 [![Comms](https://img.shields.io/badge/Comms-nRF24L01%2B%202.4GHz-brightgreen.svg)](stm32/common/rf_protocol.h)
 
 Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)** tabanlı iki bağımsız düğümden (giyilebilir **Eldiven Vericisi** ve **4WD Akıllı Araç Alıcısı**) oluşan, **nRF24L01+ 2.4 GHz** kablosuz haberleşmeli, **2x HC-SR04 + 2x SG90 Servo** çift yönlü taramalı, **2x LM393 (FC-03)** optik enkoder odometrili, **Kalman sensör füzyonlu** ve **çift yönlü kapalı çevrim PD ADAS frenlemeli** akıllı robotik araç sistemidir.
+
+> **English Overview:** Dual-node STM32F103C8T6 (72 MHz Cortex-M3) wearable gesture-controlled autonomous 4WD vehicle developed for Mechatronics Design at Yildiz Technical University. It pairs a 100 Hz 2-state `[angle, gyro_bias]` Kalman IMU glove transmitter over a 50 Hz `11-byte` nRF24L01+ RF link with a dual-radar receiver featuring sequential `30 ms` ping-pong HC-SR04 scanning, dual SG90 servos, 2x LM393 optical encoder straight-line PWM sync and gap measurement, bidirectional closed-loop PD ADAS braking (`<= 18 cm` hard block), 4 operating modes, `500 ms` watchdog failsafe, and a native GCC C99 (`-Wdouble-promotion -Werror`) + Python digital twin verification suite across 13 automated test suites.
 
 ---
 
@@ -34,13 +36,15 @@ Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)
 
 ## 1. Sistem Mimarisi
 
-![Sistem Mimarisi](docs/assets/smart_4wd_vehicle_architecture.svg)
+![Akıllı 4WD Araç Sistem Mimarisi](docs/assets/smart_4wd_vehicle_architecture.svg)
 
 Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı C99 gömülü yazılımı ve bu C modüllerini yerel olarak `gcc -Wdouble-promotion -Werror` ile doğrulayan birim test/grafik altyapısı üzerine kuruludur.
 
 ---
 
 ## 2. Özellikler ve Çalışma Modları
+
+![Durum Makinesi ve 4 Sürüş Modu Akış Şeması](docs/assets/smart_4wd_vehicle_flowchart.svg)
 
 - **Bağımsız Açılış (Hangi Taraf Önce Açılırsa Açılsın):**
   - **Araç:** Donanımı (`SPI`, `I2C`, `TIM2/3/4`, `EXTI10/11`) başlatır, akım darbesini önlemek için **sıralı** olarak önce Ön SG90 (`0° -> 180° -> 90°`) sonra Arka SG90 (`0° -> 180° -> 90°`) taraması yapar, tüm LED ve buzzer testlerini tamamlar. Sinyal yoksa motorları kilitleyip OLED'de **`SINYAL BEKLENIYOR`** gösterir. Bağlantı kurulduğu an **Mod 1 ve %0 hızla** açılır.
@@ -61,6 +65,8 @@ Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı 
 ---
 
 ## 3. Güç, Pin Güvenliği ve Donanım
+
+![Güç Dağıtım ve Yıldız Topraklama Şeması](docs/assets/smart_4wd_vehicle_power.svg)
 
 - **FPU Olmayan Cortex-M3 Optimizasyonu:** `double` kesinlikle yoktur; tüm hesaplamalar tek duyarlıklı `float` (`atan2f`, `sqrtf`, `fabsf`) kullanır. `64 KB Flash` sınırını korumak için OLED yazdırmada `sprintf` yerine tamsayı ölçekleme kullanılır.
 - **5V Toleranslı (FT) Pin Güvenliği:** Ön `HC-SR04 ECHO` (`PB8`, `TIM4_CH3`), Arka `HC-SR04 ECHO` (`PB9`, `TIM4_CH4`) ve `2x LM393 Enkoder` (`PB10`/`PB11`, `EXTI10/11`) hatlarının tamamı STM32F103 datasheet'ine göre **FT (5V toleranslı)** pinlere atanmıştır.
@@ -90,7 +96,27 @@ Gömülü C99 modülleri (`stm32/common/` ve `oled_ssd1306.c`) doğrudan **GCC (
 python -B -m pytest tests/ -v
 python -B -m ruff check smart_4wd_vehicle tests analysis
 python -B analysis/generate_validation_plots.py
+python -B analysis/generate_diagrams.py
 ```
+
+### 5.1 Doğrulama ve Sinyal İşleme Figürleri (`analysis/figures/`)
+
+Tüm grafikler IEEE/tez standardında (`Times New Roman` / `DejaVu Serif`, 300 DPI beyaz zemin) [thesis_style.py](analysis/thesis_style.py) ile [generate_validation_plots.py](analysis/generate_validation_plots.py) tarafından üretilir:
+
+| Figür | Gösterdiği |
+| :--- | :--- |
+| `fig1_imu_kalman_and_expo_mapping.png` | 100 Hz 2-durumlu IMU Kalman açısı (`+1.8 deg/s` bias altında) ve `+/-12 deg` ölü bölge + `Expo=0.45` PWM haritası |
+| `fig2_ultrasonic_median_kalman_filter.png` | `0 cm` / `310 cm` HC-SR04 sıçramalarının 5-örnekli medyan + 1D `[d, d_dot]` Kalman ile temizlenmesi ve yaklaşma hızı |
+| `fig3_closed_loop_pd_adas_braking.png` | `5`, `30` ve `55 cm/s` yaklaşma hızlarında çift yönlü PD ADAS gaz kısıtlaması (`55 cm` eşik, `<= 18 cm` tam blokaj) |
+| `fig4_autonomous_modes_and_failsafe.png` | Sıralı çift servo self-test, Mod 1 LM393 senkron sürüş, Mod 2 geri ADAS ve `500 ms` Watchdog Failsafe |
+
+![Eldiven IMU Kalman Filtresi ve Expo PWM Haritalaması](analysis/figures/fig1_imu_kalman_and_expo_mapping.png)
+
+![Çift HC-SR04 Medyan ve 1D Kalman Mesafe ve Hız Kestirimi](analysis/figures/fig2_ultrasonic_median_kalman_filter.png)
+
+![Çift Yönlü Kapalı Çevrim PD ADAS Frenleme Karakteristiği](analysis/figures/fig3_closed_loop_pd_adas_braking.png)
+
+![Çift Servo Self-Test, LM393 Senkron Sürüş ve 500 ms Failsafe](analysis/figures/fig4_autonomous_modes_and_failsafe.png)
 
 ---
 
@@ -107,7 +133,10 @@ python -B analysis/generate_validation_plots.py
 ```text
 smart-4wd-vehicle/
 ├── .github/workflows/ci.yml        # Python + GCC C99 -Wdouble-promotion CI hatti
-├── analysis/                       # 300 DPI dogrulama grafikleri ureticisi
+├── analysis/                       # IEEE/tez standardinda 300 DPI grafik ve SVG ureticileri
+│   ├── thesis_style.py             # Ortak tez Matplotlib stili ve paleti
+│   ├── generate_diagrams.py        # CONFIG tabanli tez-tipi SVG diyagram ureticisi
+│   ├── generate_validation_plots.py # 300 DPI sinyal isleme ve ADAS figurleri ureticisi
 │   └── figures/                    # fig1..fig4 PNG grafikleri
 ├── component_test/                 # Sasisiz masaustu (bench) donanim test yazilimi
 ├── docs/                           # Donanim BOM, pin haritasi, kontrol ve SVG semalar
