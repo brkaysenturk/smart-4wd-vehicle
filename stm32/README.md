@@ -1,11 +1,11 @@
-# STM32F103C8T6 (HAL) Gömülü Yazılım Mimarisi (`firmware`)
+# STM32F103C8T6 (HAL) Gömülü Yazılım Mimarisi (`stm32/`)
 
-Bu dizin, STM32CubeIDE üzerinde derlenmek üzere hazırlanmış modüler C99 HAL kaynak kodlarını içerir. Ortak algoritmalar `firmware/common/` altında izole edilmiş olup GCC ile doğrudan yerel birim testlerinden geçirilir.
+Bu dizin, STM32CubeIDE üzerinde derlenmek üzere hazırlanmış modüler C99 HAL kaynak kodlarını içerir. Ortak algoritmalar `stm32/common/` altında izole edilmiş olup GCC ile doğrudan yerel birim testlerinden geçirilir.
 
 ## Dizin Yapısı
 
 ```text
-firmware/
+stm32/
 ├── common/                         # Donanimdan bagimsiz ortak C99 modulleri
 │   ├── config.h                    # SSOT tum kalibrasyon, kontrol ve zamanlama sabitleri
 │   ├── rf_protocol.h               # 11-byte packed nRF24L01+ paketi ve checksum
@@ -39,5 +39,5 @@ firmware/
 ## STM32CubeIDE İçine Aktarım
 
 1. STM32CubeIDE'de `STM32F103C8Tx` hedefiyle iki ayrı proje (`vehicle` ve `glove`) oluşturun; `SYS -> Debug: Serial Wire` (SWD-Only, böylece `PB3` ve `PB4` serbest kalır), `RCC -> HSE Crystal` (72 MHz PLL), `SPI1`, `I2C1` (400 kHz) ve araç tarafında `TIM2` (`CH1/CH2`), `TIM3` (`CH3/CH4`), `TIM4` (`CH3/CH4` Input Capture) ve `PB10`/`PB11` (`EXTI10`/`EXTI11`) kesmelerini etkinleştirin.
-2. `firmware/common` klasörünü her iki projenin Include Path listesine (`-I../common`) ekleyin ve `STM32F103xB` sembolünün tanımlı olduğundan emin olun.
+2. `stm32/common` klasörünü her iki projenin Include Path listesine (`-I../common`) ekleyin ve `STM32F103xB` sembolünün tanımlı olduğundan emin olun.
 3. `vehicle/Core` veya `glove/Core` kaynak dosyalarını ilgili projeye bağlayıp derleyin ve ST-Link V2 ile yükleyin.

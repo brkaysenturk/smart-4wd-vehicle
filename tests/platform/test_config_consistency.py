@@ -5,7 +5,7 @@ import re
 
 from smart_4wd_vehicle.config import CONFIG
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _parse_c_defines(header_path: Path) -> dict[str, float]:
@@ -18,7 +18,7 @@ def _parse_c_defines(header_path: Path) -> dict[str, float]:
 
 
 def test_config_h_and_python_ssot_match() -> None:
-    c_defs = _parse_c_defines(ROOT / "firmware" / "common" / "config.h")
+    c_defs = _parse_c_defines(ROOT / "stm32" / "common" / "config.h")
 
     mapping = {
         "GLOVE_CALIB_DURATION_MS": CONFIG.timing.glove_calib_duration_ms,
@@ -90,7 +90,7 @@ def test_config_h_and_python_ssot_match() -> None:
 
 
 def test_firmware_has_no_double_no_sprintf_and_no_hal_delay_in_loops() -> None:
-    c_files = list((ROOT / "firmware").rglob("*.c")) + list((ROOT / "firmware").rglob("*.h"))
+    c_files = list((ROOT / "stm32").rglob("*.c")) + list((ROOT / "stm32").rglob("*.h"))
     assert len(c_files) > 0
 
     for path in c_files:
@@ -101,10 +101,10 @@ def test_firmware_has_no_double_no_sprintf_and_no_hal_delay_in_loops() -> None:
         )
 
     for app_path in [
-        ROOT / "firmware" / "vehicle" / "Core" / "Src" / "vehicle_app.c",
-        ROOT / "firmware" / "vehicle" / "Core" / "Src" / "main.c",
-        ROOT / "firmware" / "glove" / "Core" / "Src" / "glove_app.c",
-        ROOT / "firmware" / "glove" / "Core" / "Src" / "main.c",
+        ROOT / "stm32" / "vehicle" / "Core" / "Src" / "vehicle_app.c",
+        ROOT / "stm32" / "vehicle" / "Core" / "Src" / "main.c",
+        ROOT / "stm32" / "glove" / "Core" / "Src" / "glove_app.c",
+        ROOT / "stm32" / "glove" / "Core" / "Src" / "main.c",
     ]:
         text = app_path.read_text(encoding="utf-8")
         assert not re.search(r"\bHAL_Delay\s*\(", text), (
@@ -118,7 +118,7 @@ def test_no_latex_or_dollar_signs_anywhere() -> None:
         for path in ROOT.rglob(pat):
             if "venv" in path.parts or ".git" in path.parts:
                 continue
-            if path.name == "test_config_ssot_sync.py":
+            if path.name == "test_config_consistency.py":
                 continue
             text = path.read_text(encoding="utf-8")
             assert "$" not in text, f"{path} icinde yasak '$' karakteri bulundu"

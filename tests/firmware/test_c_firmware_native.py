@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _find_gcc() -> str:
@@ -24,12 +24,12 @@ def test_c_firmware_compiles_without_double_promotion_and_passes(tmp_path: Path)
     exe_path = tmp_path / "c_test_runner.exe"
 
     sources = [
-        str(ROOT / "tests" / "c_test_runner.c"),
-        str(ROOT / "firmware" / "common" / "kalman_imu.c"),
-        str(ROOT / "firmware" / "common" / "ultrasonic_filter.c"),
-        str(ROOT / "firmware" / "common" / "wheel_odometry.c"),
-        str(ROOT / "firmware" / "common" / "drive_control.c"),
-        str(ROOT / "firmware" / "vehicle" / "Core" / "Src" / "oled_ssd1306.c"),
+        str(ROOT / "tests" / "firmware" / "c_test_runner.c"),
+        str(ROOT / "stm32" / "common" / "kalman_imu.c"),
+        str(ROOT / "stm32" / "common" / "ultrasonic_filter.c"),
+        str(ROOT / "stm32" / "common" / "wheel_odometry.c"),
+        str(ROOT / "stm32" / "common" / "drive_control.c"),
+        str(ROOT / "stm32" / "vehicle" / "Core" / "Src" / "oled_ssd1306.c"),
     ]
 
     compile_cmd = [
@@ -40,9 +40,9 @@ def test_c_firmware_compiles_without_double_promotion_and_passes(tmp_path: Path)
         "-Werror",
         "-Wdouble-promotion",
         "-I",
-        str(ROOT / "firmware" / "common"),
+        str(ROOT / "stm32" / "common"),
         "-I",
-        str(ROOT / "firmware" / "vehicle" / "Core" / "Inc"),
+        str(ROOT / "stm32" / "vehicle" / "Core" / "Inc"),
         *sources,
         "-lm",
         "-o",

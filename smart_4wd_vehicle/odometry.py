@@ -8,7 +8,7 @@ def _clamp(v: float, lo: float, hi: float) -> float:
 
 
 class WheelOdometry:
-    """firmware/common/wheel_odometry.c birebir Python eslenigi."""
+    """stm32/common/wheel_odometry.c birebir Python eslenigi."""
 
     def __init__(self, cfg: VehicleConfig = CONFIG) -> None:
         self.cfg = cfg

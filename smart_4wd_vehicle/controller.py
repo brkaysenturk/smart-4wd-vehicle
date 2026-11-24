@@ -181,7 +181,7 @@ class VehicleCommandOutput:
 
 
 class VehicleFSM:
-    """firmware/common/drive_control.c ile birebir eslenik arac durum makinesi."""
+    """stm32/common/drive_control.c ile birebir eslenik arac durum makinesi."""
 
     def __init__(self, start_ms: int = 0, cfg: VehicleConfig = CONFIG) -> None:
         self.cfg = cfg

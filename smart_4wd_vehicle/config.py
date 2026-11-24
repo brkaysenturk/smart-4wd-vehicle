@@ -1,4 +1,4 @@
-"""firmware/common/config.h ile birebir senkronize merkezi konfigurasyon (SSOT)."""
+"""stm32/common/config.h ile birebir senkronize merkezi konfigurasyon (SSOT)."""
 
 from dataclasses import dataclass
 

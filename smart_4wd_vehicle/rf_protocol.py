@@ -1,4 +1,4 @@
-"""nRF24L01+ 11-byte paket protokolu (firmware/common/rf_protocol.h eslenigi)."""
+"""nRF24L01+ 11-byte paket protokolu (stm32/common/rf_protocol.h eslenigi)."""
 
 from dataclasses import dataclass
 from enum import IntEnum
