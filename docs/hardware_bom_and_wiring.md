@@ -44,13 +44,13 @@ Bu belge; **Çift HC-SR04**, **Çift SG90 Servo** ve **2x LM393 (FC-03) Optik En
 
 ## 2. Güç Dağıtım Mimarisi
 
-![Güç Dağıtım Şeması](assets/guc_dagitim_semasi.svg)
+![Güç Dağıtım Şeması](assets/smart_4wd_vehicle_power.svg)
 
 ---
 
 ## 3. STM32F103C8T6 Pin Bağlantı Tabloları
 
-### Araç Düğümü (`firmware/vehicle/Core/Inc/main.h`)
+### Araç Düğümü (`stm32/vehicle/Core/Inc/main.h`)
 
 > **Önemli CubeMX / HAL Notu:** `PB3` (`NRF_CE`) ve `PB4` (`REAR_TRIG`) pinlerinin GPIO olarak kullanılabilmesi için `MX_GPIO_Init()` içinde `__HAL_AFIO_REMAP_SWJ_NOJTAG()` (CubeMX: `SYS -> Debug: Serial Wire`) aktifleştirilmiştir.
 
@@ -77,7 +77,7 @@ Bu belge; **Çift HC-SR04**, **Çift SG90 Servo** ve **2x LM393 (FC-03) Optik En
 | Aktif Buzzer | `PA12` | GPIO Çıkış | Evet (FT) | Park, geri vites, failsafe ve self-test |
 | Dahili Durum LED'i | `PC13` | GPIO Çıkış | Hayır | Blue Pill dahili LED (Aktif LOW) |
 
-### Eldiven Düğümü (`firmware/glove/Core/Inc/main.h`)
+### Eldiven Düğümü (`stm32/glove/Core/Inc/main.h`)
 
 | Bileşen | STM32 Pini | Donanım Birimi / Türü | Görev |
 | :--- | :--- | :--- | :--- |

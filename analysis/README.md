@@ -1,4 +1,4 @@
-# Analiz ve Doğrulama Araçları (`analysis`)
+# Analiz ve Doğrulama Araçları (`analysis/`)
 
 Bu dizin, STM32F103 gömülü yazılımındaki sinyal işleme, kontrol teorisi ve durum makinesi algoritmalarının davranışını doğrulamak için 300 DPI çözünürlükte teknik grafikler üreten betikleri barındırır.
 

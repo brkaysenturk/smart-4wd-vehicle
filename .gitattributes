@@ -22,4 +22,13 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.ico binary
 *.pdf binary
+*.stl binary
+*.zip binary
+*.npz binary
+*.pt binary
+*.dxf binary
+*.doc binary
+*.docx binary
+*.xlsx binary

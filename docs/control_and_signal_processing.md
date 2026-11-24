@@ -1,6 +1,6 @@
 # Kontrol Algoritmaları ve Sinyal İşleme Mimarisi
 
-Bu doküman, `firmware/common/` altında C99 (tek duyarlıklı `float`) ve `smart_4wd_vehicle/` altında Python eşleniği olarak uygulanan kestirim, odometri ve kontrol algoritmalarını açıklar.
+Bu doküman, `stm32/common/` altında C99 (tek duyarlıklı `float`) ve `smart_4wd_vehicle/` altında Python eşleniği olarak uygulanan kestirim, odometri ve kontrol algoritmalarını açıklar.
 
 ---
 
@@ -43,6 +43,6 @@ Açılışta `GLOVE_CALIB_DURATION_MS` (1000 ms) boyunca MPU-6050 verilerinden j
 
 ## 5. Durum Makinesi ve Aydınlatma/Akustik Senaryoları
 
-![Durum Makinesi Akışı](assets/durum_makinesi_akisi.svg)
+![Durum Makinesi Akışı](assets/smart_4wd_vehicle_flowchart.svg)
 
 ![Modlar ve Failsafe Doğrulaması](../analysis/figures/fig4_autonomous_modes_and_failsafe.png)

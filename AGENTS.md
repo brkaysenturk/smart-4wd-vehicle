@@ -8,7 +8,9 @@
 
 ## 1. Kesin Biçimlendirme ve Mühendislik Kuralları (STRICT)
 
+- **ÖNBELLEK YAZMA:** `setup_env.bat` proje ortamını kurarken Python bytecode, Ruff ve pip önbelleklerini kapatır. VS Code proje terminalleri de bu önbellekleri kapatır; pytest disk önbelleği proje ayarında kapalıdır. Bilgisayarın genel ortam değişkenlerini veya başka projelerin önbelleklerini değiştirmeyin.
 - **ASLA LATEX VEYA DOLAR İŞARETİ KULLANILMAYACAK:** Tüm matematiksel ifadeler, açılar, birimler ve formüller düz metin olarak yazılacaktır (`45 derece`, `50 Hz`, `u(t) = Kp * e(t) + Kd * de(t)/dt`, `10 uF`, `+/- 12 derece`).
+- **GIT COMMIT DİLİ VE FORMATI (STRICT ENGLISH):** Tüm Git commit mesajları istisnasız İngilizce ve Conventional Commits formatında (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`) yazılacaktır.
 - **FPU OLMAYAN CORTEX-M3 KURALI:** STM32F103C8T6 donanımsal FPU barındırmaz (`64 KB Flash / 20 KB RAM`). C kodlarında kesinlikle `double` kullanılmayacaktır. Tüm sabitler `f` sonekli `float` ve tüm matematik çağrıları tek duyarlıklıdır (`atan2f`, `sqrtf`, `fabsf`). GCC test derlemesi `-Wdouble-promotion -Werror` bayrağıyla bunu zorunlu tutar.
 - **FLASH TASARRUFU (`sprintf` YASAĞI):** OLED kokpit sürücüsü (`oled_ssd1306.c`) `sprintf`/`snprintf` float formatlamasını çekmemek için özel tamsayı dönüştürücüleri (`OLED_FormatUint`, `OLED_FormatSignedInt`) kullanır.
 - **BLOKLAMASIZ MİMARİ (`HAL_Delay` YASAĞI):** Araç ve eldiven ana döngülerinde bloklayıcı gecikme bulunmaz; tüm görevler `HAL_GetTick()`, `TIM2` (PWM), `TIM3` (50 Hz Çift Servo), `TIM4` Input Capture (mikrosaniye hassasiyetli Çift HC-SR04 Echo) ve `EXTI10/11` (2x LM393) ile yönetilir.
@@ -43,9 +45,10 @@
 
 ## 4. Dizin Ağacı ve Doğrulama
 
-- `firmware/common/`: `config.h`, `rf_protocol.h`, `kalman_imu.c`, `ultrasonic_filter.c`, `wheel_odometry.c`, `drive_control.c`, `nrf24l01.h`.
-- `firmware/vehicle/` ve `firmware/glove/`: STM32CubeIDE HAL düğüm uygulamaları.
+- `stm32/common/`: `config.h`, `rf_protocol.h`, `kalman_imu.c`, `ultrasonic_filter.c`, `wheel_odometry.c`, `drive_control.c`, `nrf24l01.h`.
+- `stm32/vehicle/` ve `stm32/glove/`: STM32CubeIDE HAL düğüm uygulamaları.
 - `component_test/`: Masaüstü donanım bileşen doğrulama yazılımı.
 - `smart_4wd_vehicle/`: Python dijital ikiz paketi (`config.py`, `odometry.py`, `filters.py`, `controller.py`, `rf_protocol.py`).
-- `tests/`: SSOT senkronizasyonu, LM393/Kalman/ADAS/Mod testleri ve GCC `-std=c99 -Wall -Wextra -Werror -Wdouble-promotion` yerel C99 testi.
+- `tests/`: Kategorize edilmiş doğrulama paketleri (`tests/platform/test_config_consistency.py`, `tests/control/`, `tests/firmware/` — GCC `-std=c99 -Wall -Wextra -Werror -Wdouble-promotion` yerel C99 testi).
+- `docs/`: Donanım BOM/pinout, kontrol dokümanı ve İngilizce SVG şemaları (`docs/assets/smart_4wd_vehicle_*.svg`).
 - `analysis/`: 300 DPI doğrulama grafikleri üreticisi.

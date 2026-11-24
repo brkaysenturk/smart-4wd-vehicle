@@ -3,10 +3,16 @@ setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
 
+rem ------------------------------------------------------------------
+rem 0) Projeye ozel onbellek ayarlari.
+rem ------------------------------------------------------------------
 set "PYTHONDONTWRITEBYTECODE=1"
 set "RUFF_NO_CACHE=true"
 set "PIP_NO_CACHE_DIR=1"
 
+rem ------------------------------------------------------------------
+rem VS Code yerel ortam dosyasini yalnizca yoksa olustur.
+rem ------------------------------------------------------------------
 if not exist ".env" copy ".env.example" ".env" >nul
 if not exist ".env" goto :env_failed
 
@@ -15,6 +21,9 @@ echo    SMART 4WD VEHICLE // OTOMATIK ORTAM KURULUMU
 echo ==============================================================
 echo.
 
+rem ------------------------------------------------------------------
+rem 1) Python 3.12, 3.11 veya 3.10 surumunu bul.
+rem ------------------------------------------------------------------
 set "PY_CMD="
 call :try_py 3.12
 call :try_py 3.11
@@ -29,6 +38,9 @@ if not defined PY_CMD goto :no_python
 echo [OK] Python bulundu:
 %PY_CMD% -c "import sys; print('    ', sys.version.split()[0], sys.executable)"
 
+rem ------------------------------------------------------------------
+rem 2) Proje sanal ortamini olustur veya onar.
+rem ------------------------------------------------------------------
 set "VENV_PY=venv\Scripts\python.exe"
 if not exist "%VENV_PY%" goto :build_venv
 
@@ -48,17 +60,26 @@ if errorlevel 1 goto :venv_failed
 echo [OK] venv olusturuldu.
 
 :have_venv
+rem ------------------------------------------------------------------
+rem 3) pip'i guncelle.
+rem ------------------------------------------------------------------
 echo.
 echo [2/3] pip guncelleniyor...
 "%VENV_PY%" -B -m pip install --upgrade pip
 if errorlevel 1 goto :pip_failed
 
 echo.
+rem ------------------------------------------------------------------
+rem 4) Proje ve test bagimliliklarini pyproject.toml dosyasindan kur.
+rem ------------------------------------------------------------------
 echo [3/3] Proje ve test bagimliliklari kuruluyor...
 "%VENV_PY%" -B -m pip install -e ".[test]"
 if errorlevel 1 goto :deps_failed
 
 echo.
+rem ------------------------------------------------------------------
+rem 5) Paketlerin ice aktarilabildigini dogrula.
+rem ------------------------------------------------------------------
 echo [Dogrulama] Proje ve ana bagimliliklar kontrol ediliyor...
 "%VENV_PY%" -B -c "import matplotlib, numpy, pytest, smart_4wd_vehicle; print('[OK] numpy', numpy.__version__, '| matplotlib', matplotlib.__version__, '| pytest', pytest.__version__)"
 if errorlevel 1 goto :verify_failed
@@ -73,6 +94,8 @@ goto :done
 
 :no_python
 echo [HATA] Python 3.10 - 3.12 bulunamadi.
+echo        https://www.python.org/downloads/ adresinden kurun ve
+echo        kurulumda "Add python.exe to PATH" secenegini isaretleyin.
 goto :fail
 
 :venv_failed
@@ -84,7 +107,7 @@ echo [HATA] .env dosyasi .env.example dosyasindan olusturulamadi.
 goto :fail
 
 :pip_failed
-echo [HATA] pip guncellenemedi.
+echo [HATA] pip guncellenemedi. Internet baglantisini kontrol edin.
 goto :fail
 
 :deps_failed

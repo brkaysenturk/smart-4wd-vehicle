@@ -1,10 +1,18 @@
 # STM32F103 & nRF24L01+ Tabanlı Eldiven Kontrollü Akıllı Otonom 4WD Araç
 
+## Yıldız Teknik Üniversitesi — Kontrol ve Otomasyon Mühendisliği Bölümü
+
+Mekatronik Dersi Tasarım Projesi
+
+[![Release: v1.1](https://img.shields.io/badge/Release-v1.1-success.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/releases/tag/v1.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![MCU](https://img.shields.io/badge/MCU-STM32F103C8T6%2072MHz-03234B.svg)](https://www.st.com/)
-[![Comms](https://img.shields.io/badge/RF-nRF24L01%2B%202.4GHz-brightgreen.svg)](firmware/common/rf_protocol.h)
+[![Python 3.10-3.12](https://img.shields.io/badge/Python-3.10--3.12-blue.svg)](https://www.python.org/)
+[![CI](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml/badge.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Tests-13%20passed-brightgreen.svg)](tests/)
+[![Hardware](https://img.shields.io/badge/Hardware-STM32F103C8T6%2072MHz-002B49.svg)](https://www.st.com/)
 [![Sensors](https://img.shields.io/badge/Sensors-MPU6050%20%2B%202xHCSR04%20%2B%202xLM393-00AEEF.svg)](docs/hardware_bom_and_wiring.md)
 [![Control](https://img.shields.io/badge/Control-Kalman%20%2B%20Dual%20ADAS%20%2B%20Odometry-orange.svg)](docs/control_and_signal_processing.md)
+[![Comms](https://img.shields.io/badge/Comms-nRF24L01%2B%202.4GHz-brightgreen.svg)](stm32/common/rf_protocol.h)
 
 Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)** tabanlı iki bağımsız düğümden (giyilebilir **Eldiven Vericisi** ve **4WD Akıllı Araç Alıcısı**) oluşan, **nRF24L01+ 2.4 GHz** kablosuz haberleşmeli, **2x HC-SR04 + 2x SG90 Servo** çift yönlü taramalı, **2x LM393 (FC-03)** optik enkoder odometrili, **Kalman sensör füzyonlu** ve **çift yönlü kapalı çevrim PD ADAS frenlemeli** akıllı robotik araç sistemidir.
 
@@ -17,15 +25,16 @@ Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)
 3. [Güç, Pin Güvenliği ve Donanım](#3-güç-pin-güvenliği-ve-donanım)
 4. [Kontrol, Odometri ve Sinyal İşleme](#4-kontrol-odometri-ve-sinyal-işleme)
 5. [Doğrulama Testleri ve Grafikler](#5-doğrulama-testleri-ve-grafikler)
-6. [Dizin Yapısı](#6-dizin-yapısı)
-7. [Hızlı Başlangıç](#7-hızlı-başlangıç)
-8. [Dokümantasyon](#8-dokümantasyon)
+6. [Hızlı Başlangıç](#6-hızlı-başlangıç)
+7. [Dizin Yapısı](#7-dizin-yapısı)
+8. [Dokümantasyon ve Proje Hafızası](#8-dokümantasyon-ve-proje-hafızası)
+9. [Lisans ve Telif Hakkı](#9-lisans-ve-telif-hakkı)
 
 ---
 
 ## 1. Sistem Mimarisi
 
-![Sistem Mimarisi](docs/assets/sistem_mimarisi.svg)
+![Sistem Mimarisi](docs/assets/smart_4wd_vehicle_architecture.svg)
 
 Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı C99 gömülü yazılımı ve bu C modüllerini yerel olarak `gcc -Wdouble-promotion -Werror` ile doğrulayan birim test/grafik altyapısı üzerine kuruludur.
 
@@ -64,10 +73,10 @@ Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı 
 
 | Modül | Algoritma | Dosya |
 | :--- | :--- | :--- |
-| Eldiven IMU | 100 Hz 2-Durumlu `[angle, bias]` Kalman + 1 sn Tare | [kalman_imu.c](firmware/common/kalman_imu.c) |
-| Çift Ultrasonik | 30 ms Ping-Pong + 5-Örneklemli Medyan + 1D `[d, d_dot]` Kalman | [ultrasonic_filter.c](firmware/common/ultrasonic_filter.c) |
-| 2x LM393 Odometri | 1500 us Glitch Reddi + EMA Hız + Düz Gidiş PWM Sync Trim | [wheel_odometry.c](firmware/common/wheel_odometry.c) |
-| Çift Yönlü ADAS | Ön & Arka Kapalı Çevrim PD Frenleme + `< 18 cm` Blokaj | [drive_control.c](firmware/common/drive_control.c) |
+| Eldiven IMU | 100 Hz 2-Durumlu `[angle, bias]` Kalman + 1 sn Tare | [kalman_imu.c](stm32/common/kalman_imu.c) |
+| Çift Ultrasonik | 30 ms Ping-Pong + 5-Örneklemli Medyan + 1D `[d, d_dot]` Kalman | [ultrasonic_filter.c](stm32/common/ultrasonic_filter.c) |
+| 2x LM393 Odometri | 1500 us Glitch Reddi + EMA Hız + Düz Gidiş PWM Sync Trim | [wheel_odometry.c](stm32/common/wheel_odometry.c) |
+| Çift Yönlü ADAS | Ön & Arka Kapalı Çevrim PD Frenleme + `< 18 cm` Blokaj | [drive_control.c](stm32/common/drive_control.c) |
 
 Detaylı açıklamalar ve 300 DPI doğrulama grafikleri için: [Kontrol ve Sinyal İşleme Dokümanı](docs/control_and_signal_processing.md).
 
@@ -75,7 +84,7 @@ Detaylı açıklamalar ve 300 DPI doğrulama grafikleri için: [Kontrol ve Sinya
 
 ## 5. Doğrulama Testleri ve Grafikler
 
-Gömülü C99 modülleri (`firmware/common/` ve `oled_ssd1306.c`) doğrudan **GCC (`-std=c99 -Wall -Wextra -Werror -Wdouble-promotion`)** ile derlenip çalıştırılarak test edilir:
+Gömülü C99 modülleri (`stm32/common/` ve `oled_ssd1306.c`) doğrudan **GCC (`-std=c99 -Wall -Wextra -Werror -Wdouble-promotion`)** ile derlenip çalıştırılarak test edilir:
 
 ```bash
 python -B -m pytest tests/ -v
@@ -85,7 +94,15 @@ python -B analysis/generate_validation_plots.py
 
 ---
 
-## 6. Dizin Yapısı
+## 6. Hızlı Başlangıç
+
+1. Windows'ta Python sanal ortamını kurmak için [setup_env.bat](setup_env.bat) dosyasını çalıştırın.
+2. Montaj öncesi parça doğrulaması için [component_test/README.md](component_test/README.md) adımlarını izleyin.
+3. STM32CubeIDE ile derleme ve pin haritası için [stm32/README.md](stm32/README.md) ve [docs/hardware_bom_and_wiring.md](docs/hardware_bom_and_wiring.md) belgelerine bakın.
+
+---
+
+## 7. Dizin Yapısı
 
 ```text
 smart-4wd-vehicle/
@@ -93,29 +110,29 @@ smart-4wd-vehicle/
 ├── analysis/                       # 300 DPI dogrulama grafikleri ureticisi
 │   └── figures/                    # fig1..fig4 PNG grafikleri
 ├── component_test/                 # Sasisiz masaustu (bench) donanim test yazilimi
-├── docs/                           # Donanim BOM, pin haritasi, kontrol ve koyu SVG semalar
-├── firmware/
+├── docs/                           # Donanim BOM, pin haritasi, kontrol ve SVG semalar
+│   └── assets/                     # smart_4wd_vehicle_*.svg mimari diyagramlari
+├── smart_4wd_vehicle/              # C99 modullerinin birebir eslenigi Python paketi
+├── stm32/
 │   ├── common/                     # SSOT config.h, rf_protocol.h, Kalman, Odometry, ADAS, FSM
 │   ├── vehicle/                    # Arac STM32CubeIDE HAL uygulamasi
 │   └── glove/                      # Eldiven STM32CubeIDE HAL uygulamasi
-├── smart_4wd_vehicle/              # C99 modullerinin birebir eslenigi Python paketi
-└── tests/                          # Pytest birim testleri ve yerel C99 test kosucusu
+└── tests/                          # Kategorize edilmis Pytest ve C99 testleri (control, firmware, platform)
 ```
 
 ---
 
-## 7. Hızlı Başlangıç
-
-1. Windows'ta Python sanal ortamını kurmak için [setup_env.bat](setup_env.bat) dosyasını çalıştırın.
-2. Montaj öncesi parça doğrulaması için [component_test/README.md](component_test/README.md) adımlarını izleyin.
-3. STM32CubeIDE ile derleme ve pin haritası için [firmware/README.md](firmware/README.md) ve [docs/hardware_bom_and_wiring.md](docs/hardware_bom_and_wiring.md) belgelerine bakın.
-
----
-
-## 8. Dokümantasyon
+## 8. Dokümantasyon ve Proje Hafızası
 
 - [Teknik Hafıza ve Mimari Kararlar (AGENTS.md)](AGENTS.md)
 - [Donanım BOM, Güç Dağıtımı ve Pin Tabloları](docs/hardware_bom_and_wiring.md)
 - [Kontrol Algoritmaları ve Sinyal İşleme](docs/control_and_signal_processing.md)
-- [STM32CubeIDE HAL Gömülü Yazılım Kılavuzu](firmware/README.md)
+- [STM32CubeIDE HAL Gömülü Yazılım Kılavuzu](stm32/README.md)
+- [Analiz ve Doğrulama Araçları](analysis/README.md)
 - [Değişiklik Geçmişi (CHANGELOG.md)](CHANGELOG.md)
+
+---
+
+## 9. Lisans ve Telif Hakkı
+
+Bu proje [MIT Lisansı](LICENSE) kapsamında lisanslanmıştır. Yıldız Teknik Üniversitesi Kontrol ve Otomasyon Mühendisliği Bölümü Mekatronik dersi kapsamında geliştirilmiştir.

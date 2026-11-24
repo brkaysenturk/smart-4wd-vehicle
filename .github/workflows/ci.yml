@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 jobs:
-  test-and-c-native:
+  test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -33,9 +33,28 @@ jobs:
       run: |
         python -m ruff check smart_4wd_vehicle tests analysis
 
-    - name: Run Python and Native GCC C99 Test Suite
+    - name: Run Test Suite
       env:
         PYTHONPATH: .
         MPLBACKEND: Agg
       run: |
         python -m pytest tests/ -v
+
+  firmware:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Compile and Run Native C99 Firmware Tests
+      run: |
+        gcc -std=c99 -Wall -Wextra -Werror -Wdouble-promotion \
+          -I stm32/common -I stm32/vehicle/Core/Inc \
+          tests/firmware/c_test_runner.c \
+          stm32/common/kalman_imu.c \
+          stm32/common/ultrasonic_filter.c \
+          stm32/common/wheel_odometry.c \
+          stm32/common/drive_control.c \
+          stm32/vehicle/Core/Src/oled_ssd1306.c \
+          -lm -o /tmp/c_test_runner
+        /tmp/c_test_runner

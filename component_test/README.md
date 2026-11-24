@@ -1,4 +1,4 @@
-# Donanım Bileşen Testi (`component_test`)
+# Donanım Bileşen Testi (`component_test/`)
 
 Bu klasör, şasi mekanik montajı tamamlanmadan önce masaüstünde (tekerlekler havada olacak şekilde) **Çift HC-SR04**, **Çift SG90 Servo**, **2x LM393 Optik Enkoder**, aydınlatma, motor ve RF bileşenlerini adım adım doğrulamak için hazırlanmıştır.
 
