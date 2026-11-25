@@ -23,7 +23,7 @@
 
 ## 2. Donanım ve Güç Mimarisi Kararları
 
-- **Araç Gücü (`6xAA = 9V` veya `3S Li-ion`):** Kırmızı (+) hatta seri fiziksel `IC125B S` ON/OFF anahtarı bulunur. Ana hat motor sürücüyü (`L298N` / `TB6612FNG`) ve `5V Buck` regülatörü besler. Buck çıkışındaki `470-1000 uF` kondansatör 2x SG90 servo kalkışlarında STM32 resetini önler; ayrıca Self-Test sırasında iki servo **aynı anda değil sırayla** taranarak ani akım darbesi yarıya düşürülür.
+- **Araç Gücü (`3S LiPo = 11.1V nominal / 12.6V tam şarj / 9.9V kesim`):** XT60 konnektör sonrasında kırmızı (+) hatta seri `5A-10A` inline sigorta ve yüksek akım (`6A-10A`) ON/OFF anahtarı bulunur; balans ucunda `3.5V/hücre` LiPo alarmı takılıdır. Ana hat motor sürücüyü (`TB6612FNG` / `L298N`, `VM` üzerinde `470 uF 25V` kondansatör) ve `5V Buck` regülatörü besler. `6V` sarı TT motorları korumak için `MAX_PWM = 540/999` (`~6.0V` etkin gerilim) ve `MIN_PWM = 250/999` sınırları uygulanır. Buck çıkışındaki `470-1000 uF (25V)` kondansatör 2x SG90 servo kalkışlarında STM32 resetini önler; ayrıca Self-Test sırasında iki servo **aynı anda değil sırayla** taranarak ani akım darbesi yarıya düşürülür.
 - **30 ms Ping-Pong Akustik Çakışma Önleme:** Ön ve arka HC-SR04 sensörleri aynı anda tetiklenmez; `ULTRASONIC_PINGPONG_MS (30 ms)` arayla sıralı tetiklenir (`Ön -> 30 ms -> Arka -> 30 ms -> Ön`).
 - **Eldiven Gücü (`3xAA = 4.5V`):** Fiziksel anahtar üzerinden STM32 `5V` pinine gider; dahili 3.3V regülatör nRF24L01+'ı (`10 uF // 100 nF` ile) ve MPU-6050'yi besler.
 - **Sabit Görevli 3 Buton Kuralı:** `Buton 1 (PB12)` yalnızca mod değiştirir (`1 -> 2 -> 3 -> 4 -> 1`). `Buton 2 (PB13)` ve `Buton 3 (PB14)` yalnızca Mod 1'de sabit hızı `+/- %10` değiştirir; Mod 2, 3 ve 4'te tamamen işlevsizdir.

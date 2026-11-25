@@ -4,9 +4,10 @@ Bu klasör, şasi mekanik montajı tamamlanmadan önce masaüstünde (tekerlekle
 
 ## Masaüstü Doğrulama Adımları
 
-1. **Güç ve Regülasyon Testi (Multimetre):**
-   - Anahtar açılmadan önce 5V Buck regülatör trimpotunu multimetre ile tam `5.00 V` çıkışa ayarlayın.
-   - `470 uF` – `1000 uF` çıkış kondansatörünün kutuplarına (`+` / `-`) dikkat edin.
+1. **Güç ve Regülasyon Testi (3S LiPo + Multimetre):**
+   - 3S LiPo pil hücrelerinin dengeli ve `>= 3.7V/hücre` (`11.1V–12.6V`) olduğunu, XT60 kutuplamasının ve `5A–10A` inline sigortanın doğru bağlandığını doğrulayın; balans ucuna düşük voltaj alarmını (`3.5V/hücre`) takın.
+   - STM32 bağlanmadan önce 5V Buck regülatör trimpotunu `11.1V–12.6V` 3S LiPo girişi altında multimetre ile tam `5.00 V` çıkışa ayarlayın.
+   - `470 uF` – `1000 uF` (`25V` sınıfı) Buck çıkış ve motor `VM` kondansatörlerinin kutuplarına (`+` / `-`) dikkat edin.
 2. **Aydınlatma ve Buzzer (`BENCH_LED_BUZZER`):**
    - Ön/arka park LED (Yeşil-Sarı-Kırmızı), arka 2x kırmızı fren LED'i ve arka 1x beyaz geri vites LED'inin `220 Ohm` – `330 Ohm` seri dirençlerle doğru yandığını doğrulayın.
 3. **Çift SG90 Servo Sıralı Tarama (`BENCH_DUAL_SERVO_SWEEP`):**

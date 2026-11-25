@@ -24,8 +24,12 @@ Bu belge; **Çift HC-SR04**, **Çift SG90 Servo** ve **2x LM393 (FC-03) Optik En
 - [ ] Ön/Arka Park Sensörü LED'i — 1x Ortak Katot RGB LED (veya 1x Yeşil + 1x Sarı + 1x Kırmızı 5mm LED)
 - [ ] Arka Fren LED'i — 2x 5mm Kırmızı LED (her birinde kendi seri direnci ile paralel, tek GPIO'dan sürülür)
 - [ ] Arka Geri Vites LED'i — 1x 5mm Beyaz LED (tek GPIO'dan sürülür)
-- [ ] 6'lı AA Kapaklı ve Switchli Pil Yuvası (IC125B S) + 6x AA Pil *(veya 3S 18650 Li-ion + BMS + sigorta)*
-- [ ] 5V Step-Down (Buck) Regülatör — 1 adet (LM2596, MP1584 veya XL4015)
+- [ ] **3S LiPo Pil (11.1V nominal / 12.6V tam şarj, 1000–2200 mAh, 20C+, XT60 konnektörlü)** + XT60 karşı konnektör — 1 set
+- [ ] **5A–10A Inline Sigorta (cam veya bıçak tip) + Sigorta Yuvası** — 1 adet (3S LiPo kısa devre koruması)
+- [ ] **Yüksek Akım ON/OFF Rocker Anahtar (6A–10A, 12V uyumlu)** — 1 adet (ana kırmızı `+` hatta seri)
+- [ ] **1S–8S LiPo Düşük Voltaj Buzzer Alarmı / Voltaj Ölçer** — 1 adet (balans ucuna takılı; 3.5V/hücre uyarı)
+- [ ] **3S Balanslı LiPo Şarj Cihazı** (B3 / IMAX B6 vb.) — 1 adet
+- [ ] **5V Step-Down (Buck) Regülatör** — 1 adet (LM2596, MP1584 veya XL4015 — `11.1V–12.6V -> 5.00V` için)
 
 ### Eldiven Tarafı
 - [ ] MPU-6050 (GY-521) IMU Modülü — 1 adet
@@ -36,7 +40,7 @@ Bu belge; **Çift HC-SR04**, **Çift SG90 Servo** ve **2x LM393 (FC-03) Optik En
 ### Pasif Elemanlar, Kablolama ve Montaj
 - [ ] 220 Ohm – 330 Ohm Direnç — 8–10 adet (LED'ler için)
 - [ ] 10 uF Elektrolitik + 100 nF Seramik Kondansatör — 1'er adet (eldiven nRF24L01+ VCC–GND bacaklarına)
-- [ ] 470 uF veya 1000 uF (16V/25V) Elektrolitik Kondansatör — 1 adet (araç 5V buck çıkışına)
+- [ ] 470 uF veya 1000 uF (25V) Elektrolitik Kondansatör — 2 adet (1x araç 5V buck çıkışı, 1x motor sürücü VM girişi; 12.6V + geri-EMF için 25V sınıfı)
 - [ ] 100 nF (104) Seramik Kondansatör — 4 adet (4x sarı DC motor terminallerine paralel EMI bastırma için)
 - [ ] Dişi-Dişi ve Dişi-Erkek Jumper Kablo Seti, Pertinaks (2 parça), KF301 klemensler, 20–22 AWG ve 24–26 AWG kablolar, makaron, kelepçe.
 
@@ -45,6 +49,12 @@ Bu belge; **Çift HC-SR04**, **Çift SG90 Servo** ve **2x LM393 (FC-03) Optik En
 ## 2. Güç Dağıtım Mimarisi
 
 ![Güç Dağıtım Şeması](assets/smart_4wd_vehicle_power.svg)
+
+### 3S LiPo Güvenlik ve Motor Koruma Kuralları
+- **3S LiPo Gerilim Aralığı (`11.1V` nominal / `12.6V` tam şarj / `9.9V` kesim):** Araç güç hattı XT60 konnektör -> `5A–10A` inline sigorta -> yüksek akım ON/OFF anahtarı sırasıyla motor sürücü `VM` girişine ve `5V Buck` regülatör girişine ayrılır.
+- **6V TT Motor Koruması (`MAX_PWM = 540 / 999`):** 3S LiPo'nun düşük iç direnci ve `11.1V–12.6V` besleme gerilimi nedeniyle `stm32/common/config.h` içinde `MAX_PWM = 540` (`~%54` görev döngüsü = nominal `6.00V` / tam şarj `~6.81V` etkin motor gerilimi) ve `MIN_PWM = 250` olarak sınırlandırılmıştır.
+- **TB6612FNG / Buck Sınırları:** TB6612FNG `VM` hattı `12.6V` tam şarjda güvenli aralıktadır (`<= 13.5V` önerilen, `15V` mutlak sınır); `VM` girişine paralel `470 uF 25V` kondansatör endüktif geri-EMF sıçramalarını bastırır. `5V Buck` çıkışı STM32 bağlanmadan önce multimetreyle tam `5.00V` olarak ayarlanmalıdır; **3S LiPo hiçbir koşulda doğrudan STM32 `5V` pinine bağlanmaz.**
+- **Hücre Koruması:** Balans ucuna takılan LiPo alarmı `3.5V/hücre` (`10.5V`) eşiğine ayarlanır; sürüş sırasında hücre başına `3.3V` (`9.9V` toplam) altına inilmeden pil değiştirilir.
 
 ---
 

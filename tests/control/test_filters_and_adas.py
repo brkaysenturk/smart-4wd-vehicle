@@ -185,8 +185,10 @@ def test_deadzone_expo_soft_knee_pwm_and_slew_limiter() -> None:
     assert map_norm_to_pwm(1.0) == CONFIG.control.max_pwm
     assert map_norm_to_pwm(-1.0) == -CONFIG.control.max_pwm
 
-    stepped = slew_limit(0.0, 720.0, CONFIG.control.pwm_slew_rate_per_sec, 0.01)
-    assert abs(stepped - 18.0) < 1e-6
+    stepped = slew_limit(
+        0.0, float(CONFIG.control.max_pwm), CONFIG.control.pwm_slew_rate_per_sec, 0.01
+    )
+    assert abs(stepped - CONFIG.control.pwm_slew_rate_per_sec * 0.01) < 1e-6
 
 
 def test_rf_protocol_crc8_detects_swapped_bytes() -> None:

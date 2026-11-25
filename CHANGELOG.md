@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-25
+
+### Added
+- **32-bit TIM4 Microsecond Clock & Hybrid M/T Odometry (`wheel_odometry.c`, `odometry.py`, `main.c`, `vehicle_app.c`):**
+  - Extended 16-bit `TIM4` with `VehicleApp_OnTim4OverflowISR` and `get_monotonic_us()` to eliminate 65.5 ms wrap-around glitch errors; added `has_pulse` flags and `volatile` ISR fields.
+  - Added hybrid `1/T` inter-pulse velocity estimation with `ENC_PULSE_TIMEOUT_US` decay, `heading_deg` yaw angle integration (`WHEEL_TRACK_WIDTH_CM = 14.50`), dual-channel encoder health guard (`WheelOdometry_IsDualHealthy`), and PI straight-line synchronization (`ENC_SYNC_KI = 6.00`).
+- **IMU Adaptive-R Shock Rejection & Stillness Calibration (`kalman_imu.c`, `filters.py`, `glove_app.c`):**
+  - Added `KalmanIMU_UpdateAdaptive()` (`25x R` scaling when `| ||a|| - 1g | > 0.15 g`), covariance symmetry enforcement, stillness-gated `GloveCalib` (`GLOVE_CALIB_MAX_GYRO_DPS = 12.0`, `GLOVE_CALIB_MIN_SAMPLES = 20`) with automatic retry, runtime Speed+/- 1 s hold re-tare, and fault handling when `g_imu_ok == false`.
+- **Safe Re-Arming, CRC-8 RF Verification & Time-Sliced OLED (`rf_protocol.h`, `nrf24l01.c`, `oled_ssd1306.c`, `drive_control.c`):**
+  - Upgraded 11-byte RF packet verification from XOR to CRC-8 (init `0x5A`, poly `0x07`), enforced `RF_FLAG_CALIBRATED`, and added bounded RX FIFO draining (`NRF24_RxFifoEmpty`).
+  - Added neutral/0% re-arming latch (`armed`) after boot and 500 ms failsafe, TB6612FNG Short-Brake (`emergency_brake`), and time-sliced 1-page/10 ms OLED flushing (`OLED_PrepareCockpit` + `OLED_FlushNextPage`).
+
+### Changed
+- **Lookahead PD ADAS, Hysteresis & Soft-Knee PWM (`drive_control.c`, `controller.py`):**
+  - Fixed `Kp` cancellation in PD ADAS using lookahead distance (`eff_dist = dist_cm - 0.5 * ADAS_KD * v`, `ADAS_KP = 1.00`), added `3.0 cm` unblocking hysteresis, bypassed slew-rate lag on emergency brake, added `[0.01..0.08]` soft-knee PWM transition, differential desaturation, and `0%` Cruise steering lock.
+- **Ultrasonic Open-Space Unstick & Servo Invalidation (`ultrasonic_filter.c`, `vehicle_app.c`):**
+  - Added consecutive `> 400 cm` / `35 ms` echo timeout confirmation (`US_OPEN_SPACE_CONFIRM_COUNT = 2`), continuous white-acceleration `Q` (`KF_DIST_Q_VEL = 1200.0`), and `UltrasonicPipeline_Invalidate()` on servo angle transitions.
+- **3S LiPo Power Architecture & 6V TT Motor Protection (`config.h`, `config.py`, `hardware_bom_and_wiring.md`):**
+  - Added 3S LiPo voltage thresholds (`BATTERY_NOMINAL_V = 11.1`, `BATTERY_MAX_V = 12.6`, `BATTERY_MIN_V = 9.9`), recalibrated `MIN_PWM = 250`, `MAX_PWM = 540`, and `PWM_SLEW_RATE_PER_SEC = 1500.0` (~6.0V nominal effective motor voltage), and updated BOM, 25V bulk capacitors, inline 5A-10A fuse, XT60, 3.5V/cell alarm, SVG power diagram, and validation figures.
+- **Mode 3 & Mode 4 Autonomy Hardening:**
+  - Added PD slowdown in `AUTO_DRIVE_FORWARD`, longer servo settle windows (`450/600/320 ms`), encoder-assisted `90/180 deg` turns, mandatory `<= 25 cm` first-wall verification in Mode 4, pre-positioned rear servo before `T1`, and disabled straight sync during `T1/T3` curves.
+  - Updated SVG diagrams (`v1.3`), 300 DPI validation figures, `control_and_signal_processing.md`, and expanded C99/pytest verification suite (`14 passed`).
+
+### Fixed
+- Fixed relative `#include` path in `stm32/glove/Core/Src/nrf24l01.c` (`../../../vehicle/Core/Src/nrf24l01.c`) and moved `g_last_pkt_copy` into `VehicleFSM_t` for full reentrancy.
+
 ## [1.2.0] - 2026-11-24
 
 ### Added

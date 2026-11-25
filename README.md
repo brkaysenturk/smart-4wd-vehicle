@@ -4,11 +4,11 @@
 
 Mekatronik Dersi Tasarım Projesi
 
-[![Release: v1.2](https://img.shields.io/badge/Release-v1.2%20Pre--release-f59e0b.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/releases/tag/v1.2)
+[![Release: v1.3](https://img.shields.io/badge/Release-v1.3%20Pre--release-f59e0b.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/releases/tag/v1.3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10-3.12](https://img.shields.io/badge/Python-3.10--3.12-blue.svg)](https://www.python.org/)
 [![CI](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml/badge.svg)](https://github.com/brkaysenturk/smart-4wd-vehicle/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-13%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-14%20passed-brightgreen.svg)](tests/)
 [![Hardware](https://img.shields.io/badge/Hardware-STM32F103C8T6%2072MHz-002B49.svg)](https://www.st.com/)
 [![Sensors](https://img.shields.io/badge/Sensors-MPU6050%20%2B%202xHCSR04%20%2B%202xLM393-00AEEF.svg)](docs/hardware_bom_and_wiring.md)
 [![Control](https://img.shields.io/badge/Control-Kalman%20%2B%20Dual%20ADAS%20%2B%20Odometry-orange.svg)](docs/control_and_signal_processing.md)
@@ -16,7 +16,7 @@ Mekatronik Dersi Tasarım Projesi
 
 Mekatronik dersi kapsamında geliştirilen bu proje; **STM32F103C8T6 (Blue Pill)** tabanlı iki bağımsız düğümden (giyilebilir **Eldiven Vericisi** ve **4WD Akıllı Araç Alıcısı**) oluşan, **nRF24L01+ 2.4 GHz** kablosuz haberleşmeli, **2x HC-SR04 + 2x SG90 Servo** çift yönlü taramalı, **2x LM393 (FC-03)** optik enkoder odometrili, **Kalman sensör füzyonlu** ve **çift yönlü kapalı çevrim PD ADAS frenlemeli** akıllı robotik araç sistemidir.
 
-> **English Overview:** Dual-node STM32F103C8T6 (72 MHz Cortex-M3) wearable gesture-controlled autonomous 4WD vehicle developed for Mechatronics Design at Yildiz Technical University. It pairs a 100 Hz 2-state `[angle, gyro_bias]` Kalman IMU glove transmitter over a 50 Hz `11-byte` nRF24L01+ RF link with a dual-radar receiver featuring sequential `30 ms` ping-pong HC-SR04 scanning, dual SG90 servos, 2x LM393 optical encoder straight-line PWM sync and gap measurement, bidirectional closed-loop PD ADAS braking (`<= 18 cm` hard block), 4 operating modes, `500 ms` watchdog failsafe, and a native GCC C99 (`-Wdouble-promotion -Werror`) + Python digital twin verification suite across 13 automated test suites.
+> **English Overview:** Dual-node STM32F103C8T6 (72 MHz Cortex-M3) wearable gesture-controlled autonomous 4WD vehicle developed for Mechatronics Design at Yildiz Technical University. It pairs a 100 Hz Adaptive-R `[angle, gyro_bias]` Kalman IMU glove transmitter over a 50 Hz `11-byte` CRC-8 nRF24L01+ RF link with a dual-radar receiver featuring sequential `30 ms` ping-pong HC-SR04 scanning with open-space unstick, dual SG90 servos, 32-bit M/T `1/T` LM393 optical encoder PI straight-line sync and gap measurement, bidirectional lookahead PD ADAS braking (`<= 18 cm` + `3 cm` hysteresis + TB6612FNG short-brake), safe neutral re-arming, 4 operating modes, `500 ms` watchdog failsafe, and a native GCC C99 (`-Wdouble-promotion -Werror`) + Python digital twin verification suite across 14 automated test suites.
 
 ---
 
@@ -68,6 +68,7 @@ Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı 
 
 ![Güç Dağıtım ve Yıldız Topraklama Şeması](docs/assets/smart_4wd_vehicle_power.svg)
 
+- **3S LiPo Güç Katmanı ve 6V Motor Koruması:** Araç **`3S LiPo` (`11.1V` nominal / `12.6V` tam şarj)** ile XT60, `5A–10A` inline sigorta, yüksek akım anahtarı ve balans düşük voltaj alarmı (`3.5V/hücre`) üzerinden beslenir; mantık/servo hattı `5V Buck` (`470–1000 uF 25V` filtreli) ile izole edilir ve `6V` TT motorları korumak için `MAX_PWM = 540/999` (`~6.0V` etkin gerilim) uygulanır.
 - **FPU Olmayan Cortex-M3 Optimizasyonu:** `double` kesinlikle yoktur; tüm hesaplamalar tek duyarlıklı `float` (`atan2f`, `sqrtf`, `fabsf`) kullanır. `64 KB Flash` sınırını korumak için OLED yazdırmada `sprintf` yerine tamsayı ölçekleme kullanılır.
 - **5V Toleranslı (FT) Pin Güvenliği:** Ön `HC-SR04 ECHO` (`PB8`, `TIM4_CH3`), Arka `HC-SR04 ECHO` (`PB9`, `TIM4_CH4`) ve `2x LM393 Enkoder` (`PB10`/`PB11`, `EXTI10/11`) hatlarının tamamı STM32F103 datasheet'ine göre **FT (5V toleranslı)** pinlere atanmıştır.
 - **30 ms Ping-Pong Akustik Koruma:** Ön ve arka HC-SR04 sensörleri birbirinin yankısını bozmamak için 30 ms arayla sıralı tetiklenir.
@@ -79,10 +80,10 @@ Sistem doğrudan **STM32CubeIDE (HAL)** üzerinde çalışacak gerçek zamanlı 
 
 | Modül | Algoritma | Dosya |
 | :--- | :--- | :--- |
-| Eldiven IMU | 100 Hz 2-Durumlu `[angle, bias]` Kalman + 1 sn Tare | [kalman_imu.c](stm32/common/kalman_imu.c) |
-| Çift Ultrasonik | 30 ms Ping-Pong + 5-Örneklemli Medyan + 1D `[d, d_dot]` Kalman | [ultrasonic_filter.c](stm32/common/ultrasonic_filter.c) |
-| 2x LM393 Odometri | 1500 us Glitch Reddi + EMA Hız + Düz Gidiş PWM Sync Trim | [wheel_odometry.c](stm32/common/wheel_odometry.c) |
-| Çift Yönlü ADAS | Ön & Arka Kapalı Çevrim PD Frenleme + `< 18 cm` Blokaj | [drive_control.c](stm32/common/drive_control.c) |
+| Eldiven IMU | 100 Hz Adaptive-R `[angle, bias]` Kalman + Durağanlık Kontrollü Tare | [kalman_imu.c](stm32/common/kalman_imu.c) |
+| Çift Ultrasonik | 30 ms Ping-Pong + Açık Alan Kilidi Açan Medyan-5 + Beyaz İvme 1D Kalman | [ultrasonic_filter.c](stm32/common/ultrasonic_filter.c) |
+| 2x LM393 Odometri | 32-bit TIM4 us + M/T `1/T` Hız + PI Düz Gidiş Senkronizasyonu | [wheel_odometry.c](stm32/common/wheel_odometry.c) |
+| Çift Yönlü ADAS | Öngörülü PD Frenleme + `3 cm` Histerezis + Short-Brake + Re-Arming | [drive_control.c](stm32/common/drive_control.c) |
 
 Detaylı açıklamalar ve 300 DPI doğrulama grafikleri için: [Kontrol ve Sinyal İşleme Dokümanı](docs/control_and_signal_processing.md).
 

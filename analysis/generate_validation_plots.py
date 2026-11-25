@@ -136,15 +136,15 @@ def plot_fig1_imu_kalman_and_expo() -> None:
         color=PALETTE["amber"],
         linewidth=2.2,
         label=(
-            f"Soft-Knee + Cubic Expo ({CONFIG.control.expo_factor:.2f}) + "
-            f"[{CONFIG.control.min_pwm}..{CONFIG.control.max_pwm}] PWM"
+            f"Soft-Knee + Expo ({CONFIG.control.expo_factor:.2f}) + "
+            f"[{CONFIG.control.min_pwm}..{CONFIG.control.max_pwm}] PWM (3S LiPo)"
         ),
     )
-    axes[1].set_title("(b) Deadzone, Soft-Knee Expo & Friction-Floor PWM Mapping")
+    axes[1].set_title("(b) Deadzone, Soft-Knee Expo & 3S LiPo PWM Mapping")
     axes[1].set_xlabel("Glove Tilt Angle (deg)")
     axes[1].set_ylabel("Commanded Motor PWM (-999..+999)")
     axes[1].set_xlim(-50, 50)
-    axes[1].set_ylim(-820, 820)
+    axes[1].set_ylim(-640, 640)
     axes[1].legend(loc="upper left")
 
     style_axes(list(axes))

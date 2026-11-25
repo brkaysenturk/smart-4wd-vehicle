@@ -7,31 +7,31 @@
 </defs>
 <rect width="1480" height="760" fill="#FFFFFF"/>
 <text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution &amp; Star Grounding (v1.3)</text>
-<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Isolated High-Current Motor Rail (9V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V-Tolerant (FT) Pin Protection</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Isolated High-Current Motor Rail (3S LiPo 11.1V/12.6V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V FT Protection</text>
 <rect x="28" y="84" width="886" height="646" rx="14" ry="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
-<text x="46" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">1. VEHICLE POWER DOMAIN (6xAA Alkaline 9.0V or 3S Li-ion 11.1V)</text>
+<text x="46" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">1. VEHICLE POWER DOMAIN (3S LiPo 11.1V Nominal / 12.6V Full Charge)</text>
 <rect x="52" y="130" width="244" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
 <rect x="52" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="68" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Primary Battery Pack</text>
-<text x="68" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">9.0V (6xAA) / 11.1V (3S)</text>
-<text x="68" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Main rocker switch (IC125B S)</text>
-<text x="68" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 20-22 AWG power harness</text>
-<text x="68" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- KF301 screw terminal input</text>
-<text x="68" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Split before motor &amp; buck rails</text>
+<text x="68" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3S LiPo Battery Pack</text>
+<text x="68" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">11.1V Nom / 12.6V Max (20C+)</text>
+<text x="68" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- XT60 + 5A-10A inline fuse</text>
+<text x="68" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 6A-10A main ON/OFF switch</text>
+<text x="68" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3S balance buzzer (3.5V/cell)</text>
+<text x="68" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Cutoff &gt;= 9.9V (3.3V/cell)</text>
 <rect x="336" y="130" width="250" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="336" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="352" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Motor Driver Rail (VM)</text>
-<text x="352" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">L298N / TB6612FNG (9V Raw)</text>
+<text x="352" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">TB6612FNG / L298N (3S LiPo VM)</text>
 <text x="352" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drives 4x 6V yellow TT motors</text>
-<text x="352" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MAX_PWM = 720/999 limits V_eff</text>
-<text x="352" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4x 100 nF ceramic EMI caps</text>
-<text x="352" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Direct heavy-gauge return to GND</text>
+<text x="352" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MAX_PWM = 540/999 (~6.0V eff)</text>
+<text x="352" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470 uF 25V VM + 4x 100 nF EMI</text>
+<text x="352" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Direct 18-20 AWG return to GND</text>
 <rect x="336" y="326" width="250" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
 <rect x="336" y="326" width="5" height="166" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="352" y="351" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Buck Regulator</text>
 <text x="352" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">LM2596 / MP1584 (5.00V Out)</text>
-<text x="352" y="389" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Steps 9V/11.1V down to 5.00V</text>
-<text x="352" y="406" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470-1000 uF bulk output cap</text>
+<text x="352" y="389" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Steps 11.1V-12.6V down to 5.00V</text>
+<text x="352" y="406" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470-1000 uF (25V) bulk cap</text>
 <text x="352" y="423" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Isolates MCU from motor sag</text>
 <text x="352" y="440" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Feeds 5V perfboard distribution</text>
 <rect x="626" y="130" width="264" height="362" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
@@ -55,7 +55,7 @@
 <text x="68" y="597" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Single-Point Low-Impedance Reference Eliminating Ground Loops &amp; Reset Brownouts</text>
 <text x="68" y="617" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ties Battery (-), Motor Driver GND, 5V Buck GND, STM32 GND, 2x SG90 GND, 2x HC-SR04 GND, 2x LM393 GND, YL-105 GND, OLED &amp; LEDs</text>
 <text x="68" y="634" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- High-current motor return paths routed separately to the star node away from I2C1 / SPI1 signal ground</text>
-<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Software slew-rate limiter (1800 PWM/s) prevents simultaneous motor surge voltage dips</text>
+<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Software slew-rate limiter (1500 PWM/s) prevents 3S LiPo surge brownout dips</text>
 <path d="M 296 210 L 336 210" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
 <path d="M 296 236 L 316 236 L 316 408 L 336 408" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
 <path d="M 586 408 L 626 408" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>

@@ -117,7 +117,7 @@ def test_mode2_dual_direction_adas_and_emergency_brake() -> None:
     for t in range(1500, 1700, 20):
         fsm.on_rf_packet(pkt_fwd, t)
         out_drive = fsm.update(t, 0.02, 100.0, 0.0, 100.0, 0.0)
-    assert out_drive.pwm_left > 300
+    assert out_drive.pwm_left >= CONFIG.control.min_pwm
 
     fsm.on_rf_packet(pkt_fwd, 1720)
     out_blk = fsm.update(1720, 0.02, 15.0, 20.0, 90.0, 0.0)

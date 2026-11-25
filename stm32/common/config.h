@@ -73,15 +73,18 @@
 #define ENC_SYNC_KI                 6.00f   /* Duz gidiste kumulatif mesafe farki kazanci */
 #define ENC_SYNC_MAX_PWM_TRIM       80.0f   /* Duz gidis senkronizasyonu azami PWM duzeltmesi */
 
-/* 7. DEADZONE, EXPO, PWM SINIRLARI VE SLEW-RATE RAMPA KORUMASI */
+/* 7. 3S LIPO BESLEME, DEADZONE, EXPO, PWM SINIRLARI VE SLEW-RATE RAMPA KORUMASI */
+#define BATTERY_NOMINAL_V           11.1f   /* 3S LiPo nominal gerilim (V) */
+#define BATTERY_MAX_V               12.6f   /* 3S LiPo tam sarj gerilimi (V) */
+#define BATTERY_MIN_V               9.9f    /* 3S LiPo hucre basina 3.3V kesim esigi (V) */
 #define DEADZONE_PITCH_DEG          12.0f   /* Eldiven one/arkaya olu bolge (+/- derece) */
 #define DEADZONE_ROLL_DEG           12.0f   /* Eldiven saga/sola olu bolge (+/- derece) */
 #define MAX_TILT_DEG                45.0f   /* Tam olcek egim acisi (+/- derece) */
 #define EXPO_FACTOR                 0.45f   /* Hassas dusuk hiz kontrolu expo katsayisi */
 #define PWM_TIMER_PERIOD            999U    /* TIM2 ARR degeri (0..999) */
-#define MIN_PWM                     320U    /* 4WD skid-steer surtunmesini yenen taban PWM */
-#define MAX_PWM                     720U    /* 6V TT motor koruma tavani (6xAA = 9V kaynak) */
-#define PWM_SLEW_RATE_PER_SEC       1800.0f /* Saniyede izin verilen azami PWM degisimi */
+#define MIN_PWM                     250U    /* 3S LiPo altinda 4WD skid-steer baslangic PWM */
+#define MAX_PWM                     540U    /* 3S LiPo (11.1V/12.6V) ile 6V TT motor koruma tavani */
+#define PWM_SLEW_RATE_PER_SEC       1500.0f /* Saniyede izin verilen azami PWM degisimi */
 #define CRUISE_SPEED_STEP_PCT       10U     /* Mod 1 Hiz +/- buton artis adimi (%) */
 #define CRUISE_MAX_SPEED_PCT        100U    /* Mod 1 azami hiz yuzdesi */
 

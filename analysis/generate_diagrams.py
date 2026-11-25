@@ -302,7 +302,7 @@ def build_system_architecture() -> None:
         82,
         788,
         848,
-        "2. SMART AUTONOMOUS 4WD VEHICLE RECEIVER NODE (9V 6xAA / 3S Li-ion + 5V Buck)",
+        f"2. SMART AUTONOMOUS 4WD VEHICLE RECEIVER NODE (3S LiPo {C.control.battery_nominal_v:.1f}V/{C.control.battery_max_v:.1f}V + 5V Buck)",
         "#0f766e",
     )
 
@@ -611,7 +611,7 @@ def build_state_flowchart() -> None:
         [
             (
                 f"Slew limiter ({C.control.pwm_slew_rate_per_sec:.0f} PWM/s) on cruise; bypassed on emergency Short-Brake | "
-                f"Soft-knee + [{C.control.min_pwm}..{C.control.max_pwm}] PWM protects 6V TT motors"
+                f"Soft-knee + [{C.control.min_pwm}..{C.control.max_pwm}] PWM protects 6V TT motors on 3S LiPo"
             ),
             (
                 f"{C.timing.ultrasonic_pingpong_ms} ms Ping-Pong HC-SR04 -> Median-5 + open-space unstick -> white-accel 1D Kalman -> Lookahead PD ADAS | "
@@ -657,26 +657,33 @@ def build_power_architecture() -> None:
     svg.text(
         40,
         59,
-        "Isolated High-Current Motor Rail (9V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V-Tolerant (FT) Pin Protection",
+        f"Isolated High-Current Motor Rail (3S LiPo {C.control.battery_nominal_v:.1f}V/{C.control.battery_max_v:.1f}V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V FT Protection",
         size=11.6,
         color=NOTE,
     )
 
     # Left: Vehicle Power Tree
-    svg.band(28, 84, 886, 646, "1. VEHICLE POWER DOMAIN (6xAA Alkaline 9.0V or 3S Li-ion 11.1V)", "#ea580c")
+    svg.band(
+        28,
+        84,
+        886,
+        646,
+        f"1. VEHICLE POWER DOMAIN (3S LiPo {C.control.battery_nominal_v:.1f}V Nominal / {C.control.battery_max_v:.1f}V Full Charge)",
+        "#ea580c",
+    )
 
     svg.card(
         52,
         130,
         244,
         162,
-        "Primary Battery Pack",
-        "9.0V (6xAA) / 11.1V (3S)",
+        "3S LiPo Battery Pack",
+        f"{C.control.battery_nominal_v:.1f}V Nom / {C.control.battery_max_v:.1f}V Max (20C+)",
         [
-            "Main rocker switch (IC125B S)",
-            "20-22 AWG power harness",
-            "KF301 screw terminal input",
-            "Split before motor & buck rails",
+            "XT60 + 5A-10A inline fuse",
+            "6A-10A main ON/OFF switch",
+            "3S balance buzzer (3.5V/cell)",
+            f"Cutoff >= {C.control.battery_min_v:.1f}V (3.3V/cell)",
         ],
         "#dc2626",
     )
@@ -687,12 +694,12 @@ def build_power_architecture() -> None:
         250,
         162,
         "Motor Driver Rail (VM)",
-        "L298N / TB6612FNG (9V Raw)",
+        "TB6612FNG / L298N (3S LiPo VM)",
         [
             "Drives 4x 6V yellow TT motors",
-            f"MAX_PWM = {C.control.max_pwm}/999 limits V_eff",
-            "4x 100 nF ceramic EMI caps",
-            "Direct heavy-gauge return to GND",
+            f"MAX_PWM = {C.control.max_pwm}/999 (~6.0V eff)",
+            "470 uF 25V VM + 4x 100 nF EMI",
+            "Direct 18-20 AWG return to GND",
         ],
         "#ea580c",
     )
@@ -705,8 +712,8 @@ def build_power_architecture() -> None:
         "5V Buck Regulator",
         "LM2596 / MP1584 (5.00V Out)",
         [
-            "Steps 9V/11.1V down to 5.00V",
-            "470-1000 uF bulk output cap",
+            f"Steps {C.control.battery_nominal_v:.1f}V-{C.control.battery_max_v:.1f}V down to 5.00V",
+            "470-1000 uF (25V) bulk cap",
             "Isolates MCU from motor sag",
             "Feeds 5V perfboard distribution",
         ],
@@ -746,7 +753,7 @@ def build_power_architecture() -> None:
         [
             "Ties Battery (-), Motor Driver GND, 5V Buck GND, STM32 GND, 2x SG90 GND, 2x HC-SR04 GND, 2x LM393 GND, YL-105 GND, OLED & LEDs",
             "High-current motor return paths routed separately to the star node away from I2C1 / SPI1 signal ground",
-            f"Software slew-rate limiter ({C.control.pwm_slew_rate_per_sec:.0f} PWM/s) prevents simultaneous motor surge voltage dips",
+            f"Software slew-rate limiter ({C.control.pwm_slew_rate_per_sec:.0f} PWM/s) prevents 3S LiPo surge brownout dips",
         ],
         "#64748b",
     )
