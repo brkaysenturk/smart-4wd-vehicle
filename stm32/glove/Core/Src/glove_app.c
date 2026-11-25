@@ -7,6 +7,8 @@
 #include "nrf24l01.h"
 #include "mpu6050.h"
 
+#include <math.h>
+
 #ifdef STM32F103xB
 extern I2C_HandleTypeDef hi2c1;
 extern SPI_HandleTypeDef hspi1;
@@ -27,11 +29,13 @@ static float g_roll_deg = 0.0f;
 static uint16_t g_tx_seq = 0U;
 
 static uint32_t g_calib_start_ms = 0U;
+static uint32_t g_retare_hold_start_ms = 0U;
 static uint32_t g_last_imu_ms = 0U;
 static uint32_t g_last_tx_ms = 0U;
 static uint32_t g_last_led_blink_ms = 0U;
 static bool g_led_state = false;
 static bool g_imu_ok = false;
+static bool g_retare_armed = false;
 
 static void set_calib_led(bool on)
 {
@@ -89,22 +93,42 @@ void GloveApp_LoopTick(void)
 {
     uint32_t now_ms = 0U;
     MPU6050_RawScaled_t imu;
+    bool btn_mode = false;
+    bool btn_up = false;
+    bool btn_down = false;
 #ifdef STM32F103xB
     now_ms = HAL_GetTick();
+    btn_mode = read_button_pressed(BTN_MODE_PORT, BTN_MODE_PIN);
+    btn_up = read_button_pressed(BTN_SPEED_UP_PORT, BTN_SPEED_UP_PIN);
+    btn_down = read_button_pressed(BTN_SPEED_DOWN_PORT, BTN_SPEED_DOWN_PIN);
+#else
+    (void)read_button_pressed(0, 0U);
 #endif
 
     /* 1. Sabit gorevli 3 butonu yazilimsal debouncing ile guncelle */
-#ifdef STM32F103xB
-    GloveButtonManager_Update(
-        &g_btn_mgr,
-        now_ms,
-        read_button_pressed(BTN_MODE_PORT, BTN_MODE_PIN),
-        read_button_pressed(BTN_SPEED_UP_PORT, BTN_SPEED_UP_PIN),
-        read_button_pressed(BTN_SPEED_DOWN_PORT, BTN_SPEED_DOWN_PIN));
-#else
-    (void)read_button_pressed(0, 0U);
-    GloveButtonManager_Update(&g_btn_mgr, now_ms, false, false, false);
-#endif
+    GloveButtonManager_Update(&g_btn_mgr, now_ms, btn_mode, btn_up, btn_down);
+
+    /* Iki hiz butonuna 1 sn birlikte basilirsa calisma sirasinda yeniden Tare kalibrasyonu baslat */
+    if (btn_up && btn_down)
+    {
+        if (!g_retare_armed)
+        {
+            g_retare_armed = true;
+            g_retare_hold_start_ms = now_ms;
+        }
+        else if (g_calib.completed && (uint32_t)(now_ms - g_retare_hold_start_ms) >= 1000U)
+        {
+            GloveCalib_Init(&g_calib);
+            g_calib_start_ms = now_ms;
+            g_pitch_deg = 0.0f;
+            g_roll_deg = 0.0f;
+            g_retare_armed = false;
+        }
+    }
+    else
+    {
+        g_retare_armed = false;
+    }
 
     /* 2. 100 Hz (10 ms) MPU-6050 okuma: Ilk ~1 saniye otomatik kalibrasyon, sonra Kalman */
     if ((uint32_t)(now_ms - g_last_imu_ms) >= IMU_SAMPLE_PERIOD_MS)
@@ -112,24 +136,31 @@ void GloveApp_LoopTick(void)
         float dt_s = (float)(now_ms - g_last_imu_ms) * 0.001f;
         g_last_imu_ms = now_ms;
 
-        if (g_imu_ok)
+        if (!g_imu_ok)
         {
-#ifdef STM32F103xB
-            if (!MPU6050_ReadScaled(&hi2c1, &imu))
+            /* Sensor hatasinda sahte kalibrasyon paketi gonderme; guvenli hata LED'i yak */
+            if ((uint32_t)(now_ms - g_last_led_blink_ms) >= 250U)
             {
-                return;
+                g_led_state = !g_led_state;
+                set_calib_led(g_led_state);
+                g_last_led_blink_ms = now_ms;
             }
-#endif
+            return;
         }
-        else
+
+#ifdef STM32F103xB
+        if (!MPU6050_ReadScaled(&hi2c1, &imu))
         {
-            imu.ax_g = 0.0f;
-            imu.ay_g = 0.0f;
-            imu.az_g = 1.0f;
-            imu.gx_dps = 0.0f;
-            imu.gy_dps = 0.0f;
-            imu.gz_dps = 0.0f;
+            return;
         }
+#else
+        imu.ax_g = 0.0f;
+        imu.ay_g = 0.0f;
+        imu.az_g = 1.0f;
+        imu.gx_dps = 0.0f;
+        imu.gy_dps = 0.0f;
+        imu.gz_dps = 0.0f;
+#endif
 
         if (!g_calib.completed)
         {
@@ -152,6 +183,12 @@ void GloveApp_LoopTick(void)
                     KalmanIMU_Reset(&g_kf_roll, 0.0f);
                     set_calib_led(false); /* Kalibrasyon bitti */
                 }
+                else
+                {
+                    /* Kalibrasyon sirasinda el hareket ettiyse pencereyi sifirla ve tekrarla */
+                    GloveCalib_Init(&g_calib);
+                    g_calib_start_ms = now_ms;
+                }
             }
             return;
         }
@@ -163,6 +200,7 @@ void GloveApp_LoopTick(void)
             float rel_roll;
             float rate_pitch;
             float rate_roll;
+            float accel_mag_g = sqrtf(imu.ax_g * imu.ax_g + imu.ay_g * imu.ay_g + imu.az_g * imu.az_g);
 
             KalmanIMU_ComputeAccelAngles(imu.ax_g, imu.ay_g, imu.az_g, &acc_pitch, &acc_roll);
             rel_pitch = acc_pitch - g_calib.tare_pitch_deg;
@@ -170,8 +208,8 @@ void GloveApp_LoopTick(void)
             rate_pitch = imu.gy_dps - g_calib.gyro_bias_y_dps;
             rate_roll = imu.gx_dps - g_calib.gyro_bias_x_dps;
 
-            g_pitch_deg = KalmanIMU_Update(&g_kf_pitch, rel_pitch, rate_pitch, dt_s);
-            g_roll_deg = KalmanIMU_Update(&g_kf_roll, rel_roll, rate_roll, dt_s);
+            g_pitch_deg = KalmanIMU_UpdateAdaptive(&g_kf_pitch, rel_pitch, rate_pitch, accel_mag_g, dt_s);
+            g_roll_deg = KalmanIMU_UpdateAdaptive(&g_kf_roll, rel_roll, rate_roll, accel_mag_g, dt_s);
         }
     }
 

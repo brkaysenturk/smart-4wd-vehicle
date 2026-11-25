@@ -55,6 +55,14 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     }
 }
 
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM4)
+    {
+        VehicleApp_OnTim4OverflowISR();
+    }
+}
+
 int main(void)
 {
     HAL_Init();
@@ -211,6 +219,9 @@ static void MX_TIM4_Init(void)
     {
         Error_Handler();
     }
+
+    HAL_NVIC_SetPriority(TIM4_IRQn, 1U, 0U);
+    HAL_NVIC_EnableIRQ(TIM4_IRQn);
 }
 
 static void MX_GPIO_Init(void)

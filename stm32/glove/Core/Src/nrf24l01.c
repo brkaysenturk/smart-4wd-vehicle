@@ -5,4 +5,4 @@
 #endif
 
 /* Ortak SPI1 HAL nRF24L01+ surucusu (vehicle dugumuyle birebir uyumlu) */
-#include "../../vehicle/Core/Src/nrf24l01.c"
+#include "../../../vehicle/Core/Src/nrf24l01.c"

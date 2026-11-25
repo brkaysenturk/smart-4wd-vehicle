@@ -8,6 +8,8 @@
 #endif
 
 static uint8_t g_oled_buf[OLED_WIDTH * (OLED_HEIGHT / 8U)];
+static uint8_t g_oled_flush_page = 0U;
+static bool g_oled_flush_active = false;
 
 static const uint8_t g_font5x7[][5] = {
     {0x00, 0x00, 0x00, 0x00, 0x00}, /* 0x20 ' ' */
@@ -155,22 +157,54 @@ void OLED_DrawString(uint8_t x, uint8_t page, const char *str)
     }
 }
 
+bool OLED_FlushNextPage(void *hi2c)
+{
+#ifdef STM32F103xB
+    uint8_t col_off = (OLED_CONTROLLER_SH1106 != 0) ? 0x02U : 0x00U;
+    uint8_t tx_buf[OLED_WIDTH + 1U];
+    uint8_t page;
+
+    if (!g_oled_flush_active)
+    {
+        return true;
+    }
+
+    page = g_oled_flush_page;
+    tx_buf[0] = 0x40U;
+    oled_write_cmd(hi2c, (uint8_t)(0xB0U + page));
+    oled_write_cmd(hi2c, (uint8_t)(0x00U + col_off));
+    oled_write_cmd(hi2c, 0x10U);
+    memcpy(&tx_buf[1], &g_oled_buf[(uint16_t)page * OLED_WIDTH], OLED_WIDTH);
+    if (HAL_I2C_Master_Transmit((I2C_HandleTypeDef *)hi2c, OLED_I2C_ADDR,
+                                tx_buf, OLED_WIDTH + 1U, 30U) != HAL_OK)
+    {
+        g_oled_flush_active = false;
+        return false;
+    }
+
+    g_oled_flush_page += 1U;
+    if (g_oled_flush_page >= 8U)
+    {
+        g_oled_flush_page = 0U;
+        g_oled_flush_active = false;
+    }
+    return true;
+#else
+    (void)hi2c;
+    g_oled_flush_active = false;
+    return true;
+#endif
+}
+
 bool OLED_UpdateScreen(void *hi2c)
 {
 #ifdef STM32F103xB
     uint8_t page;
-    uint8_t col_off = (OLED_CONTROLLER_SH1106 != 0) ? 0x02U : 0x00U;
-    uint8_t tx_buf[OLED_WIDTH + 1U];
-
-    tx_buf[0] = 0x40U;
+    g_oled_flush_page = 0U;
+    g_oled_flush_active = true;
     for (page = 0U; page < 8U; ++page)
     {
-        oled_write_cmd(hi2c, (uint8_t)(0xB0U + page));
-        oled_write_cmd(hi2c, (uint8_t)(0x00U + col_off));
-        oled_write_cmd(hi2c, 0x10U);
-        memcpy(&tx_buf[1], &g_oled_buf[(uint16_t)page * OLED_WIDTH], OLED_WIDTH);
-        if (HAL_I2C_Master_Transmit((I2C_HandleTypeDef *)hi2c, OLED_I2C_ADDR,
-                                    tx_buf, OLED_WIDTH + 1U, 30U) != HAL_OK)
+        if (!OLED_FlushNextPage(hi2c))
         {
             return false;
         }
@@ -251,9 +285,9 @@ static void append_str(char *dst, uint8_t dst_len, const char *src)
     dst[i] = '\0';
 }
 
-void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
-                        float front_dist_cm, float rear_dist_cm,
-                        bool rf_connected, uint16_t rf_seq)
+void OLED_PrepareCockpit(const VehicleCommandOutput_t *cmd,
+                         float front_dist_cm, float rear_dist_cm,
+                         bool rf_connected, uint16_t rf_seq)
 {
     char line[24];
     char num[12];
@@ -281,6 +315,10 @@ void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
     else if (cmd->sys_state == SYS_FAILSAFE)
     {
         OLED_DrawString(0U, 2U, "SINYAL YOK - FAILSAFE");
+    }
+    else if (!cmd->armed)
+    {
+        OLED_DrawString(0U, 2U, "EL NOTR KONUM BEKLE");
     }
     else
     {
@@ -347,5 +385,14 @@ void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
     }
     OLED_DrawString(0U, 6U, line);
 
+    g_oled_flush_page = 0U;
+    g_oled_flush_active = true;
+}
+
+void OLED_RenderCockpit(void *hi2c, const VehicleCommandOutput_t *cmd,
+                        float front_dist_cm, float rear_dist_cm,
+                        bool rf_connected, uint16_t rf_seq)
+{
+    OLED_PrepareCockpit(cmd, front_dist_cm, rear_dist_cm, rf_connected, rf_seq);
     OLED_UpdateScreen(hi2c);
 }

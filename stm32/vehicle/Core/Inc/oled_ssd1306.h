@@ -21,6 +21,10 @@ bool OLED_Init(void *hi2c);
 void OLED_Clear(void);
 void OLED_DrawString(uint8_t x, uint8_t page, const char *str);
 bool OLED_UpdateScreen(void *hi2c);
+void OLED_PrepareCockpit(const VehicleCommandOutput_t *cmd,
+                         float front_dist_cm, float rear_dist_cm,
+                         bool rf_connected, uint16_t rf_seq);
+bool OLED_FlushNextPage(void *hi2c);
 
 void OLED_FormatUint(uint32_t value, char *buf, uint8_t buf_len);
 void OLED_FormatSignedInt(int32_t value, char *buf, uint8_t buf_len);

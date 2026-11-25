@@ -28,6 +28,11 @@ void VehicleApp_OnEchoCaptureISR(uint8_t is_rear, uint32_t captured_ticks, uint8
  */
 void VehicleApp_OnEncoderPulseISR(uint8_t is_right);
 
+/**
+ * TIM4 16-bit tasma kesmesinden cagrilir (gercek 32-bit us zamanlayici uzantisi).
+ */
+void VehicleApp_OnTim4OverflowISR(void);
+
 #ifdef __cplusplus
 }
 #endif

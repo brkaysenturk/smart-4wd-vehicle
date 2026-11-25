@@ -57,6 +57,8 @@ BenchStage_t BenchTest_Step(uint32_t now_ms, float front_raw_cm, float rear_raw_
         out_preview->adas_active = false;
         out_preview->adas_forward_blocked = false;
         out_preview->adas_reverse_blocked = false;
+        out_preview->emergency_brake = false;
+        out_preview->armed = false;
         out_preview->speed_display_pct = 0;
         out_preview->actual_speed_cms = (odom != 0) ? odom->vehicle_speed_cms : 0.0f;
     }

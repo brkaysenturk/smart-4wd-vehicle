@@ -146,6 +146,19 @@ bool NRF24_DataReady(NRF24_Handle_t *dev)
 #endif
 }
 
+bool NRF24_RxFifoEmpty(NRF24_Handle_t *dev)
+{
+#ifdef STM32F103xB
+    uint8_t fifo;
+    if (dev == 0) { return true; }
+    fifo = nrf_read_reg(dev, NRF_REG_FIFO_STATUS);
+    return (fifo & NRF_FIFO_RX_EMPTY) != 0U;
+#else
+    (void)dev;
+    return true;
+#endif
+}
+
 bool NRF24_ReadPayload(NRF24_Handle_t *dev, uint8_t *buf, uint8_t len)
 {
 #ifdef STM32F103xB
