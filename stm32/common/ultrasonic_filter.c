@@ -14,6 +14,7 @@ void Median5_Init(Median5Filter_t *mf, float initial_cm)
     }
     mf->count = 0U;
     mf->write_idx = 0U;
+    mf->out_of_range_count = 0U;
     mf->last_valid_cm = initial_cm;
 }
 
@@ -35,13 +36,34 @@ float Median5_Push(Median5Filter_t *mf, float raw_cm, float min_valid_cm, float 
         return raw_cm;
     }
 
-    if (raw_cm < min_valid_cm || raw_cm > max_valid_cm)
+    if (raw_cm < min_valid_cm)
     {
         if (out_valid != 0)
         {
             *out_valid = false;
         }
         return mf->last_valid_cm;
+    }
+
+    if (raw_cm > max_valid_cm)
+    {
+        if (mf->out_of_range_count < 255U)
+        {
+            mf->out_of_range_count += 1U;
+        }
+        if (mf->out_of_range_count < US_OPEN_SPACE_CONFIRM_COUNT)
+        {
+            if (out_valid != 0)
+            {
+                *out_valid = false;
+            }
+            return mf->last_valid_cm;
+        }
+        raw_cm = max_valid_cm;
+    }
+    else
+    {
+        mf->out_of_range_count = 0U;
     }
 
     mf->buffer[mf->write_idx] = raw_cm;
@@ -134,10 +156,10 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
 
     if (dt_s <= 0.0f)
     {
-        dt_s = 0.04f;
+        dt_s = (float)ULTRASONIC_PERIOD_MS * 0.001f;
     }
 
-    /* 1. Adim: Sabit hizli hareket modeliyle tahmin (Predict) */
+    /* 1. Adim: Sabit hizli hareket + beyaz ivme gurultusu (Q) modeliyle tahmin (Predict) */
     d_pred = ukf->d_cm + ukf->d_dot_cms * dt_s;
     if (d_pred < 0.0f)
     {
@@ -145,11 +167,18 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
     }
     v_pred = ukf->d_dot_cms;
 
-    p00 = ukf->P[0][0] + dt_s * (ukf->P[1][0] + ukf->P[0][1] + dt_s * ukf->P[1][1])
-          + ukf->q_pos * dt_s;
-    p01 = ukf->P[0][1] + dt_s * ukf->P[1][1];
-    p10 = ukf->P[1][0] + dt_s * ukf->P[1][1];
-    p11 = ukf->P[1][1] + ukf->q_vel * dt_s;
+    {
+        float dt2 = dt_s * dt_s;
+        float dt3 = dt2 * dt_s;
+        float dt4 = dt2 * dt2;
+        float q_acc = ukf->q_vel;
+
+        p00 = ukf->P[0][0] + dt_s * (ukf->P[1][0] + ukf->P[0][1] + dt_s * ukf->P[1][1])
+              + ukf->q_pos * dt_s + 0.25f * dt4 * q_acc;
+        p01 = ukf->P[0][1] + dt_s * ukf->P[1][1] + 0.5f * dt3 * q_acc;
+        p10 = ukf->P[1][0] + dt_s * ukf->P[1][1] + 0.5f * dt3 * q_acc;
+        p11 = ukf->P[1][1] + dt2 * q_acc;
+    }
 
     /* 2. Adim: Olcum guncellemesi (Update, H = [1, 0]) */
     S = p00 + ukf->r_meas;
@@ -173,6 +202,12 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
     ukf->P[1][0] = p10 - K1 * p00;
     ukf->P[1][1] = p11 - K1 * p01;
 
+    {
+        float p_sym = 0.5f * (ukf->P[0][1] + ukf->P[1][0]);
+        ukf->P[0][1] = p_sym;
+        ukf->P[1][0] = p_sym;
+    }
+
     if (out_d_cm != 0)
     {
         *out_d_cm = ukf->d_cm;
@@ -189,6 +224,21 @@ void UltrasonicPipeline_Init(Median5Filter_t *mf, UltrasonicKalman_t *ukf, float
     Median5_Init(mf, initial_cm);
     UltrasonicKalman_Init(ukf, KF_DIST_Q_POS, KF_DIST_Q_VEL, KF_DIST_R_MEAS);
     UltrasonicKalman_Reset(ukf, initial_cm);
+}
+
+void UltrasonicPipeline_Invalidate(Median5Filter_t *mf, UltrasonicKalman_t *ukf)
+{
+    if (mf != 0)
+    {
+        mf->count = 0U;
+        mf->write_idx = 0U;
+        mf->out_of_range_count = 0U;
+    }
+    if (ukf != 0)
+    {
+        ukf->initialized = false;
+        ukf->d_dot_cms = 0.0f;
+    }
 }
 
 void UltrasonicPipeline_Step(Median5Filter_t *mf, UltrasonicKalman_t *ukf,

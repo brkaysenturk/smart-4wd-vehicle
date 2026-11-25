@@ -36,6 +36,7 @@
 #define NRF_STATUS_RX_DR        0x40U
 #define NRF_STATUS_TX_DS        0x20U
 #define NRF_STATUS_MAX_RT       0x10U
+#define NRF_FIFO_RX_EMPTY       0x01U
 
 typedef struct
 {
@@ -52,6 +53,7 @@ bool NRF24_InitRX(NRF24_Handle_t *dev, const uint8_t addr[5]);
 bool NRF24_InitTX(NRF24_Handle_t *dev, const uint8_t addr[5]);
 bool NRF24_CheckConnected(NRF24_Handle_t *dev);
 bool NRF24_DataReady(NRF24_Handle_t *dev);
+bool NRF24_RxFifoEmpty(NRF24_Handle_t *dev);
 bool NRF24_ReadPayload(NRF24_Handle_t *dev, uint8_t *buf, uint8_t len);
 bool NRF24_Transmit(NRF24_Handle_t *dev, const uint8_t *buf, uint8_t len);
 

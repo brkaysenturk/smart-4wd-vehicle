@@ -34,33 +34,43 @@
 #define OLED_REFRESH_PERIOD_MS      100U    /* 10 Hz kokpit OLED guncelleme */
 #define BTN_DEBOUNCE_MS             35U     /* Buton yazilimsal ark sondurme suresi */
 
-/* 3. ELDIVEN MPU-6050 2-DURUMLU KALMAN FILTRESI PARAMETRELERI */
+/* 3. ELDIVEN MPU-6050 2-DURUMLU KALMAN FILTRESI VE KALIBRASYON PARAMETRELERI */
 #define KF_IMU_Q_ANGLE              0.001f  /* Aci surec gurultusu kovaryansi */
 #define KF_IMU_Q_BIAS               0.003f  /* Jiroskop bias surec gurultusu */
 #define KF_IMU_R_MEASURE            0.030f  /* Ivmeolcer olcum gurultusu varyansi */
+#define KF_IMU_ACCEL_GATE_G         0.15f   /* | ||a|| - 1g | ustu ivme red esigi (g) */
+#define KF_IMU_ACCEL_R_MULT         25.0f   /* Dogrusal ivme aninda R carpani */
+#define GLOVE_CALIB_MAX_GYRO_DPS    12.0f   /* Kalibrasyonda izin verilen azami el hareketi */
+#define GLOVE_CALIB_MIN_SAMPLES     20U     /* Gecerli kalibrasyon icin asgari duragan ornek */
 
 /* 4. ARAC CIFT HC-SR04 (ON + ARKA) MEDYAN + 1D KALMAN FILTRESI */
 #define MEDIAN_WINDOW_SIZE          5U      /* Anlik spike reddi icin medyan penceresi */
 #define US_MIN_VALID_CM             2.0f    /* Fiziksel minimum gecerli olcum (cm) */
 #define US_MAX_VALID_CM             400.0f  /* Fiziksel maksimum gecerli olcum (cm) */
 #define KF_DIST_Q_POS               0.25f   /* Mesafe durum surec gurultusu */
-#define KF_DIST_Q_VEL               2.00f   /* Yaklasma hizi surec gurultusu */
+#define KF_DIST_Q_VEL               1200.0f /* Beyaz ivme gurultusu varyansi (cm/s^2)^2 */
 #define KF_DIST_R_MEAS              4.00f   /* HC-SR04 olcum gurultusu varyansi */
+#define US_OPEN_SPACE_CONFIRM_COUNT 2U      /* Acik alan/timeout onay ardisik ornek sayisi */
+#define US_ECHO_TIMEOUT_MS          35U     /* Echo gelmezse acik alan timeout suresi (ms) */
 
 /* 5. CIFT YONLU (ON + ARKA) KAPALI CEVRIM PD ADAS FRENLEME */
 #define ADAS_ENGAGE_DIST_CM         55.0f   /* ADAS PD frenleme mudahale esigi (cm) */
 #define ADAS_REF_DIST_CM            20.0f   /* Hedef yumusak durus mesafesi (cm) */
 #define ADAS_CRITICAL_DIST_CM       18.0f   /* Kritik mesafe: ilgili yon tamamen bloke (cm) */
-#define ADAS_KP                     2.40f   /* Konum hatasi oransal fren kazanci */
-#define ADAS_KD                     0.85f   /* Yaklasma hizi turevsel fren kazanci */
+#define ADAS_KP                     1.00f   /* Konum hatasi oransal fren kazanci */
+#define ADAS_KD                     0.85f   /* Yaklasma hizi ongorulu turevsel fren kazanci */
+#define ADAS_HYSTERESIS_CM          3.0f    /* Blokaj kaldirma histerezis payi (cm) */
 
 /* 6. 2x LM393 (FC-03) OPTIK ENKODER VE ODOMETRI PARAMETRELERI */
 #define ENC_SLOTS_PER_REV           20U     /* Sari TT motor optik enkoder disk yarik sayisi */
 #define WHEEL_DIAMETER_CM           6.50f   /* Standart 4WD sari TT tekerlek capi (cm) */
 #define WHEEL_CIRCUMFERENCE_CM      20.4204f /* PI * 6.50 cm -> 1.021 cm / yarik */
+#define WHEEL_TRACK_WIDTH_CM        14.50f  /* Sol-sag tekerlek iz genisligi (cm) */
 #define ENC_MIN_PULSE_INTERVAL_US   1500U   /* Optik glitch reddi minimum darbe araligi (us) */
+#define ENC_PULSE_TIMEOUT_US        250000U /* Darbe gelmezse hiz sifirlama zaman asimi (us) */
 #define ENC_VEL_EMA_ALPHA           0.25f   /* Tekerlek hizi alcak geciren EMA katsayisi */
-#define ENC_SYNC_KP                 2.20f   /* Duz gidiste sag/sol hiz esitleme oransal kazanci */
+#define ENC_SYNC_KP                 2.20f   /* Duz gidiste hiz farki oransal kazanci */
+#define ENC_SYNC_KI                 6.00f   /* Duz gidiste kumulatif mesafe farki kazanci */
 #define ENC_SYNC_MAX_PWM_TRIM       80.0f   /* Duz gidis senkronizasyonu azami PWM duzeltmesi */
 
 /* 7. DEADZONE, EXPO, PWM SINIRLARI VE SLEW-RATE RAMPA KORUMASI */
@@ -96,16 +106,21 @@
 #define AUTO_TURN_SPEED_PCT         60U     /* Mod 3 donus motor gucu (%) */
 #define AUTO_OBSTACLE_STOP_CM       32.0f   /* Mod 3 engel durma mesafesi (cm) */
 #define AUTO_BRAKE_WAIT_MS          250U    /* Durduktan sonra sarsinti sonumleme suresi */
-#define AUTO_SERVO_SETTLE_MS        320U    /* SG90 donus + HC-SR04 olcum oturma suresi */
-#define AUTO_TURN_DURATION_MS       480U    /* ~90 derece diferansiyel donus suresi (ms) */
+#define AUTO_SERVO_SETTLE_MS        450U    /* SG90 90 derece donus + HC-SR04 oturma suresi */
+#define AUTO_SERVO_SWEEP180_MS      600U    /* SG90 0->180 tam tarama + oturma suresi */
+#define AUTO_SERVO_RECENTER_MS      320U    /* SG90 merkeze donus + taze on okuma suresi */
+#define AUTO_TURN_TARGET_DEG        90.0f   /* Enkoderli otonom donus hedef acisi (derece) */
+#define AUTO_TURN_DURATION_MS       480U    /* Enkoder yoksa ~90 derece donus suresi (ms) */
 #define AUTO_REVERSE_ESCAPE_MS      380U    /* Iki yon de kapaliysa arka sensor korumali geri cikis */
 
 #define PARK_SEARCH_SPEED_PCT       38U     /* Mod 4 bosluk arama hizi (%) */
 #define PARK_MANEUVER_SPEED_PCT     52U     /* Mod 4 manevra motor gucu (%) */
 #define PARK_SIDE_WALL_MAX_CM       25.0f   /* Yandaki ilk engeli/araci tanima siniri (cm) */
 #define PARK_GAP_MIN_DEPTH_CM       35.0f   /* Park boslugu kabul minimum derinligi (cm) */
+#define PARK_GAP_HYSTERESIS_CM      3.0f    /* Bosluk olcumu gurultu histerezisi (cm) */
 #define PARK_MIN_GAP_CM             32.0f   /* LM393 enkoderle olculen asgari park cebi boyu (cm) */
 #define PARK_MIN_GAP_TIME_MS        900U    /* Enkoder yoksa yedek bosluk zamanlayici esigi (ms) */
+#define PARK_TURN_TARGET_DEG        42.0f   /* Enkoderli T1 geri-sag giris hedef acisi (derece) */
 #define PARK_T1_BACK_RIGHT_MS       650U    /* T1: Geri-saga kirarak cebe giris suresi */
 #define PARK_T2_BACK_STRAIGHT_MS    550U    /* T2: Duz geri giris suresi (Arka HC-SR04 korumali) */
 #define PARK_T3_BACK_LEFT_MS        650U    /* T3: Geri-sola toparlama suresi */

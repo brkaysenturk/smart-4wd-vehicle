@@ -93,22 +93,28 @@ typedef struct
     bool adas_active;               /* Kapali cevrim PD ADAS freni devrede mi (on veya arka) */
     bool adas_forward_blocked;      /* On kritik mesafe altinda ileri yon kilitli mi */
     bool adas_reverse_blocked;      /* Arka kritik mesafe altinda geri yon kilitli mi */
+    bool emergency_brake;           /* TB6612FNG aktif kisa devre freni (short-brake) */
+    bool armed;                     /* Sifir gaz / notr pozisyon guvenlik kilidi acik mi */
     int8_t speed_display_pct;       /* OLED kokpit hiz yuzdesi (-100 .. +100) */
     float actual_speed_cms;         /* LM393 optik enkoder cizgisel hizi (cm/s) */
 } VehicleCommandOutput_t;
 
 /**
- * Arac durum makinesi ve rampa durum yapisi.
+ * Arac durum makinesi ve rampa durum yapisi (tamamen reentrant, global durum yok).
  */
 typedef struct
 {
     SystemState_t sys_state;
     DriveMode_t active_mode;
+    RfControlPacket_t last_pkt;
     uint32_t boot_start_ms;
     uint32_t last_rx_ms;
     uint16_t last_rx_seq;
+    uint32_t rx_packet_count;
+    uint32_t rx_dropped_packets;
     bool has_ever_connected;
     bool rx_seen_first_packet;
+    bool armed;
 
     /* Rampa sinirlayici mevcut PWM durumlari */
     float current_pwm_left;
@@ -116,19 +122,32 @@ typedef struct
     float prev_target_speed_norm;
     uint32_t brake_hold_until_ms;
 
+    /* ADAS histerezis kilit durumlari */
+    bool front_adas_latched_block;
+    bool rear_adas_latched_block;
+
+    /* Duz gidis PI senkronizasyon referansi */
+    bool straight_sync_active;
+    float straight_ref_diff_cm;
+
     /* Mod 3 Otonom Dur-Bak-Don durum degiskenleri */
     AutoSubState_t auto_state;
     uint32_t auto_state_start_ms;
     float auto_dist_right_cm;
     float auto_dist_left_cm;
+    float auto_turn_start_heading_deg;
     bool auto_turn_right;
+    bool auto_turn_180;
 
     /* Mod 4 Otomatik Paralel Park durum degiskenleri (Enkoder + Arka HC-SR04 korumali) */
     ParkSubState_t park_state;
     uint32_t park_state_start_ms;
     uint32_t park_gap_start_ms;
     float park_gap_start_dist_cm;
+    float park_turn_start_heading_deg;
     bool park_gap_timing;
+    bool park_saw_first_wall;
+    bool park_rear_needs_settle;
 
     /* Buzzer periyodik zamanlayici */
     uint32_t last_beep_toggle_ms;
@@ -140,6 +159,10 @@ float DriveControl_ApplyDeadzoneAndExpo(float angle_deg, float deadzone_deg,
 float DriveControl_MapNormToPwm(float norm_cmd, uint16_t min_pwm, uint16_t max_pwm);
 float DriveControl_SlewLimit(float current_val, float target_val,
                              float max_rate_per_sec, float dt_s);
+float DriveControl_ComputeAdasThrottleScaleHyst(float dist_cm, float approach_speed_cms,
+                                                bool prev_blocked,
+                                                bool *out_adas_active,
+                                                bool *out_dir_blocked);
 float DriveControl_ComputeAdasThrottleScale(float dist_cm, float approach_speed_cms,
                                             bool *out_adas_active,
                                             bool *out_dir_blocked);

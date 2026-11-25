@@ -1,4 +1,5 @@
 #include "kalman_imu.h"
+#include "config.h"
 
 #include <math.h>
 
@@ -33,15 +34,18 @@ void KalmanIMU_Reset(KalmanIMU_t *kf, float initial_angle_deg)
     kf->initialized = true;
 }
 
-float KalmanIMU_Update(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_dps, float dt_s)
+float KalmanIMU_UpdateAdaptive(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_dps,
+                               float accel_mag_g, float dt_s)
 {
     float rate;
     float p00_temp;
     float p01_temp;
     float y_innov;
+    float r_eff;
     float S;
     float K0;
     float K1;
+    float p_sym;
 
     if (kf == 0)
     {
@@ -69,8 +73,14 @@ float KalmanIMU_Update(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_d
     kf->P[1][0] -= dt_s * kf->P[1][1];
     kf->P[1][1] += kf->q_bias * dt_s;
 
-    /* 2. Adim: Kalman kazanci ve olcum guncellemesi (Update) */
-    S = kf->P[0][0] + kf->r_measure;
+    /* 2. Adim: Dogrusal el ivmesi reddi (Adaptive R) + Kalman guncellemesi */
+    r_eff = kf->r_measure;
+    if (fabsf(accel_mag_g - 1.0f) > KF_IMU_ACCEL_GATE_G)
+    {
+        r_eff *= KF_IMU_ACCEL_R_MULT;
+    }
+
+    S = kf->P[0][0] + r_eff;
     if (S < 1e-6f)
     {
         S = 1e-6f;
@@ -90,7 +100,16 @@ float KalmanIMU_Update(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_d
     kf->P[1][0] -= K1 * p00_temp;
     kf->P[1][1] -= K1 * p01_temp;
 
+    p_sym = 0.5f * (kf->P[0][1] + kf->P[1][0]);
+    kf->P[0][1] = p_sym;
+    kf->P[1][0] = p_sym;
+
     return kf->angle_deg;
+}
+
+float KalmanIMU_Update(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_dps, float dt_s)
+{
+    return KalmanIMU_UpdateAdaptive(kf, accel_angle_deg, gyro_rate_dps, 1.0f, dt_s);
 }
 
 void KalmanIMU_ComputeAccelAngles(float ax_g, float ay_g, float az_g,
@@ -132,6 +151,7 @@ void GloveCalib_Init(GloveCalib_t *cal)
     cal->sum_pitch_deg = 0.0f;
     cal->sum_roll_deg = 0.0f;
     cal->sample_count = 0U;
+    cal->rejected_count = 0U;
     cal->gyro_bias_x_dps = 0.0f;
     cal->gyro_bias_y_dps = 0.0f;
     cal->tare_pitch_deg = 0.0f;
@@ -144,9 +164,19 @@ void GloveCalib_AddSample(GloveCalib_t *cal, float ax_g, float ay_g, float az_g,
 {
     float pitch_deg = 0.0f;
     float roll_deg = 0.0f;
+    float accel_mag;
 
     if (cal == 0 || cal->completed)
     {
+        return;
+    }
+
+    accel_mag = sqrtf(ax_g * ax_g + ay_g * ay_g + az_g * az_g);
+    if (fabsf(gx_dps) > GLOVE_CALIB_MAX_GYRO_DPS ||
+        fabsf(gy_dps) > GLOVE_CALIB_MAX_GYRO_DPS ||
+        fabsf(accel_mag - 1.0f) > 0.25f)
+    {
+        cal->rejected_count += 1U;
         return;
     }
 
@@ -162,7 +192,7 @@ bool GloveCalib_Finalize(GloveCalib_t *cal)
 {
     float inv_n;
 
-    if (cal == 0 || cal->sample_count == 0U)
+    if (cal == 0 || cal->sample_count < GLOVE_CALIB_MIN_SAMPLES)
     {
         return false;
     }

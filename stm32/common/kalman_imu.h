@@ -35,6 +35,7 @@ typedef struct
     float sum_pitch_deg;
     float sum_roll_deg;
     uint32_t sample_count;
+    uint32_t rejected_count;
     float gyro_bias_x_dps;
     float gyro_bias_y_dps;
     float tare_pitch_deg;
@@ -44,6 +45,8 @@ typedef struct
 
 void KalmanIMU_Init(KalmanIMU_t *kf, float q_angle, float q_bias, float r_measure);
 void KalmanIMU_Reset(KalmanIMU_t *kf, float initial_angle_deg);
+float KalmanIMU_UpdateAdaptive(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_dps,
+                               float accel_mag_g, float dt_s);
 float KalmanIMU_Update(KalmanIMU_t *kf, float accel_angle_deg, float gyro_rate_dps, float dt_s);
 
 void KalmanIMU_ComputeAccelAngles(float ax_g, float ay_g, float az_g,

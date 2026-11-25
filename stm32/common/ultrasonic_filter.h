@@ -18,6 +18,7 @@ typedef struct
     float buffer[US_MEDIAN_MAX_WINDOW];
     uint8_t count;
     uint8_t write_idx;
+    uint8_t out_of_range_count;
     float last_valid_cm;
 } Median5Filter_t;
 
@@ -58,6 +59,7 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
                              float *out_d_cm, float *out_approach_cms);
 
 void UltrasonicPipeline_Init(Median5Filter_t *mf, UltrasonicKalman_t *ukf, float initial_cm);
+void UltrasonicPipeline_Invalidate(Median5Filter_t *mf, UltrasonicKalman_t *ukf);
 void UltrasonicPipeline_Step(Median5Filter_t *mf, UltrasonicKalman_t *ukf,
                              float raw_cm, float dt_s, UltrasonicState_t *out_state);
 

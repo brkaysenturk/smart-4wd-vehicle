@@ -36,23 +36,35 @@ typedef struct __attribute__((packed))
     int16_t pitch_deg_x10;      /* Eldiven Pitch acisi (0.1 derece birimi) */
     int16_t roll_deg_x10;       /* Eldiven Roll acisi (0.1 derece birimi) */
     uint8_t flags;              /* Bit 0: Kalibrasyon tamam bayragi */
-    uint8_t checksum;           /* Ilk 10 byte XOR + sabit salt dogrulama */
+    uint8_t checksum;           /* Ilk 10 byte CRC-8 (init 0x5A, poly 0x07) */
 } RfControlPacket_t;
 #pragma pack(pop)
 
 /**
- * Paket saglama toplamini (checksum) hesaplar.
+ * Paket CRC-8 saglama toplamini hesaplar (byte sirasi degisimlerini de yakalar).
  */
 static inline uint8_t RfProtocol_ComputeChecksum(const RfControlPacket_t *pkt)
 {
     const uint8_t *raw = (const uint8_t *)pkt;
-    uint8_t x = 0x5AU;
+    uint8_t crc = 0x5AU;
     uint8_t i;
+    uint8_t bit;
     for (i = 0U; i < (uint8_t)(sizeof(RfControlPacket_t) - 1U); ++i)
     {
-        x ^= raw[i];
+        crc ^= raw[i];
+        for (bit = 0U; bit < 8U; ++bit)
+        {
+            if ((crc & 0x80U) != 0U)
+            {
+                crc = (uint8_t)((crc << 1) ^ 0x07U);
+            }
+            else
+            {
+                crc = (uint8_t)(crc << 1);
+            }
+        }
     }
-    return x;
+    return crc;
 }
 
 /**
