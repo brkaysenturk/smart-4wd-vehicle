@@ -1,4 +1,4 @@
-"""Deadzone/Expo, Cift Yonlu PD ADAS, Eldiven Buton, LM393 Senkronizasyon ve Durum Makinesi."""
+"""Deadzone/Expo, Cift Yonlu PD ADAS, Eldiven Buton, LM393 PI Senkronizasyon ve Durum Makinesi."""
 
 from dataclasses import dataclass
 from enum import IntEnum
@@ -6,7 +6,7 @@ from typing import Optional, Tuple
 
 from .config import CONFIG, VehicleConfig
 from .odometry import WheelOdometry
-from .rf_protocol import DriveMode, RfControlPacket
+from .rf_protocol import RF_FLAG_CALIBRATED, DriveMode, RfControlPacket
 
 
 class SystemState(IntEnum):
@@ -49,6 +49,16 @@ def _clamp(val: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, val))
 
 
+def _mix_differential_desat(throttle_norm: float, steer_eff: float) -> Tuple[float, float]:
+    raw_l = throttle_norm + steer_eff
+    raw_r = throttle_norm - steer_eff
+    max_mag = max(abs(raw_l), abs(raw_r))
+    if max_mag > 1.0:
+        raw_l /= max_mag
+        raw_r /= max_mag
+    return raw_l, raw_r
+
+
 def apply_deadzone_and_expo(
     angle_deg: float,
     deadzone_deg: float = CONFIG.control.deadzone_pitch_deg,
@@ -76,7 +86,11 @@ def map_norm_to_pwm(
     if abs_c < 0.01:
         return 0.0
     sign = 1.0 if norm_c >= 0.0 else -1.0
-    return sign * (min_pwm + abs_c * (max_pwm - min_pwm))
+    if abs_c < 0.08:
+        mag = ((abs_c - 0.01) / 0.07) * float(min_pwm)
+    else:
+        mag = float(min_pwm) + ((abs_c - 0.08) / 0.92) * float(max_pwm - min_pwm)
+    return sign * mag
 
 
 def slew_limit(
@@ -100,17 +114,24 @@ def compute_adas_throttle_scale(
     dist_cm: float,
     approach_speed_cms: float,
     cfg: VehicleConfig = CONFIG,
+    prev_blocked: bool = False,
 ) -> Tuple[float, bool, bool]:
-    if dist_cm <= cfg.control.adas_critical_dist_cm:
+    c = cfg.control
+    block_thresh = (
+        c.adas_critical_dist_cm + c.adas_hysteresis_cm
+        if prev_blocked
+        else c.adas_critical_dist_cm
+    )
+    if dist_cm <= block_thresh:
         return 0.0, True, True
-    if dist_cm >= cfg.control.adas_engage_dist_cm:
+
+    v_pos = max(0.0, approach_speed_cms)
+    eff_dist = dist_cm - 0.5 * c.adas_kd * v_pos
+    if eff_dist >= c.adas_engage_dist_cm:
         return 1.0, False, False
 
-    err_cm = max(0.0, dist_cm - cfg.control.adas_ref_dist_cm)
-    span_cm = max(1.0, cfg.control.adas_engage_dist_cm - cfg.control.adas_ref_dist_cm)
-    pos_ratio = 1.0 - (err_cm / span_cm)
-    u_pd = cfg.control.adas_kp * pos_ratio + (cfg.control.adas_kd * approach_speed_cms) / 50.0
-    brake_demand = _clamp(u_pd / cfg.control.adas_kp, 0.0, 1.0)
+    span_cm = max(1.0, c.adas_engage_dist_cm - c.adas_ref_dist_cm)
+    brake_demand = _clamp(c.adas_kp * ((c.adas_engage_dist_cm - eff_dist) / span_cm), 0.0, 1.0)
     scale = _clamp(1.0 - brake_demand, 0.0, 1.0)
     return scale, brake_demand > 0.05, False
 
@@ -176,6 +197,8 @@ class VehicleCommandOutput:
     adas_active: bool
     adas_forward_blocked: bool
     adas_reverse_blocked: bool
+    emergency_brake: bool
+    armed: bool
     speed_display_pct: int
     actual_speed_cms: float
 
@@ -190,8 +213,11 @@ class VehicleFSM:
         self.boot_start_ms = start_ms
         self.last_rx_ms = 0
         self.last_rx_seq = 0
+        self.rx_packet_count = 0
+        self.rx_dropped_packets = 0
         self.has_ever_connected = False
         self.rx_seen_first_packet = False
+        self.armed = False
         self.last_pkt: Optional[RfControlPacket] = None
 
         self.current_pwm_left = 0.0
@@ -199,44 +225,92 @@ class VehicleFSM:
         self.prev_target_speed_norm = 0.0
         self.brake_hold_until_ms = 0
 
+        self.front_adas_latched_block = False
+        self.rear_adas_latched_block = False
+        self.straight_sync_active = False
+        self.straight_ref_diff_cm = 0.0
+
         self.auto_state = AutoSubState.DRIVE_FORWARD
         self.auto_state_start_ms = start_ms
         self.auto_dist_right_cm = 0.0
         self.auto_dist_left_cm = 0.0
+        self.auto_turn_start_heading_deg = 0.0
         self.auto_turn_right = True
+        self.auto_turn_180 = False
 
         self.park_state = ParkSubState.TURN_SENSOR_SIDE
         self.park_state_start_ms = start_ms
         self.park_gap_start_ms = start_ms
         self.park_gap_start_dist_cm = 0.0
+        self.park_turn_start_heading_deg = 0.0
+        self.park_saw_first_wall = False
+        self.park_rear_needs_settle = False
 
         self.last_beep_toggle_ms = start_ms
         self.buzzer_phase = False
 
+    def _reset_mode3(self, now_ms: int) -> None:
+        self.auto_state = AutoSubState.DRIVE_FORWARD
+        self.auto_state_start_ms = now_ms
+        self.auto_dist_right_cm = 0.0
+        self.auto_dist_left_cm = 0.0
+        self.auto_turn_start_heading_deg = 0.0
+        self.auto_turn_right = True
+        self.auto_turn_180 = False
+
+    def _reset_mode4(self, now_ms: int) -> None:
+        self.park_state = ParkSubState.TURN_SENSOR_SIDE
+        self.park_state_start_ms = now_ms
+        self.park_gap_start_ms = now_ms
+        self.park_gap_start_dist_cm = 0.0
+        self.park_turn_start_heading_deg = 0.0
+        self.park_saw_first_wall = False
+        self.park_rear_needs_settle = False
+
     def on_rf_packet(self, pkt: RfControlPacket, now_ms: int) -> None:
+        if (pkt.flags & RF_FLAG_CALIBRATED) == 0:
+            return
+
+        if self.rx_seen_first_packet:
+            delta = (pkt.seq_num - self.last_rx_seq) & 0xFFFF
+            if 1 < delta < 1000:
+                self.rx_dropped_packets += delta - 1
+
         self.last_pkt = pkt
         self.last_rx_ms = now_ms
         self.last_rx_seq = pkt.seq_num
+        self.rx_packet_count += 1
         self.rx_seen_first_packet = True
 
         if not self.has_ever_connected:
             self.has_ever_connected = True
             self.active_mode = pkt.mode
-            self.auto_state = AutoSubState.DRIVE_FORWARD
-            self.auto_state_start_ms = now_ms
-            self.park_state = ParkSubState.TURN_SENSOR_SIDE
-            self.park_state_start_ms = now_ms
+            self._reset_mode3(now_ms)
+            self._reset_mode4(now_ms)
         elif pkt.mode != self.active_mode:
             self.active_mode = pkt.mode
+            self.front_adas_latched_block = False
+            self.rear_adas_latched_block = False
+            self.straight_sync_active = False
             if pkt.mode == DriveMode.MODE_3_AUTONOMOUS:
-                self.auto_state = AutoSubState.DRIVE_FORWARD
-                self.auto_state_start_ms = now_ms
+                self._reset_mode3(now_ms)
             elif pkt.mode == DriveMode.MODE_4_PARALLEL_PARK:
-                self.park_state = ParkSubState.TURN_SENSOR_SIDE
-                self.park_state_start_ms = now_ms
+                self._reset_mode4(now_ms)
 
         if self.sys_state in (SystemState.WAIT_SIGNAL, SystemState.FAILSAFE):
             self.sys_state = SystemState.RUNNING
+
+    def _is_packet_neutral_for_arming(self, pkt: RfControlPacket) -> bool:
+        c = self.cfg.control
+        imu_neutral = (
+            abs(pkt.pitch_deg) <= c.deadzone_pitch_deg
+            and abs(pkt.roll_deg) <= c.deadzone_roll_deg
+        )
+        if pkt.mode == DriveMode.MODE_1_CRUISE:
+            return pkt.cruise_speed_pct == 0
+        if pkt.mode == DriveMode.MODE_2_JOYSTICK:
+            return imu_neutral
+        return imu_neutral and pkt.cruise_speed_pct == 0
 
     def _update_buzzer(self, now_ms: int, half_period_ms: int, active: bool) -> bool:
         if not active:
@@ -281,7 +355,9 @@ class VehicleFSM:
 
         odom_speed_cms = odom.vehicle_speed_cms if odom is not None else 0.0
         odom_abs_cm = odom.traveled_abs_cm if odom is not None else 0.0
+        odom_heading_deg = odom.heading_deg if odom is not None else 0.0
         odom_active = odom is not None and odom.active
+        odom_dual_healthy = odom is not None and odom.is_dual_healthy()
 
         if self.sys_state == SystemState.BOOT_SELFTEST:
             step = (now_ms - self.boot_start_ms) // t.selftest_step_ms
@@ -325,6 +401,8 @@ class VehicleFSM:
                 adas_active=False,
                 adas_forward_blocked=False,
                 adas_reverse_blocked=False,
+                emergency_brake=False,
+                armed=self.armed,
                 speed_display_pct=0,
                 actual_speed_cms=odom_speed_cms,
             )
@@ -333,12 +411,15 @@ class VehicleFSM:
             self.sys_state = SystemState.WAIT_SIGNAL
         elif (now_ms - self.last_rx_ms) > t.failsafe_timeout_ms:
             self.sys_state = SystemState.FAILSAFE
+            self.armed = False
+            self.straight_sync_active = False
         else:
             self.sys_state = SystemState.RUNNING
 
         if self.sys_state == SystemState.WAIT_SIGNAL:
             self.current_pwm_left = 0.0
             self.current_pwm_right = 0.0
+            self.armed = False
             return VehicleCommandOutput(
                 sys_state=SystemState.WAIT_SIGNAL,
                 active_mode=DriveMode.MODE_1_CRUISE,
@@ -353,6 +434,8 @@ class VehicleFSM:
                 adas_active=False,
                 adas_forward_blocked=False,
                 adas_reverse_blocked=False,
+                emergency_brake=True,
+                armed=False,
                 speed_display_pct=0,
                 actual_speed_cms=odom_speed_cms,
             )
@@ -375,12 +458,40 @@ class VehicleFSM:
                 adas_active=False,
                 adas_forward_blocked=False,
                 adas_reverse_blocked=False,
+                emergency_brake=True,
+                armed=False,
                 speed_display_pct=0,
                 actual_speed_cms=odom_speed_cms,
             )
 
         pkt = self.last_pkt
         assert pkt is not None
+
+        if not self.armed:
+            if self._is_packet_neutral_for_arming(pkt):
+                self.armed = True
+            else:
+                self.current_pwm_left = 0.0
+                self.current_pwm_right = 0.0
+                return VehicleCommandOutput(
+                    sys_state=SystemState.RUNNING,
+                    active_mode=self.active_mode,
+                    pwm_left=0,
+                    pwm_right=0,
+                    front_servo_angle_deg=m.servo_angle_center_deg,
+                    rear_servo_angle_deg=m.servo_angle_center_deg,
+                    park_led_color=ParkLedColor.YELLOW,
+                    brake_led_on=True,
+                    reverse_led_on=False,
+                    buzzer_on=False,
+                    adas_active=False,
+                    adas_forward_blocked=False,
+                    adas_reverse_blocked=False,
+                    emergency_brake=True,
+                    armed=False,
+                    speed_display_pct=0,
+                    actual_speed_cms=odom_speed_cms,
+                )
 
         target_norm_l = 0.0
         target_norm_r = 0.0
@@ -396,15 +507,26 @@ class VehicleFSM:
 
         if self.active_mode == DriveMode.MODE_1_CRUISE:
             adas_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
-                front_dist_cm, front_approach_cms, self.cfg
+                front_dist_cm,
+                front_approach_cms,
+                self.cfg,
+                prev_blocked=self.front_adas_latched_block,
             )
-            steer_norm = apply_deadzone_and_expo(
-                pkt.roll_deg, c.deadzone_roll_deg, c.max_tilt_deg, c.expo_factor
+            self.front_adas_latched_block = adas_fwd_blocked
+            self.rear_adas_latched_block = False
+            if pkt.cruise_speed_pct == 0:
+                steer_norm = 0.0
+                throttle_norm = 0.0
+                is_braking = True
+            else:
+                steer_norm = apply_deadzone_and_expo(
+                    pkt.roll_deg, c.deadzone_roll_deg, c.max_tilt_deg, c.expo_factor
+                )
+                base_speed = pkt.cruise_speed_pct / 100.0
+                throttle_norm = 0.0 if adas_fwd_blocked else base_speed * adas_scale
+            target_norm_l, target_norm_r = _mix_differential_desat(
+                throttle_norm, steer_norm * 0.70
             )
-            base_speed = pkt.cruise_speed_pct / 100.0
-            throttle_norm = 0.0 if adas_fwd_blocked else base_speed * adas_scale
-            target_norm_l = _clamp(throttle_norm + steer_norm * 0.70, -1.0, 1.0)
-            target_norm_r = _clamp(throttle_norm - steer_norm * 0.70, -1.0, 1.0)
 
         elif self.active_mode == DriveMode.MODE_2_JOYSTICK:
             raw_throttle = apply_deadzone_and_expo(
@@ -414,31 +536,47 @@ class VehicleFSM:
                 pkt.roll_deg, c.deadzone_roll_deg, c.max_tilt_deg, c.expo_factor
             )
             front_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
-                front_dist_cm, front_approach_cms, self.cfg
+                front_dist_cm,
+                front_approach_cms,
+                self.cfg,
+                prev_blocked=self.front_adas_latched_block,
             )
             rear_scale, adas_rear_active, adas_rev_blocked = compute_adas_throttle_scale(
-                rear_dist_cm, rear_approach_cms, self.cfg
+                rear_dist_cm,
+                rear_approach_cms,
+                self.cfg,
+                prev_blocked=self.rear_adas_latched_block,
             )
+            self.front_adas_latched_block = adas_fwd_blocked
+            self.rear_adas_latched_block = adas_rev_blocked
             if raw_throttle > 0.0:
                 throttle_norm = 0.0 if adas_fwd_blocked else raw_throttle * front_scale
             elif raw_throttle < 0.0:
                 throttle_norm = 0.0 if adas_rev_blocked else raw_throttle * rear_scale
-            target_norm_l = _clamp(throttle_norm + steer_norm * 0.85, -1.0, 1.0)
-            target_norm_r = _clamp(throttle_norm - steer_norm * 0.85, -1.0, 1.0)
+            target_norm_l, target_norm_r = _mix_differential_desat(
+                throttle_norm, steer_norm * 0.85
+            )
 
         elif self.active_mode == DriveMode.MODE_3_AUTONOMOUS:
             elapsed = now_ms - self.auto_state_start_ms
             auto_spd = m.auto_cruise_speed_pct / 100.0
             turn_spd = m.auto_turn_speed_pct / 100.0
             if self.auto_state == AutoSubState.DRIVE_FORWARD:
-                if front_dist_cm <= m.auto_obstacle_stop_cm:
+                auto_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
+                    front_dist_cm,
+                    front_approach_cms,
+                    self.cfg,
+                    prev_blocked=self.front_adas_latched_block,
+                )
+                self.front_adas_latched_block = adas_fwd_blocked
+                if front_dist_cm <= m.auto_obstacle_stop_cm or adas_fwd_blocked:
                     self.auto_state = AutoSubState.BRAKE_WAIT
                     self.auto_state_start_ms = now_ms
                     is_braking = True
                 else:
-                    throttle_norm = auto_spd
-                    target_norm_l = auto_spd
-                    target_norm_r = auto_spd
+                    throttle_norm = auto_spd * auto_scale
+                    target_norm_l = throttle_norm
+                    target_norm_r = throttle_norm
             elif self.auto_state == AutoSubState.BRAKE_WAIT:
                 is_braking = True
                 if elapsed >= m.auto_brake_wait_ms:
@@ -454,15 +592,18 @@ class VehicleFSM:
             elif self.auto_state == AutoSubState.LOOK_LEFT:
                 front_servo = m.servo_angle_left_deg
                 is_braking = True
-                if elapsed >= m.auto_servo_settle_ms:
+                if elapsed >= m.auto_servo_sweep180_ms:
                     self.auto_dist_left_cm = front_dist_cm
                     if (
                         self.auto_dist_right_cm < m.auto_obstacle_stop_cm
                         and self.auto_dist_left_cm < m.auto_obstacle_stop_cm
                     ):
+                        self.auto_turn_180 = True
                         self.auto_state = AutoSubState.REVERSE_ESCAPE
                     else:
+                        self.auto_turn_180 = False
                         self.auto_turn_right = self.auto_dist_right_cm >= self.auto_dist_left_cm
+                        self.auto_turn_start_heading_deg = odom_heading_deg
                         self.auto_state = AutoSubState.DECIDE_AND_TURN
                     self.auto_state_start_ms = now_ms
             elif self.auto_state == AutoSubState.REVERSE_ESCAPE:
@@ -470,6 +611,7 @@ class VehicleFSM:
                     adas_rev_blocked = True
                     is_braking = True
                     self.auto_turn_right = self.auto_dist_right_cm >= self.auto_dist_left_cm
+                    self.auto_turn_start_heading_deg = odom_heading_deg
                     self.auto_state = AutoSubState.DECIDE_AND_TURN
                     self.auto_state_start_ms = now_ms
                 else:
@@ -478,20 +620,33 @@ class VehicleFSM:
                     target_norm_r = -0.45
                     if elapsed >= m.auto_reverse_escape_ms:
                         self.auto_turn_right = self.auto_dist_right_cm >= self.auto_dist_left_cm
+                        self.auto_turn_start_heading_deg = odom_heading_deg
                         self.auto_state = AutoSubState.DECIDE_AND_TURN
                         self.auto_state_start_ms = now_ms
             elif self.auto_state == AutoSubState.DECIDE_AND_TURN:
+                target_deg = (
+                    2.0 * m.auto_turn_target_deg if self.auto_turn_180 else m.auto_turn_target_deg
+                )
+                dur_ms = (
+                    2 * m.auto_turn_duration_ms if self.auto_turn_180 else m.auto_turn_duration_ms
+                )
                 if self.auto_turn_right:
                     target_norm_l = turn_spd
                     target_norm_r = -turn_spd
                 else:
                     target_norm_l = -turn_spd
                     target_norm_r = turn_spd
-                if elapsed >= m.auto_turn_duration_ms:
+                if odom_dual_healthy:
+                    turned = abs(odom_heading_deg - self.auto_turn_start_heading_deg)
+                    turn_done = turned >= target_deg or elapsed >= (2 * dur_ms)
+                else:
+                    turn_done = elapsed >= dur_ms
+                if turn_done:
                     self.auto_state = AutoSubState.SERVO_RECENTER
                     self.auto_state_start_ms = now_ms
             else:
-                if elapsed >= 120:
+                is_braking = True
+                if elapsed >= m.auto_servo_recenter_ms:
                     self.auto_state = AutoSubState.DRIVE_FORWARD
                     self.auto_state_start_ms = now_ms
 
@@ -502,6 +657,7 @@ class VehicleFSM:
             if self.park_state == ParkSubState.TURN_SENSOR_SIDE:
                 front_servo = m.servo_angle_right_deg
                 if elapsed >= m.auto_servo_settle_ms:
+                    self.park_saw_first_wall = False
                     self.park_state = ParkSubState.PASS_FIRST_OBSTACLE
                     self.park_state_start_ms = now_ms
             elif self.park_state == ParkSubState.PASS_FIRST_OBSTACLE:
@@ -509,7 +665,13 @@ class VehicleFSM:
                 throttle_norm = search_spd
                 target_norm_l = search_spd
                 target_norm_r = search_spd
-                if front_dist_cm > m.park_gap_min_depth_cm and elapsed >= 250:
+                if front_dist_cm <= m.park_side_wall_max_cm:
+                    self.park_saw_first_wall = True
+                if (
+                    self.park_saw_first_wall
+                    and front_dist_cm > m.park_gap_min_depth_cm
+                    and elapsed >= 250
+                ):
                     self.park_state = ParkSubState.MEASURE_GAP
                     self.park_state_start_ms = now_ms
                     self.park_gap_start_ms = now_ms
@@ -528,13 +690,16 @@ class VehicleFSM:
                     if gap_ok:
                         self.park_state = ParkSubState.STOP_BEFORE_MANEUVER
                         self.park_state_start_ms = now_ms
-                else:
+                elif front_dist_cm < (m.park_gap_min_depth_cm - m.park_gap_hysteresis_cm):
                     self.park_gap_start_ms = now_ms
                     self.park_gap_start_dist_cm = odom_abs_cm
             elif self.park_state == ParkSubState.STOP_BEFORE_MANEUVER:
                 front_servo = m.servo_angle_right_deg
+                rear_servo = m.servo_angle_right_deg
                 is_braking = True
-                if elapsed >= m.auto_brake_wait_ms:
+                if elapsed >= m.auto_servo_settle_ms:
+                    self.park_turn_start_heading_deg = odom_heading_deg
+                    self.park_rear_needs_settle = False
                     self.park_state = ParkSubState.PHASE_T1_BACK_RIGHT
                     self.park_state_start_ms = now_ms
             elif self.park_state == ParkSubState.PHASE_T1_BACK_RIGHT:
@@ -543,17 +708,25 @@ class VehicleFSM:
                 if rear_dist_cm <= c.adas_critical_dist_cm:
                     adas_rev_blocked = True
                     is_braking = True
+                    self.park_rear_needs_settle = True
                     self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
                     self.park_state_start_ms = now_ms
                 else:
                     throttle_norm = -man_spd
                     target_norm_l = -man_spd
-                    target_norm_r = -man_spd * 0.25
-                    if elapsed >= m.park_t1_back_right_ms:
+                    target_norm_r = -0.06
+                    if odom_dual_healthy:
+                        d_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
+                        t1_done = d_h >= m.park_turn_target_deg or elapsed >= (
+                            2 * m.park_t1_back_right_ms
+                        )
+                    else:
+                        t1_done = elapsed >= m.park_t1_back_right_ms
+                    if t1_done:
                         self.park_state = ParkSubState.PHASE_T2_BACK_STRAIGHT
                         self.park_state_start_ms = now_ms
             elif self.park_state == ParkSubState.PHASE_T2_BACK_STRAIGHT:
-                if rear_dist_cm <= c.adas_critical_dist_cm:
+                if rear_dist_cm <= c.adas_critical_dist_cm and elapsed >= 180:
                     adas_rev_blocked = True
                     is_braking = True
                     self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
@@ -566,16 +739,26 @@ class VehicleFSM:
                         self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
                         self.park_state_start_ms = now_ms
             elif self.park_state == ParkSubState.PHASE_T3_BACK_LEFT:
-                if rear_dist_cm <= c.adas_critical_dist_cm:
+                if self.park_rear_needs_settle:
+                    is_braking = True
+                    if elapsed >= m.auto_servo_settle_ms:
+                        self.park_rear_needs_settle = False
+                        self.park_state_start_ms = now_ms
+                elif rear_dist_cm <= c.adas_critical_dist_cm:
                     adas_rev_blocked = True
                     is_braking = True
                     self.park_state = ParkSubState.PHASE_T4_ALIGN_FWD
                     self.park_state_start_ms = now_ms
                 else:
                     throttle_norm = -man_spd
-                    target_norm_l = -man_spd * 0.25
+                    target_norm_l = -0.06
                     target_norm_r = -man_spd
-                    if elapsed >= m.park_t3_back_left_ms:
+                    if odom_dual_healthy and elapsed >= 200:
+                        rem_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
+                        t3_done = rem_h <= 5.0 or elapsed >= (2 * m.park_t3_back_left_ms)
+                    else:
+                        t3_done = elapsed >= m.park_t3_back_left_ms
+                    if t3_done:
                         self.park_state = ParkSubState.PHASE_T4_ALIGN_FWD
                         self.park_state_start_ms = now_ms
             elif self.park_state == ParkSubState.PHASE_T4_ALIGN_FWD:
@@ -597,17 +780,49 @@ class VehicleFSM:
         target_pwm_l = map_norm_to_pwm(target_norm_l, c.min_pwm, c.max_pwm)
         target_pwm_r = map_norm_to_pwm(target_norm_r, c.min_pwm, c.max_pwm)
 
-        if odom is not None and odom.active and abs(target_pwm_l) > 1.0 and abs(target_pwm_r) > 1.0:
-            trim = odom.compute_sync_trim(throttle_norm, steer_norm)
+        is_straight_cmd = (
+            abs(target_norm_l - target_norm_r) < 0.02
+            and abs(throttle_norm) >= 0.15
+            and abs(steer_norm) <= 0.05
+        )
+        if is_straight_cmd and odom is not None and odom_dual_healthy:
+            cur_diff_cm = odom.dist_right_cm - odom.dist_left_cm
+            if not self.straight_sync_active:
+                self.straight_sync_active = True
+                self.straight_ref_diff_cm = cur_diff_cm
+            rel_diff_cm = cur_diff_cm - self.straight_ref_diff_cm
+            trim = odom.compute_sync_trim_pi(throttle_norm, steer_norm, rel_diff_cm)
             target_pwm_l = _clamp(target_pwm_l + trim, -float(c.max_pwm), float(c.max_pwm))
             target_pwm_r = _clamp(target_pwm_r - trim, -float(c.max_pwm), float(c.max_pwm))
+        else:
+            self.straight_sync_active = False
 
-        self.current_pwm_left = slew_limit(
-            self.current_pwm_left, target_pwm_l, c.pwm_slew_rate_per_sec, dt_s
+        emergency_brake = (
+            (is_braking and abs(target_pwm_l) < 1.0 and abs(target_pwm_r) < 1.0)
+            or (
+                adas_fwd_blocked
+                and abs(target_pwm_l) < 1.0
+                and abs(target_pwm_r) < 1.0
+                and (self.current_pwm_left > 1.0 or self.current_pwm_right > 1.0)
+            )
+            or (
+                adas_rev_blocked
+                and abs(target_pwm_l) < 1.0
+                and abs(target_pwm_r) < 1.0
+                and (self.current_pwm_left < -1.0 or self.current_pwm_right < -1.0)
+            )
         )
-        self.current_pwm_right = slew_limit(
-            self.current_pwm_right, target_pwm_r, c.pwm_slew_rate_per_sec, dt_s
-        )
+
+        if emergency_brake:
+            self.current_pwm_left = 0.0
+            self.current_pwm_right = 0.0
+        else:
+            self.current_pwm_left = slew_limit(
+                self.current_pwm_left, target_pwm_l, c.pwm_slew_rate_per_sec, dt_s
+            )
+            self.current_pwm_right = slew_limit(
+                self.current_pwm_right, target_pwm_r, c.pwm_slew_rate_per_sec, dt_s
+            )
 
         is_reversing = (target_norm_l < -0.02 and target_norm_r < -0.02) or (
             self.current_pwm_left < -10.0 and self.current_pwm_right < -10.0
@@ -679,6 +894,8 @@ class VehicleFSM:
             adas_active=adas_front_active or adas_rear_active,
             adas_forward_blocked=adas_fwd_blocked,
             adas_reverse_blocked=adas_rev_blocked,
+            emergency_brake=emergency_brake,
+            armed=self.armed,
             speed_display_pct=speed_pct,
             actual_speed_cms=odom_speed_cms,
         )

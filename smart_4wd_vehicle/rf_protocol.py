@@ -16,6 +16,18 @@ class DriveMode(IntEnum):
     MODE_4_PARALLEL_PARK = 4
 
 
+def _crc8(data: bytes) -> int:
+    crc = 0x5A
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            if crc & 0x80:
+                crc = ((crc << 1) ^ 0x07) & 0xFF
+            else:
+                crc = (crc << 1) & 0xFF
+    return crc
+
+
 @dataclass
 class RfControlPacket:
     seq_num: int
@@ -40,10 +52,7 @@ class RfControlPacket:
             roll_x10,
             self.flags & 0xFF,
         )
-        chk = 0x5A
-        for b in body:
-            chk ^= b
-        return body + bytes([chk])
+        return body + bytes([_crc8(body)])
 
     @classmethod
     def unpack(cls, raw: bytes) -> "RfControlPacket":
@@ -52,10 +61,7 @@ class RfControlPacket:
         magic, seq, mode_val, spd, p10, r10, flags, chk = struct.unpack(_STRUCT_FMT, raw)
         if magic != RF_PACKET_MAGIC:
             raise ValueError("Gecersiz magic bayti")
-        expected = 0x5A
-        for b in raw[:-1]:
-            expected ^= b
-        if chk != expected:
+        if chk != _crc8(raw[:-1]):
             raise ValueError("Checksum hatasi")
         if mode_val < 1 or mode_val > 4 or spd > 100:
             raise ValueError("Gecersiz mod veya hiz alani")

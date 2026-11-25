@@ -48,7 +48,13 @@ class KalmanIMU:
         self.p11 = 0.5
         self.initialized = True
 
-    def update(self, accel_angle_deg: float, gyro_rate_dps: float, dt_s: float) -> float:
+    def update(
+        self,
+        accel_angle_deg: float,
+        gyro_rate_dps: float,
+        dt_s: float,
+        accel_mag_g: float = 1.0,
+    ) -> float:
         if not self.initialized:
             self.reset(accel_angle_deg)
             return self.angle_deg
@@ -64,7 +70,11 @@ class KalmanIMU:
         self.p10 -= dt_s * self.p11
         self.p11 += self.q_bias * dt_s
 
-        s_val = max(1e-6, self.p00 + self.r_measure)
+        r_eff = self.r_measure
+        if abs(accel_mag_g - 1.0) > CONFIG.filters.kf_imu_accel_gate_g:
+            r_eff *= CONFIG.filters.kf_imu_accel_r_mult
+
+        s_val = max(1e-6, self.p00 + r_eff)
         k0 = self.p00 / s_val
         k1 = self.p10 / s_val
 
@@ -78,6 +88,10 @@ class KalmanIMU:
         self.p01 -= k0 * p01_t
         self.p10 -= k1 * p00_t
         self.p11 -= k1 * p01_t
+
+        p_sym = 0.5 * (self.p01 + self.p10)
+        self.p01 = p_sym
+        self.p10 = p_sym
         return self.angle_deg
 
 
@@ -90,6 +104,7 @@ class GloveCalibration:
         self.sum_pitch = 0.0
         self.sum_roll = 0.0
         self.sample_count = 0
+        self.rejected_count = 0
         self.gyro_bias_x_dps = 0.0
         self.gyro_bias_y_dps = 0.0
         self.tare_pitch_deg = 0.0
@@ -101,6 +116,14 @@ class GloveCalibration:
     ) -> None:
         if self.completed:
             return
+        accel_mag = math.sqrt(ax_g * ax_g + ay_g * ay_g + az_g * az_g)
+        if (
+            abs(gx_dps) > CONFIG.filters.glove_calib_max_gyro_dps
+            or abs(gy_dps) > CONFIG.filters.glove_calib_max_gyro_dps
+            or abs(accel_mag - 1.0) > 0.25
+        ):
+            self.rejected_count += 1
+            return
         pitch, roll = compute_accel_angles(ax_g, ay_g, az_g)
         self.sum_gx += gx_dps
         self.sum_gy += gy_dps
@@ -109,7 +132,7 @@ class GloveCalibration:
         self.sample_count += 1
 
     def finalize(self) -> bool:
-        if self.sample_count == 0:
+        if self.sample_count < CONFIG.filters.glove_calib_min_samples:
             return False
         inv_n = 1.0 / self.sample_count
         self.gyro_bias_x_dps = self.sum_gx * inv_n
@@ -133,10 +156,18 @@ class Median5Filter:
         self.last_valid_cm = initial_cm
         self.min_valid_cm = min_valid_cm
         self.max_valid_cm = max_valid_cm
+        self.out_of_range_count = 0
 
     def push(self, raw_cm: float) -> Tuple[float, bool]:
-        if raw_cm < self.min_valid_cm or raw_cm > self.max_valid_cm:
+        if raw_cm < self.min_valid_cm:
             return self.last_valid_cm, False
+        if raw_cm > self.max_valid_cm:
+            self.out_of_range_count += 1
+            if self.out_of_range_count < CONFIG.filters.us_open_space_confirm_count:
+                return self.last_valid_cm, False
+            raw_cm = self.max_valid_cm
+        else:
+            self.out_of_range_count = 0
         self.buffer.append(raw_cm)
         ordered = sorted(self.buffer)
         self.last_valid_cm = ordered[len(ordered) // 2]
@@ -174,15 +205,28 @@ class UltrasonicKalman:
         self.initialized = True
 
     def update(self, z_cm: float, dt_s: float) -> Tuple[float, float]:
+        if not self.initialized:
+            self.reset(z_cm)
+            return self.d_cm, 0.0
         if dt_s <= 0.0:
-            dt_s = 0.04
+            dt_s = CONFIG.timing.ultrasonic_period_ms * 0.001
         d_pred = max(0.0, self.d_cm + self.d_dot_cms * dt_s)
         v_pred = self.d_dot_cms
 
-        p00 = self.p00 + dt_s * (self.p10 + self.p01 + dt_s * self.p11) + self.q_pos * dt_s
-        p01 = self.p01 + dt_s * self.p11
-        p10 = self.p10 + dt_s * self.p11
-        p11 = self.p11 + self.q_vel * dt_s
+        dt2 = dt_s * dt_s
+        dt3 = dt2 * dt_s
+        dt4 = dt2 * dt2
+        q_acc = self.q_vel
+
+        p00 = (
+            self.p00
+            + dt_s * (self.p10 + self.p01 + dt_s * self.p11)
+            + self.q_pos * dt_s
+            + 0.25 * dt4 * q_acc
+        )
+        p01 = self.p01 + dt_s * self.p11 + 0.5 * dt3 * q_acc
+        p10 = self.p10 + dt_s * self.p11 + 0.5 * dt3 * q_acc
+        p11 = self.p11 + dt2 * q_acc
 
         s_val = max(1e-6, p00 + self.r_meas)
         k0 = p00 / s_val
@@ -196,6 +240,10 @@ class UltrasonicKalman:
         self.p01 = (1.0 - k0) * p01
         self.p10 = p10 - k1 * p00
         self.p11 = p11 - k1 * p01
+
+        p_sym = 0.5 * (self.p01 + self.p10)
+        self.p01 = p_sym
+        self.p10 = p_sym
 
         approach_cms = -self.d_dot_cms if self.d_dot_cms < 0.0 else 0.0
         return self.d_cm, approach_cms
@@ -214,6 +262,12 @@ class UltrasonicPipeline:
     def __init__(self, initial_cm: float = 100.0) -> None:
         self.median = Median5Filter(initial_cm=initial_cm)
         self.kalman = UltrasonicKalman(initial_d_cm=initial_cm)
+
+    def invalidate(self) -> None:
+        self.median.buffer.clear()
+        self.median.out_of_range_count = 0
+        self.kalman.initialized = False
+        self.kalman.d_dot_cms = 0.0
 
     def step(self, raw_cm: float, dt_s: float) -> UltrasonicState:
         med_cm, valid = self.median.push(raw_cm)

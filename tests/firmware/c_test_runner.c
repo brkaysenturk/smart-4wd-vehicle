@@ -13,6 +13,9 @@
 static void test_rf_protocol(void)
 {
     RfControlPacket_t pkt;
+    uint8_t *raw;
+    uint8_t tmp;
+
     assert(sizeof(RfControlPacket_t) == RF_PAYLOAD_SIZE);
     assert(sizeof(RfControlPacket_t) < 32U);
 
@@ -22,17 +25,37 @@ static void test_rf_protocol(void)
     assert(pkt.pitch_deg_x10 == 245);
     assert(pkt.roll_deg_x10 == -152);
 
-    pkt.checksum ^= 0x01U;
+    /* CRC-8 byte sirasi degisimini de yakalamali */
+    raw = (uint8_t *)&pkt;
+    tmp = raw[1];
+    raw[1] = raw[2];
+    raw[2] = tmp;
     assert(!RfProtocol_Validate(&pkt));
 }
 
 static void test_kalman_imu_and_calib(void)
 {
+    GloveCalib_t cal_bad;
     GloveCalib_t cal;
     KalmanIMU_t kf_p;
     KalmanIMU_t kf_r;
     uint32_t i;
     float pitch_est = 0.0f;
+    float before_shock;
+    float after_shock;
+
+    /* Hareketli kalibrasyon reddi */
+    GloveCalib_Init(&cal_bad);
+    for (i = 0U; i < 15U; ++i)
+    {
+        GloveCalib_AddSample(&cal_bad, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    }
+    for (i = 0U; i < 30U; ++i)
+    {
+        GloveCalib_AddSample(&cal_bad, 0.0f, 0.0f, 1.0f, 25.0f, 0.0f);
+    }
+    assert(cal_bad.rejected_count == 30U);
+    assert(!GloveCalib_Finalize(&cal_bad));
 
     GloveCalib_Init(&cal);
     for (i = 0U; i < 100U; ++i)
@@ -55,10 +78,15 @@ static void test_kalman_imu_and_calib(void)
             float rate = (i < 100U) ? 25.0f : 0.0f;
             float noise = (i % 2U == 0U) ? 1.5f : -1.5f;
             true_angle += rate * 0.01f;
-            pitch_est = KalmanIMU_Update(&kf_p, true_angle + noise, rate + 1.0f, 0.01f);
+            pitch_est = KalmanIMU_UpdateAdaptive(&kf_p, true_angle + noise, rate + 1.0f, 1.0f, 0.01f);
         }
     }
     assert(fabsf(pitch_est - 25.0f) < 1.0f);
+
+    /* Dogrusal ivme sokunda Adaptive R ivmeolcer sicramasini bastirmali */
+    before_shock = kf_p.angle_deg;
+    after_shock = KalmanIMU_UpdateAdaptive(&kf_p, before_shock + 30.0f, 0.0f, 1.6f, 0.01f);
+    assert(fabsf(after_shock - before_shock) < 0.5f);
 }
 
 static void test_ultrasonic_median_kalman(void)
@@ -70,7 +98,7 @@ static void test_ultrasonic_median_kalman(void)
     float d_true = 100.0f;
 
     UltrasonicPipeline_Init(&mf, &ukf, 100.0f);
-    for (i = 0U; i < 40U; ++i)
+    for (i = 0U; i < 30U; ++i)
     {
         float raw = d_true;
         if (i == 10U)
@@ -81,17 +109,35 @@ static void test_ultrasonic_median_kalman(void)
         {
             raw = 350.0f;
         }
-        UltrasonicPipeline_Step(&mf, &ukf, raw, 0.04f, &st);
-        d_true -= 1.6f;
+        UltrasonicPipeline_Step(&mf, &ukf, raw, 0.06f, &st);
+        d_true -= 2.0f;
     }
 
-    assert(st.filtered_cm > 20.0f && st.filtered_cm < 55.0f);
+    assert(st.filtered_cm > 20.0f && st.filtered_cm < 60.0f);
     assert(st.approach_speed_cms > 15.0f);
+
+    /* Acik alanda (> 400 cm) filtre kilitli kalmamali */
+    UltrasonicPipeline_Init(&mf, &ukf, 15.0f);
+    for (i = 0U; i < 4U; ++i)
+    {
+        UltrasonicPipeline_Step(&mf, &ukf, 15.0f, 0.06f, &st);
+    }
+    for (i = 0U; i < 6U; ++i)
+    {
+        UltrasonicPipeline_Step(&mf, &ukf, 450.0f, 0.06f, &st);
+    }
+    assert(st.measurement_valid && st.filtered_cm > 100.0f);
+
+    /* Servo donusunde invalidate temizleme testi */
+    UltrasonicPipeline_Invalidate(&mf, &ukf);
+    UltrasonicPipeline_Step(&mf, &ukf, 80.0f, 0.06f, &st);
+    assert(fabsf(st.filtered_cm - 80.0f) < 1e-4f);
 }
 
 static void test_lm393_odometry_and_sync(void)
 {
     WheelOdometry_t odom;
+    WheelOdometry_t odom_one;
     uint32_t t_us = 10000U;
     uint32_t i;
     float trim;
@@ -99,12 +145,25 @@ static void test_lm393_odometry_and_sync(void)
     WheelOdometry_Init(&odom);
     assert(!odom.active);
 
-    /* Glitch reddi: 1500 us altindaki ikinci darbe yoksayilmali */
-    assert(WheelOdometry_OnPulseISR(&odom, false, 1, t_us));
-    assert(!WheelOdometry_OnPulseISR(&odom, false, 1, t_us + 500U));
-    assert(odom.ticks_left == 1);
+    /* now_us == 0 ve 32-bit tasma glitch reddi */
+    assert(WheelOdometry_OnPulseISR(&odom, false, 1, 0U));
+    assert(!WheelOdometry_OnPulseISR(&odom, false, 1, 500U));
+    assert(WheelOdometry_OnPulseISR(&odom, false, 1, 0xFFFFFF00U));
+    assert(!WheelOdometry_OnPulseISR(&odom, false, 1, 0x00000100U));
+    assert(odom.ticks_left == 2);
 
-    /* Sag tekerlekte daha fazla darbe -> sag daha hizli -> pozitif trim */
+    /* Tek enkoder kopukken trim 0 kalmali */
+    WheelOdometry_Init(&odom_one);
+    for (i = 1U; i <= 10U; ++i)
+    {
+        WheelOdometry_OnPulseISR(&odom_one, true, 1, i * 25000U);
+    }
+    WheelOdometry_Update(&odom_one, 0.25f);
+    assert(!WheelOdometry_IsDualHealthy(&odom_one));
+    assert(WheelOdometry_ComputeSyncTrim(&odom_one, 0.50f, 0.0f) == 0.0f);
+
+    /* Sag tekerlekte daha fazla darbe -> sag daha hizli -> pozitif PI trim */
+    WheelOdometry_Init(&odom);
     for (i = 1U; i <= 10U; ++i)
     {
         t_us += 20000U;
@@ -116,11 +175,12 @@ static void test_lm393_odometry_and_sync(void)
         }
     }
     WheelOdometry_Update(&odom, 0.20f);
-    assert(odom.active);
+    assert(WheelOdometry_IsDualHealthy(&odom));
     assert(odom.vel_right_cms > odom.vel_left_cms);
     assert(odom.total_distance_cm > 10.0f);
 
-    trim = WheelOdometry_ComputeSyncTrim(&odom, 0.50f, 0.0f);
+    trim = WheelOdometry_ComputeSyncTrimPI(
+        &odom, 0.50f, 0.0f, odom.dist_right_cm - odom.dist_left_cm);
     assert(trim > 0.0f && trim <= ENC_SYNC_MAX_PWM_TRIM);
 
     /* Donus yapilirken senkronizasyon trimi 0 olmali */
@@ -134,23 +194,32 @@ static void test_deadzone_expo_adas(void)
     float s_far;
     float s_mid;
     float s_crit;
+    float s_hyst;
+    float s_rel;
 
     assert(DriveControl_ApplyDeadzoneAndExpo(10.0f, DEADZONE_PITCH_DEG, MAX_TILT_DEG, EXPO_FACTOR) == 0.0f);
     assert(DriveControl_ApplyDeadzoneAndExpo(-12.0f, DEADZONE_PITCH_DEG, MAX_TILT_DEG, EXPO_FACTOR) == 0.0f);
     assert(DriveControl_ApplyDeadzoneAndExpo(45.0f, DEADZONE_PITCH_DEG, MAX_TILT_DEG, EXPO_FACTOR) > 0.99f);
 
     assert(DriveControl_MapNormToPwm(0.005f, MIN_PWM, MAX_PWM) == 0.0f);
-    assert(DriveControl_MapNormToPwm(0.02f, MIN_PWM, MAX_PWM) >= (float)MIN_PWM);
+    assert(DriveControl_MapNormToPwm(0.02f, MIN_PWM, MAX_PWM) > 0.0f);
+    assert(DriveControl_MapNormToPwm(0.02f, MIN_PWM, MAX_PWM) < (float)MIN_PWM);
+    assert(fabsf(DriveControl_MapNormToPwm(0.08f, MIN_PWM, MAX_PWM) - (float)MIN_PWM) < 1e-3f);
     assert(DriveControl_MapNormToPwm(1.0f, MIN_PWM, MAX_PWM) == (float)MAX_PWM);
 
     s_far = DriveControl_ComputeAdasThrottleScale(80.0f, 0.0f, &adas_act, &adas_blk);
     assert(s_far == 1.0f && !adas_act && !adas_blk);
 
-    s_mid = DriveControl_ComputeAdasThrottleScale(35.0f, 40.0f, &adas_act, &adas_blk);
+    s_mid = DriveControl_ComputeAdasThrottleScale(40.0f, 40.0f, &adas_act, &adas_blk);
     assert(s_mid < 0.7f && adas_act && !adas_blk);
 
     s_crit = DriveControl_ComputeAdasThrottleScale(15.0f, 20.0f, &adas_act, &adas_blk);
     assert(s_crit == 0.0f && adas_act && adas_blk);
+
+    s_hyst = DriveControl_ComputeAdasThrottleScaleHyst(19.5f, 0.0f, true, &adas_act, &adas_blk);
+    assert(s_hyst == 0.0f && adas_blk);
+    s_rel = DriveControl_ComputeAdasThrottleScaleHyst(22.0f, 0.0f, true, &adas_act, &adas_blk);
+    assert(s_rel > 0.0f && !adas_blk);
 }
 
 static void test_buttons_and_dual_sensor_fsm(void)
@@ -182,7 +251,6 @@ static void test_buttons_and_dual_sensor_fsm(void)
     GloveButtonManager_Update(&btn, t, true, false, false);
     assert(btn.current_mode == MODE_2_JOYSTICK);
 
-    /* Arac sirali cift servo self-test -> SINYAL BEKLENIYOR -> Mod 2 geri ADAS blokaji */
     VehicleFSM_Init(&fsm, 0U);
     VehicleFSM_Update(&fsm, 100U, 0.01f, 100.0f, 0.0f, 100.0f, 0.0f, &odom, true, &cmd);
     assert(cmd.sys_state == SYS_BOOT_SELFTEST);
@@ -195,8 +263,13 @@ static void test_buttons_and_dual_sensor_fsm(void)
     VehicleFSM_Update(&fsm, 1600U, 0.01f, 100.0f, 0.0f, 100.0f, 0.0f, &odom, true, &cmd);
     assert(cmd.sys_state == SYS_WAIT_SIGNAL);
 
-    /* Mod 2'de arkada 14 cm engel varken geri gitme komutu bloke edilmeli */
-    RfProtocol_Pack(&pkt, 1U, MODE_2_JOYSTICK, 0U, -35.0f, 0.0f, RF_FLAG_CALIBRATED);
+    /* Once notr paketle arming, sonra Mod 2 geri ADAS blokaji + acil fren bypass */
+    RfProtocol_Pack(&pkt, 1U, MODE_2_JOYSTICK, 0U, 0.0f, 0.0f, RF_FLAG_CALIBRATED);
+    VehicleFSM_OnRfPacket(&fsm, &pkt, 1650U);
+    VehicleFSM_Update(&fsm, 1650U, 0.01f, 100.0f, 0.0f, 100.0f, 0.0f, &odom, true, &cmd);
+    assert(cmd.armed);
+
+    RfProtocol_Pack(&pkt, 2U, MODE_2_JOYSTICK, 0U, -35.0f, 0.0f, RF_FLAG_CALIBRATED);
     VehicleFSM_OnRfPacket(&fsm, &pkt, 1700U);
     VehicleFSM_Update(&fsm, 1710U, 0.01f, 100.0f, 0.0f, 14.0f, 20.0f, &odom, true, &cmd);
     assert(cmd.sys_state == SYS_RUNNING);
@@ -204,9 +277,16 @@ static void test_buttons_and_dual_sensor_fsm(void)
     assert(cmd.pwm_left == 0 && cmd.pwm_right == 0);
     assert(cmd.brake_led_on);
 
-    /* 500 ms sinyal kesilince Failsafe */
+    /* 500 ms sinyal kesilince Failsafe ve guvenli kilit acilimi */
     VehicleFSM_Update(&fsm, 2300U, 0.01f, 100.0f, 0.0f, 100.0f, 0.0f, &odom, true, &cmd);
     assert(cmd.sys_state == SYS_FAILSAFE);
+    assert(!cmd.armed);
+
+    /* Failsafe sonrasi egik el ile hemen hareket etmemeli */
+    VehicleFSM_OnRfPacket(&fsm, &pkt, 2350U);
+    VehicleFSM_Update(&fsm, 2360U, 0.01f, 100.0f, 0.0f, 100.0f, 0.0f, &odom, true, &cmd);
+    assert(!cmd.armed);
+    assert(cmd.pwm_left == 0 && cmd.pwm_right == 0);
 }
 
 static void test_oled_integer_formatters(void)
