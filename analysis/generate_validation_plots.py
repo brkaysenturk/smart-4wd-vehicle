@@ -136,11 +136,11 @@ def plot_fig1_imu_kalman_and_expo() -> None:
         color=PALETTE["amber"],
         linewidth=2.2,
         label=(
-            f"Cubic Expo ({CONFIG.control.expo_factor:.2f}) + "
+            f"Soft-Knee + Cubic Expo ({CONFIG.control.expo_factor:.2f}) + "
             f"[{CONFIG.control.min_pwm}..{CONFIG.control.max_pwm}] PWM"
         ),
     )
-    axes[1].set_title("(b) Deadzone, Expo Curve & Friction-Floor PWM Mapping")
+    axes[1].set_title("(b) Deadzone, Soft-Knee Expo & Friction-Floor PWM Mapping")
     axes[1].set_xlabel("Glove Tilt Angle (deg)")
     axes[1].set_ylabel("Commanded Motor PWM (-999..+999)")
     axes[1].set_xlim(-50, 50)
@@ -330,7 +330,7 @@ def plot_fig3_pd_adas_braking() -> None:
     )
     ax.invert_xaxis()
     ax.set_title(
-        f"Throttle Scaling vs. Clearance (Kp = {CONFIG.control.adas_kp:.2f}, Kd = {CONFIG.control.adas_kd:.2f})"
+        f"Lookahead PD ADAS Throttle Scaling (Kp = {CONFIG.control.adas_kp:.2f}, Kd = {CONFIG.control.adas_kd:.2f}, Hyst = {CONFIG.control.adas_hysteresis_cm:.0f} cm)"
     )
     ax.set_xlabel("Obstacle Distance (cm) [Approaching Obstacle ->]")
     ax.set_ylabel("Permitted Throttle Ratio (%)")

@@ -190,7 +190,7 @@ def build_system_architecture() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v1.2)",
+        "Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v1.3)",
         size=21,
         color=INK,
         weight="bold",
@@ -219,8 +219,8 @@ def build_system_architecture() -> None:
         "I2C1: PB6 (SCL) / PB7 (SDA) @ 400 kHz",
         [
             f"100 Hz ({C.timing.imu_sample_period_ms} ms) 14-byte burst reads",
-            f"Auto {C.timing.glove_calib_duration_ms} ms startup Tare + gyro bias",
-            "PC13 onboard LED calibration indicator",
+            f"Stillness-gated {C.timing.glove_calib_duration_ms} ms Tare + gyro bias",
+            "Runtime re-tare via Speed+/- 1 s hold",
             "Single-precision float atan2f() pitch/roll",
         ],
         "#7c3aed",
@@ -252,9 +252,9 @@ def build_system_architecture() -> None:
         "STM32F103C8T6 Blue Pill (Glove Controller — 72 MHz Cortex-M3)",
         "Non-Blocking HAL_GetTick() Scheduler | Zero HAL_Delay() | Zero double Promotions",
         [
-            f"100 Hz 2-State [angle, gyro_bias] Kalman filter (Q={C.filters.kf_imu_q_angle}, R={C.filters.kf_imu_r_measure})",
-            "Independent boot sequence: calibrates even if vehicle is powered off",
-            f"Packs {C.modes.rf_payload_size}-byte RfControlPacket_t (magic 0xA5, seq_num, mode, cruise%, 0.1 deg tilt, XOR)",
+            f"100 Hz Adaptive-R Kalman (Q={C.filters.kf_imu_q_angle}, R={C.filters.kf_imu_r_measure}, 25x R on |a|-1g > {C.filters.kf_imu_accel_gate_g}g)",
+            "Independent boot + IMU fault guard (blocks TX if MPU-6050 fails)",
+            f"Packs {C.modes.rf_payload_size}-byte RfControlPacket_t (0xA5, seq, mode, cruise%, 0.1 deg, CRC-8)",
             f"Transmits deterministically at {1000 // C.timing.rf_tx_period_ms} Hz ({C.timing.rf_tx_period_ms} ms period) over SPI1",
             "Compiled & unit-tested natively under gcc -std=c99 -Wdouble-promotion -Werror",
         ],
@@ -316,9 +316,9 @@ def build_system_architecture() -> None:
         [
             "Front ECHO: PB8 (TIM4_CH3 FT) | TRIG: PB5",
             "Rear ECHO: PB9 (TIM4_CH4 FT) | TRIG: PB4 (SWD-Only)",
-            f"{C.timing.ultrasonic_pingpong_ms} ms sequential ping-pong prevents crosstalk",
+            f"{C.timing.ultrasonic_pingpong_ms} ms ping-pong + {C.filters.us_echo_timeout_ms} ms echo timeout unstick",
             "Front SG90: PB0 (TIM3_CH3) | Rear SG90: PB1 (TIM3_CH4)",
-            f"2x LM393 Encoders: PB10/PB11 (EXTI, {C.odometry.enc_min_pulse_interval_us} us glitch filter)",
+            f"2x LM393: PB10/PB11 (32-bit TIM4 us, {C.odometry.enc_min_pulse_interval_us} us glitch filter)",
         ],
         "#7c3aed",
         tag="ultrasonic + odometry",
@@ -330,10 +330,10 @@ def build_system_architecture() -> None:
         354,
         192,
         "OLED Cockpit, Park Alert & Safety Lights",
-        f"I2C1 SSD1306 ({1000 // C.timing.oled_refresh_period_ms} Hz) — Zero sprintf() Float Overhead",
+        f"Time-Sliced I2C1 SSD1306 ({1000 // C.timing.oled_refresh_period_ms} Hz, 1 page / 10 ms)",
         [
-            "OLED 128x64: PB6 (SCL) / PB7 (SDA) integer formatters",
-            "Live HUD: Mode, ON/ARK cm, Speed cm/s, Failsafe banner",
+            "OLED 128x64: PB6 (SCL) / PB7 (SDA) non-blocking flush",
+            "Live HUD: Mode, ARM?, ON/ARK cm, Speed cm/s, Failsafe",
             f"Park LEDs: PB15 (G>{C.control.park_led_green_cm:.0f}cm), PA8 (Y), PA9 (R<{C.control.park_led_yellow_cm:.0f}cm)",
             "Brake: PA10 (2x Red) | Reverse: PA11 (1x White)",
             "Active Buzzer: PA12 (distance-modulated park/failsafe)",
@@ -350,11 +350,11 @@ def build_system_architecture() -> None:
         "STM32F103C8T6 Blue Pill (Vehicle Controller — 72 MHz Cortex-M3)",
         "100 Hz Control Loop | SWD-Only (__HAL_AFIO_REMAP_SWJ_NOJTAG) | SSOT config.h",
         [
-            f"Dual 5-sample Median + 1D [d, d_dot] Kalman filters (front & rear, {C.filters.us_min_valid_cm:.0f}..{C.filters.us_max_valid_cm:.0f} cm)",
-            f"Bidirectional PD ADAS (engage {C.control.adas_engage_dist_cm:.0f} cm, Kp={C.control.adas_kp:.2f}, Kd={C.control.adas_kd:.2f}, hard block <= {C.control.adas_critical_dist_cm:.0f} cm)",
-            f"LM393 100 Hz EMA speed + straight-line PWM sync trim (Kp={C.odometry.enc_sync_kp:.2f}, +/- {C.odometry.enc_sync_max_pwm_trim:.0f} PWM)",
-            f"4 Modes: Cruise, Proportional Joystick, Stop-Look-Turn (<= {C.modes.auto_obstacle_stop_cm:.0f} cm), Parallel Park (>= {C.modes.park_min_gap_cm:.0f} cm gap)",
-            f"Deadzone +/-{C.control.deadzone_pitch_deg:.0f} deg, Expo {C.control.expo_factor:.2f}, slew {C.control.pwm_slew_rate_per_sec:.0f} PWM/s, {C.timing.failsafe_timeout_ms} ms RF watchdog",
+            f"Median-5 + white-accel 1D Kalman (front & rear, {C.filters.us_min_valid_cm:.0f}..{C.filters.us_max_valid_cm:.0f} cm) + servo reset",
+            f"Lookahead PD ADAS ({C.control.adas_engage_dist_cm:.0f} cm, Kp={C.control.adas_kp:.2f}, Kd={C.control.adas_kd:.2f}, <= {C.control.adas_critical_dist_cm:.0f}+{C.control.adas_hysteresis_cm:.0f} cm short-brake)",
+            f"LM393 M/T (1/T) speed + PI straight sync (Kp={C.odometry.enc_sync_kp:.2f}, Ki={C.odometry.enc_sync_ki:.2f}) + dual-health guard",
+            f"4 Modes: Cruise (0% steer-lock), Joystick, Auto (<= {C.modes.auto_obstacle_stop_cm:.0f} cm, 90/180 deg), Park (>= {C.modes.park_min_gap_cm:.0f} cm)",
+            f"Soft-knee [0.01..0.08] PWM, emergency slew bypass, neutral re-arming, {C.timing.failsafe_timeout_ms} ms RF watchdog",
         ],
         "#0e7490",
         tag="stm32/vehicle/ + common/",
@@ -369,8 +369,8 @@ def build_system_architecture() -> None:
         "SPI1: PA4..PA7 | PB3 (CE, 5V FT)",
         [
             "YL-105 onboard 5V -> 3.3V clean LDO power",
-            "Verifies magic 0xA5, payload length & XOR",
-            "Resets 500 ms failsafe timer on valid packet",
+            "Verifies 0xA5, CRC-8 & RF_FLAG_CALIBRATED",
+            "Drains RX FIFO to latest packet; resets 500 ms timer",
         ],
         "#ea580c",
         tag="rf_protocol.h",
@@ -385,7 +385,7 @@ def build_system_architecture() -> None:
         "TIM2 PWM: PA0 (Left) / PA1 (Right) @ 0..999",
         [
             "Direction pins: PA2/PA3 (L), PB12/PB13 (R), STBY PB14",
-            f"Friction & 6V protection window: [{C.control.min_pwm}..{C.control.max_pwm}] PWM",
+            f"Soft-knee + [{C.control.min_pwm}..{C.control.max_pwm}] PWM + TB6612 Short-Brake",
             "4x 100 nF ceramic EMI capacitors across motor terminals",
         ],
         "#15803d",
@@ -400,7 +400,7 @@ def build_system_architecture() -> None:
         "Dual-Language Digital Twin & CI Verification",
         "C99 Native GCC (-Wdouble-promotion -Werror) + Python Mirror (smart_4wd_vehicle/)",
         [
-            "13 automated pytest suites verify SSOT config parity, Kalman filters, LM393 odometry, dual ADAS, and FSM transitions",
+            "14 automated pytest suites verify SSOT parity, Adaptive-R IMU, M/T odometry, lookahead ADAS, CRC-8, and FSM",
         ],
         "#0f766e",
         tag="tests/{control,firmware,platform}/",
@@ -422,7 +422,7 @@ def build_system_architecture() -> None:
         label_at=(699, 686),
     )
     svg.text(699, 730, "50 Hz | Auto-ACK", size=9.5, color=DEEP_ACCENTS["#dc2626"], weight="bold", anchor="middle")
-    svg.text(699, 745, "CRC16 + XOR", size=9.2, color=NOTE, anchor="middle")
+    svg.text(699, 745, "CRC16 + CRC-8", size=9.2, color=NOTE, anchor="middle")
 
     svg.save(ASSETS / "smart_4wd_vehicle_architecture.svg")
 
@@ -434,7 +434,7 @@ def build_state_flowchart() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - State Machine & Control Flow (v1.2)",
+        "Glove-Controlled Smart Autonomous 4WD Vehicle - State Machine & Control Flow (v1.3)",
         size=21,
         color=INK,
         weight="bold",
@@ -481,10 +481,10 @@ def build_state_flowchart() -> None:
         'OLED Cockpit: "SINYAL BEKLENIYOR"',
         [
             "Motors locked at PWM = 0; servos centered at 90 deg",
-            f"Glove executes ~{C.timing.glove_calib_duration_ms} ms Tare + gyro bias calibration",
+            f"Glove executes ~{C.timing.glove_calib_duration_ms} ms stillness-gated Tare",
             "Accepts independent boot order (Glove or Vehicle first)",
-            "Valid magic 0xA5 + XOR packet triggers safe start",
-            "Always enters SYS_RUNNING in Mode 1 at 0% speed",
+            "Valid 0xA5 + CRC-8 + CALIBRATED packet starts link",
+            "Safe neutral re-arming (armed) required before drive",
         ],
         "#2563eb",
         tag="Safe Handshake",
@@ -499,10 +499,10 @@ def build_state_flowchart() -> None:
         'OLED Cockpit: "SINYAL YOK - FAILSAFE"',
         [
             f"Triggered if > {C.timing.failsafe_timeout_ms} ms elapses without valid RF packet",
-            "Immediately forces Left/Right motor PWM = 0",
+            "Immediate Short-Brake (PWM = 0) + armed latch cleared",
             "Activates 2x Red brake LEDs (PA10) & periodic buzzer",
             f"Buzzer alert period: {C.control.failsafe_beep_period_ms} ms",
-            "Auto-resumes SYS_RUNNING once valid RF link returns",
+            "Resumes SYS_RUNNING only after neutral glove re-arming",
         ],
         "#dc2626",
         tag="drive_control.c",
@@ -528,12 +528,12 @@ def build_state_flowchart() -> None:
         "MODE 1: CRUISE CONTROL",
         "Starts at 0% Speed | Speed +/- Active",
         [
-            f"PB13/PB14 step speed by +/-{C.control.cruise_speed_step_pct}% (0..{C.control.cruise_max_speed_pct}%)",
+            f"0% locks steer; PB13/14 step +/-{C.control.cruise_speed_step_pct}% (0..{C.control.cruise_max_speed_pct}%)",
             f"Glove Roll (+/-{C.control.deadzone_roll_deg:.0f} deg DZ) steers smoothly",
-            "LM393 encoder straight-line PWM sync",
+            "LM393 dual-healthy PI straight PWM sync",
             f"Front PD ADAS engages < {C.control.adas_engage_dist_cm:.0f} cm",
-            f"Hard forward block <= {C.control.adas_critical_dist_cm:.0f} cm",
-            "In-place turning allowed when blocked",
+            f"Hard forward block <= {C.control.adas_critical_dist_cm:.0f} cm (+{C.control.adas_hysteresis_cm:.0f} cm hyst)",
+            "Emergency brake bypasses slew + Short-Brake",
             "Rear brake LEDs hold 300 ms on stop",
         ],
         "#0f766e",
@@ -549,10 +549,10 @@ def build_state_flowchart() -> None:
         "Arcade Joystick | Speed +/- Disabled",
         [
             f"Pitch: forward/reverse (+/-{C.control.deadzone_pitch_deg:.0f} deg DZ)",
-            "Roll: proportional differential turn",
-            f"Cubic Expo ({C.control.expo_factor:.2f}) + [{C.control.min_pwm}..{C.control.max_pwm}] PWM",
-            "Bidirectional Front + Rear PD ADAS",
-            f"Reverse blocked if rear <= {C.control.adas_critical_dist_cm:.0f} cm",
+            "Roll: desat-preserved differential turn",
+            f"Cubic Expo ({C.control.expo_factor:.2f}) + soft-knee PWM map",
+            "Bidirectional Lookahead PD ADAS",
+            f"Reverse blocked <= {C.control.adas_critical_dist_cm:.0f} cm (+{C.control.adas_hysteresis_cm:.0f} cm hyst)",
             "White reverse LED + dynamic rear beep",
             "Park LEDs switch to rear clearance in R",
         ],
@@ -568,13 +568,13 @@ def build_state_flowchart() -> None:
         "MODE 3: AUTONOMOUS COURSE",
         "Stop-Look-Turn | Speed +/- Disabled",
         [
-            f"Cruises at {C.modes.auto_cruise_speed_pct}% with LM393 straight sync",
+            f"Cruises at {C.modes.auto_cruise_speed_pct}% with PD ADAS slowdown & PI sync",
             f"Brakes when front <= {C.modes.auto_obstacle_stop_cm:.0f} cm",
-            f"Front SG90 scans Right ({C.modes.servo_angle_right_deg} deg) & Left ({C.modes.servo_angle_left_deg} deg)",
-            "Turns toward wider open corridor",
-            "Both sides blocked -> reverse escape",
+            f"SG90 scans R ({C.modes.auto_servo_settle_ms} ms) & L ({C.modes.auto_servo_sweep180_ms} ms) + reset",
+            f"Encoder heading turns {C.modes.auto_turn_target_deg:.0f} deg to open side",
+            "Both blocked -> reverse escape + 180 deg turn",
             f"Rear HC-SR04 aborts escape <= {C.control.adas_critical_dist_cm:.0f} cm",
-            "Re-centers servo to 90 deg after turn",
+            f"Re-centers servo to 90 deg ({C.modes.auto_servo_recenter_ms} ms)",
         ],
         "#7c3aed",
         tag="MODE_3_AUTO_OBSTACLE",
@@ -589,10 +589,10 @@ def build_state_flowchart() -> None:
         "Encoder Gap + Dual-Radar Protection",
         [
             f"Front SG90 turns right ({C.modes.servo_angle_right_deg} deg) to scan curb",
-            f"Detects wall (<= {C.modes.park_side_wall_max_cm:.0f} cm) then gap (>= {C.modes.park_gap_min_depth_cm:.0f} cm)",
-            f"LM393 measures >= {C.modes.park_min_gap_cm:.0f} cm slot length",
-            f"T1 ({C.modes.park_t1_back_right_ms} ms) -> T2 ({C.modes.park_t2_back_straight_ms} ms) -> T3 ({C.modes.park_t3_back_left_ms} ms)",
-            "Rear SG90 + Rear HC-SR04 guard reverse",
+            f"Verifies wall <= {C.modes.park_side_wall_max_cm:.0f} cm, then gap >= {C.modes.park_gap_min_depth_cm:.0f} cm",
+            f"LM393 measures >= {C.modes.park_min_gap_cm:.0f} cm (3 cm hysteresis)",
+            f"Pre-aims rear SG90; T1 {C.modes.park_turn_target_deg:.0f} deg curve (no sync)",
+            "T2 straight -> T3 counter-curve (rear guarded)",
             f"T4 ({C.modes.park_t4_forward_align_ms} ms) forward alignment step",
             "Centers both servos to 90 deg on finish",
         ],
@@ -610,12 +610,12 @@ def build_state_flowchart() -> None:
         "Applied Before Writing TIM2 CCR1 / CCR2 Hardware PWM Registers",
         [
             (
-                f"Slew-rate limiter ({C.control.pwm_slew_rate_per_sec:.0f} PWM/s) prevents 9V pack brownout | "
-                f"Output clamped to [{C.control.min_pwm}..{C.control.max_pwm}] PWM to protect 6V TT motors"
+                f"Slew limiter ({C.control.pwm_slew_rate_per_sec:.0f} PWM/s) on cruise; bypassed on emergency Short-Brake | "
+                f"Soft-knee + [{C.control.min_pwm}..{C.control.max_pwm}] PWM protects 6V TT motors"
             ),
             (
-                f"30 ms Ping-Pong dual HC-SR04 -> 5-sample Median -> 1D Kalman -> PD ADAS | "
-                f"OLED refreshes at {1000 // C.timing.oled_refresh_period_ms} Hz with live ON/ARK cm & cm/s"
+                f"{C.timing.ultrasonic_pingpong_ms} ms Ping-Pong HC-SR04 -> Median-5 + open-space unstick -> white-accel 1D Kalman -> Lookahead PD ADAS | "
+                f"Time-sliced {1000 // C.timing.oled_refresh_period_ms} Hz OLED (1 page/10 ms)"
             ),
         ],
         "#0e7490",
@@ -649,7 +649,7 @@ def build_power_architecture() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution & Star Grounding (v1.2)",
+        "Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution & Star Grounding (v1.3)",
         size=21,
         color=INK,
         weight="bold",

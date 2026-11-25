@@ -6,7 +6,7 @@
 <marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
 </defs>
 <rect width="1480" height="920" fill="#FFFFFF"/>
-<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - State Machine &amp; Control Flow (v1.2)</text>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - State Machine &amp; Control Flow (v1.3)</text>
 <text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Independent Boot | Sequential Dual-Servo Self-Test | 4 Driving Modes | Bidirectional PD ADAS (&lt;= 18 cm Block) | 500 ms Watchdog Failsafe</text>
 <rect x="28" y="82" width="1424" height="244" rx="14" ry="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
 <text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">1. POWER-ON LIFECYCLE, SAFE HANDSHAKE &amp; WATCHDOG SUPERVISION</text>
@@ -25,20 +25,20 @@
 <text x="542" y="149" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">SYS_WAIT_SIGNAL</text>
 <text x="542" y="167" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">OLED Cockpit: &quot;SINYAL BEKLENIYOR&quot;</text>
 <text x="542" y="187" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Motors locked at PWM = 0; servos centered at 90 deg</text>
-<text x="542" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Glove executes ~1000 ms Tare + gyro bias calibration</text>
+<text x="542" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Glove executes ~1000 ms stillness-gated Tare</text>
 <text x="542" y="221" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Accepts independent boot order (Glove or Vehicle first)</text>
-<text x="542" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Valid magic 0xA5 + XOR packet triggers safe start</text>
-<text x="542" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Always enters SYS_RUNNING in Mode 1 at 0% speed</text>
+<text x="542" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Valid 0xA5 + CRC-8 + CALIBRATED packet starts link</text>
+<text x="542" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Safe neutral re-arming (armed) required before drive</text>
 <text x="912" y="290" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Safe Handshake</text>
 <rect x="1012" y="124" width="414" height="176" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
 <rect x="1012" y="124" width="5" height="176" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1028" y="149" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">SYS_FAILSAFE (500 ms Watchdog)</text>
 <text x="1028" y="167" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">OLED Cockpit: &quot;SINYAL YOK - FAILSAFE&quot;</text>
 <text x="1028" y="187" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Triggered if &gt; 500 ms elapses without valid RF packet</text>
-<text x="1028" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Immediately forces Left/Right motor PWM = 0</text>
+<text x="1028" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Immediate Short-Brake (PWM = 0) + armed latch cleared</text>
 <text x="1028" y="221" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Activates 2x Red brake LEDs (PA10) &amp; periodic buzzer</text>
 <text x="1028" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Buzzer alert period: 250 ms</text>
-<text x="1028" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Auto-resumes SYS_RUNNING once valid RF link returns</text>
+<text x="1028" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Resumes SYS_RUNNING only after neutral glove re-arming</text>
 <text x="1412" y="290" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">drive_control.c</text>
 <path d="M 444 212 L 526 212" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B45309)"/>
 <rect x="437.6" y="180" width="94.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B45309" stroke-width="1.1" opacity="1.0"/>
@@ -49,12 +49,12 @@
 <rect x="52" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#0F766E" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MODE 1: CRUISE CONTROL</text>
 <text x="68" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">Starts at 0% Speed | Speed +/- Active</text>
-<text x="68" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB13/PB14 step speed by +/-10% (0..100%)</text>
+<text x="68" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 0% locks steer; PB13/14 step +/-10% (0..100%)</text>
 <text x="68" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Glove Roll (+/-12 deg DZ) steers smoothly</text>
-<text x="68" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 encoder straight-line PWM sync</text>
+<text x="68" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 dual-healthy PI straight PWM sync</text>
 <text x="68" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front PD ADAS engages &lt; 55 cm</text>
-<text x="68" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Hard forward block &lt;= 18 cm</text>
-<text x="68" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- In-place turning allowed when blocked</text>
+<text x="68" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Hard forward block &lt;= 18 cm (+3 cm hyst)</text>
+<text x="68" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Emergency brake bypasses slew + Short-Brake</text>
 <text x="68" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear brake LEDs hold 300 ms on stop</text>
 <text x="364" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_1_CRUISE</text>
 <rect x="400" y="444" width="326" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" opacity="1.0"/>
@@ -62,10 +62,10 @@
 <text x="416" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MODE 2: PROPORTIONAL GLOVE</text>
 <text x="416" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">Arcade Joystick | Speed +/- Disabled</text>
 <text x="416" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pitch: forward/reverse (+/-12 deg DZ)</text>
-<text x="416" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Roll: proportional differential turn</text>
-<text x="416" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Cubic Expo (0.45) + [320..720] PWM</text>
-<text x="416" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Bidirectional Front + Rear PD ADAS</text>
-<text x="416" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Reverse blocked if rear &lt;= 18 cm</text>
+<text x="416" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Roll: desat-preserved differential turn</text>
+<text x="416" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Cubic Expo (0.45) + soft-knee PWM map</text>
+<text x="416" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Bidirectional Lookahead PD ADAS</text>
+<text x="416" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Reverse blocked &lt;= 18 cm (+3 cm hyst)</text>
 <text x="416" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- White reverse LED + dynamic rear beep</text>
 <text x="416" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Park LEDs switch to rear clearance in R</text>
 <text x="712" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_2_JOYSTICK</text>
@@ -73,23 +73,23 @@
 <rect x="748" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="764" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MODE 3: AUTONOMOUS COURSE</text>
 <text x="764" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Stop-Look-Turn | Speed +/- Disabled</text>
-<text x="764" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Cruises at 50% with LM393 straight sync</text>
+<text x="764" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Cruises at 50% with PD ADAS slowdown &amp; PI sync</text>
 <text x="764" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Brakes when front &lt;= 32 cm</text>
-<text x="764" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front SG90 scans Right (0 deg) &amp; Left (180 deg)</text>
-<text x="764" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Turns toward wider open corridor</text>
-<text x="764" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Both sides blocked -&gt; reverse escape</text>
+<text x="764" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- SG90 scans R (450 ms) &amp; L (600 ms) + reset</text>
+<text x="764" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Encoder heading turns 90 deg to open side</text>
+<text x="764" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Both blocked -&gt; reverse escape + 180 deg turn</text>
 <text x="764" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear HC-SR04 aborts escape &lt;= 18 cm</text>
-<text x="764" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Re-centers servo to 90 deg after turn</text>
+<text x="764" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Re-centers servo to 90 deg (320 ms)</text>
 <text x="1064" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_3_AUTO_OBSTACLE</text>
 <rect x="1100" y="444" width="326" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="1100" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1116" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MODE 4: PARALLEL PARKING</text>
 <text x="1116" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Encoder Gap + Dual-Radar Protection</text>
 <text x="1116" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front SG90 turns right (0 deg) to scan curb</text>
-<text x="1116" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Detects wall (&lt;= 25 cm) then gap (&gt;= 35 cm)</text>
-<text x="1116" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 measures &gt;= 32 cm slot length</text>
-<text x="1116" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- T1 (650 ms) -&gt; T2 (550 ms) -&gt; T3 (650 ms)</text>
-<text x="1116" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear SG90 + Rear HC-SR04 guard reverse</text>
+<text x="1116" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Verifies wall &lt;= 25 cm, then gap &gt;= 35 cm</text>
+<text x="1116" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 measures &gt;= 32 cm (3 cm hysteresis)</text>
+<text x="1116" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pre-aims rear SG90; T1 42 deg curve (no sync)</text>
+<text x="1116" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- T2 straight -&gt; T3 counter-curve (rear guarded)</text>
 <text x="1116" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- T4 (300 ms) forward alignment step</text>
 <text x="1116" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Centers both servos to 90 deg on finish</text>
 <text x="1412" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_4_AUTO_PARK</text>
@@ -97,8 +97,8 @@
 <rect x="52" y="762" width="5" height="104" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="787" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Shared 100 Hz Actuation Safety &amp; Telemetry Pipeline (Active Across All 4 Modes)</text>
 <text x="68" y="805" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">Applied Before Writing TIM2 CCR1 / CCR2 Hardware PWM Registers</text>
-<text x="68" y="825" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Slew-rate limiter (1800 PWM/s) prevents 9V pack brownout | Output clamped to [320..720] PWM to protect 6V TT motors</text>
-<text x="68" y="842" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms Ping-Pong dual HC-SR04 -&gt; 5-sample Median -&gt; 1D Kalman -&gt; PD ADAS | OLED refreshes at 10 Hz with live ON/ARK cm &amp; cm/s</text>
+<text x="68" y="825" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Slew limiter (1800 PWM/s) on cruise; bypassed on emergency Short-Brake | Soft-knee + [320..720] PWM protects 6V TT motors</text>
+<text x="68" y="842" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms Ping-Pong HC-SR04 -&gt; Median-5 + open-space unstick -&gt; white-accel 1D Kalman -&gt; Lookahead PD ADAS | Time-sliced 10 Hz OLED (1 page/10 ms)</text>
 <path d="M 726 300 L 726 396" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-15803D)"/>
 <rect x="649.8" y="338" width="152.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.1" opacity="1.0"/>
 <text x="726" y="351.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">First Valid RF Packet</text>

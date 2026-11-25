@@ -7,7 +7,7 @@
 <marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
 </defs>
 <rect width="1580" height="960" fill="#FFFFFF"/>
-<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v1.2)</text>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v1.3)</text>
 <text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">2x STM32F103C8T6 (72 MHz C99 HAL) | nRF24L01+ Ch 76 (11-byte Packed) | 2x HC-SR04 (30 ms Ping-Pong) + 2x SG90 + 2x LM393 (20 slots/rev)</text>
 <rect x="28" y="82" width="650" height="848" rx="14" ry="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
 <text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">1. WEARABLE GLOVE TRANSMITTER NODE (3xAA 4.5V -&gt; STM32 5V -&gt; 3.3V LDO)</text>
@@ -16,8 +16,8 @@
 <text x="68" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 6-DoF IMU (GY-521)</text>
 <text x="68" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C1: PB6 (SCL) / PB7 (SDA) @ 400 kHz</text>
 <text x="68" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz (10 ms) 14-byte burst reads</text>
-<text x="68" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Auto 1000 ms startup Tare + gyro bias</text>
-<text x="68" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PC13 onboard LED calibration indicator</text>
+<text x="68" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Stillness-gated 1000 ms Tare + gyro bias</text>
+<text x="68" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Runtime re-tare via Speed+/- 1 s hold</text>
 <text x="68" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Single-precision float atan2f() pitch/roll</text>
 <text x="328" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">mpu6050.c</text>
 <rect x="364" y="126" width="290" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
@@ -33,9 +33,9 @@
 <rect x="52" y="344" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (Glove Controller — 72 MHz Cortex-M3)</text>
 <text x="68" y="387" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">Non-Blocking HAL_GetTick() Scheduler | Zero HAL_Delay() | Zero double Promotions</text>
-<text x="68" y="407" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz 2-State [angle, gyro_bias] Kalman filter (Q=0.001, R=0.03)</text>
-<text x="68" y="424" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Independent boot sequence: calibrates even if vehicle is powered off</text>
-<text x="68" y="441" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Packs 11-byte RfControlPacket_t (magic 0xA5, seq_num, mode, cruise%, 0.1 deg tilt, XOR)</text>
+<text x="68" y="407" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz Adaptive-R Kalman (Q=0.001, R=0.03, 25x R on |a|-1g &gt; 0.15g)</text>
+<text x="68" y="424" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Independent boot + IMU fault guard (blocks TX if MPU-6050 fails)</text>
+<text x="68" y="441" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Packs 11-byte RfControlPacket_t (0xA5, seq, mode, cruise%, 0.1 deg, CRC-8)</text>
 <text x="68" y="458" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Transmits deterministically at 50 Hz (20 ms period) over SPI1</text>
 <text x="68" y="475" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Compiled &amp; unit-tested natively under gcc -std=c99 -Wdouble-promotion -Werror</text>
 <text x="640" y="548" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">stm32/glove/ + common/</text>
@@ -69,16 +69,16 @@
 <text x="804" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">All 5V Signals Strictly on STM32 5V-Tolerant (FT) Pins</text>
 <text x="804" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front ECHO: PB8 (TIM4_CH3 FT) | TRIG: PB5</text>
 <text x="804" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear ECHO: PB9 (TIM4_CH4 FT) | TRIG: PB4 (SWD-Only)</text>
-<text x="804" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms sequential ping-pong prevents crosstalk</text>
+<text x="804" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms ping-pong + 35 ms echo timeout unstick</text>
 <text x="804" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front SG90: PB0 (TIM3_CH3) | Rear SG90: PB1 (TIM3_CH4)</text>
-<text x="804" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 Encoders: PB10/PB11 (EXTI, 1500 us glitch filter)</text>
+<text x="804" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393: PB10/PB11 (32-bit TIM4 us, 1500 us glitch filter)</text>
 <text x="1140" y="308" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">ultrasonic + odometry</text>
 <rect x="1174" y="126" width="354" height="192" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="1174" y="126" width="5" height="192" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1190" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">OLED Cockpit, Park Alert &amp; Safety Lights</text>
-<text x="1190" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C1 SSD1306 (10 Hz) — Zero sprintf() Float Overhead</text>
-<text x="1190" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- OLED 128x64: PB6 (SCL) / PB7 (SDA) integer formatters</text>
-<text x="1190" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Live HUD: Mode, ON/ARK cm, Speed cm/s, Failsafe banner</text>
+<text x="1190" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Time-Sliced I2C1 SSD1306 (10 Hz, 1 page / 10 ms)</text>
+<text x="1190" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- OLED 128x64: PB6 (SCL) / PB7 (SDA) non-blocking flush</text>
+<text x="1190" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Live HUD: Mode, ARM?, ON/ARK cm, Speed cm/s, Failsafe</text>
 <text x="1190" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Park LEDs: PB15 (G&gt;50cm), PA8 (Y), PA9 (R&lt;25cm)</text>
 <text x="1190" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Brake: PA10 (2x Red) | Reverse: PA11 (1x White)</text>
 <text x="1190" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Active Buzzer: PA12 (distance-modulated park/failsafe)</text>
@@ -87,33 +87,33 @@
 <rect x="788" y="366" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="804" y="391" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (Vehicle Controller — 72 MHz Cortex-M3)</text>
 <text x="804" y="409" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">100 Hz Control Loop | SWD-Only (__HAL_AFIO_REMAP_SWJ_NOJTAG) | SSOT config.h</text>
-<text x="804" y="429" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Dual 5-sample Median + 1D [d, d_dot] Kalman filters (front &amp; rear, 2..400 cm)</text>
-<text x="804" y="446" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Bidirectional PD ADAS (engage 55 cm, Kp=2.40, Kd=0.85, hard block &lt;= 18 cm)</text>
-<text x="804" y="463" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 100 Hz EMA speed + straight-line PWM sync trim (Kp=2.20, +/- 80 PWM)</text>
-<text x="804" y="480" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4 Modes: Cruise, Proportional Joystick, Stop-Look-Turn (&lt;= 32 cm), Parallel Park (&gt;= 32 cm gap)</text>
-<text x="804" y="497" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Deadzone +/-12 deg, Expo 0.45, slew 1800 PWM/s, 500 ms RF watchdog</text>
+<text x="804" y="429" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Median-5 + white-accel 1D Kalman (front &amp; rear, 2..400 cm) + servo reset</text>
+<text x="804" y="446" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Lookahead PD ADAS (55 cm, Kp=1.00, Kd=0.85, &lt;= 18+3 cm short-brake)</text>
+<text x="804" y="463" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 M/T (1/T) speed + PI straight sync (Kp=2.20, Ki=6.00) + dual-health guard</text>
+<text x="804" y="480" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4 Modes: Cruise (0% steer-lock), Joystick, Auto (&lt;= 32 cm, 90/180 deg), Park (&gt;= 32 cm)</text>
+<text x="804" y="497" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Soft-knee [0.01..0.08] PWM, emergency slew bypass, neutral re-arming, 500 ms RF watchdog</text>
 <text x="1514" y="570" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">stm32/vehicle/ + common/</text>
 <rect x="788" y="626" width="340" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="788" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="804" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">nRF24L01+ &amp; YL-105 Adapter (RX)</text>
 <text x="804" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">SPI1: PA4..PA7 | PB3 (CE, 5V FT)</text>
 <text x="804" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- YL-105 onboard 5V -&gt; 3.3V clean LDO power</text>
-<text x="804" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Verifies magic 0xA5, payload length &amp; XOR</text>
-<text x="804" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Resets 500 ms failsafe timer on valid packet</text>
+<text x="804" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Verifies 0xA5, CRC-8 &amp; RF_FLAG_CALIBRATED</text>
+<text x="804" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drains RX FIFO to latest packet; resets 500 ms timer</text>
 <text x="1114" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">rf_protocol.h</text>
 <rect x="1150" y="626" width="378" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
 <rect x="1150" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1166" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dual H-Bridge Driver &amp; 4x TT Gearmotors</text>
 <text x="1166" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">TIM2 PWM: PA0 (Left) / PA1 (Right) @ 0..999</text>
 <text x="1166" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Direction pins: PA2/PA3 (L), PB12/PB13 (R), STBY PB14</text>
-<text x="1166" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Friction &amp; 6V protection window: [320..720] PWM</text>
+<text x="1166" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Soft-knee + [320..720] PWM + TB6612 Short-Brake</text>
 <text x="1166" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4x 100 nF ceramic EMI capacitors across motor terminals</text>
 <text x="1514" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">drive_control.c</text>
 <rect x="788" y="822" width="740" height="86" rx="10" ry="10" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3" opacity="1.0"/>
 <rect x="788" y="822" width="5" height="86" rx="2.5" ry="2.5" fill="#0F766E" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="804" y="847" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dual-Language Digital Twin &amp; CI Verification</text>
 <text x="804" y="865" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">C99 Native GCC (-Wdouble-promotion -Werror) + Python Mirror (smart_4wd_vehicle/)</text>
-<text x="804" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 13 automated pytest suites verify SSOT config parity, Kalman filters, LM393 odometry, dual ADAS, and FSM transitions</text>
+<text x="804" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 14 automated pytest suites verify SSOT parity, Adaptive-R IMU, M/T odometry, lookahead ADAS, CRC-8, and FSM</text>
 <text x="1514" y="898" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">tests/{control,firmware,platform}/</text>
 <path d="M 971 318 L 971 366" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
 <rect x="926.8" y="332" width="88.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
@@ -131,5 +131,5 @@
 <rect x="635.6" y="676" width="126.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
 <text x="699" y="689.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">2.4 GHz RF (11 B)</text>
 <text x="699" y="730" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">50 Hz | Auto-ACK</text>
-<text x="699" y="745" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.2" fill="#64748B" font-weight="normal" text-anchor="middle" opacity="1.0">CRC16 + XOR</text>
+<text x="699" y="745" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.2" fill="#64748B" font-weight="normal" text-anchor="middle" opacity="1.0">CRC16 + CRC-8</text>
 </svg>
