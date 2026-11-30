@@ -52,3 +52,17 @@
 - `tests/`: Kategorize edilmiş doğrulama paketleri (`tests/platform/test_config_consistency.py`, `tests/control/`, `tests/firmware/` — GCC `-std=c99 -Wall -Wextra -Werror -Wdouble-promotion` yerel C99 testi).
 - `docs/`: Donanım BOM/pinout, kontrol dokümanı ve İngilizce SVG şemaları (`docs/assets/smart_4wd_vehicle_*.svg`).
 - `analysis/`: 300 DPI doğrulama grafikleri üreticisi.
+
+---
+
+## Release ve Repo Standartları (YTÜ Repo Serisi)
+
+- **Sürüm Formatı:** Tüm projelerde sürüm numarası 2 haneli `X.Y` olarak tutulur (etiket: `vX.Y`); 3 haneli `X.Y.Z` kullanılmaz.
+- **Git Etiket ve Release Commit Kuralı:**
+  - Etiketler daima annotated olarak oluşturulur: `git tag -a vX.Y -m "Release vX.Y: ..."`.
+  - Release commit mesajı standardı: `chore(release): bump vX.Y and sync release metadata`.
+- **Eşzamanlı Güncellenecek Dosyalar:** Her sürümde `pyproject.toml` (`version = "X.Y"`), `CITATION.cff` (`version: X.Y` ve `date-released`), `CHANGELOG.md` (`## [X.Y] - YYYY-MM-DD`) ve `README.md` release rozeti (`Pre-release` için turuncu `#f59e0b`, `Production` için yeşil) birlikte senkronize edilir.
+- **Ortak Grafik ve Diyagram Yolları:**
+  - Python 300 DPI tez stili: `analysis/thesis_style.py`
+  - İngilizce SVG mimari/akış diyagram üreteci: `analysis/generate_diagrams.py`
+  - MATLAB R2025b ortak grafik yardımcıları (eklendiğinde): `apply_thesis_theme.m`, `create_thesis_figure.m`, `save_thesis_figure.m` ve `run_all_matlab_analysis.m`.

@@ -32,3 +32,19 @@
 *.doc binary
 *.docx binary
 *.xlsx binary
+
+# GitHub Linguist language statistics
+# Treat vendor HAL / CMSIS drivers as third-party vendored code
+stm32/**/Drivers/** linguist-vendored
+
+# STM32CubeIDE generated startup/linker/boilerplate files: keep in repo, exclude from language stats
+stm32/**/Core/Startup/** linguist-generated
+stm32/**/Core/Src/syscalls.c linguist-generated
+stm32/**/Core/Src/sysmem.c linguist-generated
+stm32/**/Core/Src/system_stm32f1xx.c linguist-generated
+stm32/**/Core/Src/stm32f1xx_hal_msp.c linguist-generated
+stm32/**/Core/Src/stm32f1xx_it.c linguist-generated
+stm32/**/Core/Inc/stm32f1xx_hal_conf.h linguist-generated
+stm32/**/Core/Inc/stm32f1xx_it.h linguist-generated
+stm32/**/*.ld linguist-generated
+stm32/**/*.ioc linguist-generated
