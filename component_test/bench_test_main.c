@@ -1,10 +1,14 @@
 /**
  * ============================================================================
- * MASAUSTU (BENCH) DONANIM BILESEN DOGRULAMA PROGRAMI
+ * MASAUSTU (BENCH) DONANIM BILESEN DOGRULAMA REFERANS MODULU (ESP32-WROOM-32)
  * ============================================================================
- * Arac veya eldiven sasisini toplamadan once her bir bilesenin (Cift HC-SR04,
- * Cift SG90 Servo, 2x LM393 Enkoder, LED'ler, Buzzer, Motorlar ve RF)
- * sagligini adim adim dogrulamak icin kullanilir.
+ * Canli ESP32 masaustu testi icin Arduino IDE ile su sketchi acin:
+ *   esp32/bench_test_esp32/bench_test_esp32.ino
+ * Tekerlekler havadayken Buzzer (GPIO 23), Yumusak Cift SG90 Servo
+ * (GPIO 18/19, 10..170 deg, 80 deg/s), Cift HC-SR04 (TRIG 16/17, ECHO 34/35
+ * 1k/2k boluculu), 2x LM393 Enkoder (GPIO 36/39, 3.3V, FALLING ISR),
+ * Motorlar (GPIO 25/14 PWM) ve ESP-NOW sagligini adim adim dogrular.
+ * Nihai v2.0 donaniminda harici park/fren/geri vites LED'leri devre disidir.
  */
 
 #include "config.h"
@@ -12,27 +16,23 @@
 #include "ultrasonic_filter.h"
 #include "wheel_odometry.h"
 #include "drive_control.h"
-#include "rf_protocol.h"
-
-#ifdef STM32F103xB
-#include "stm32f1xx_hal.h"
-#endif
+#include "espnow_protocol.h"
 
 typedef enum
 {
-    BENCH_LED_BUZZER = 0,
+    BENCH_BUZZER = 0,
     BENCH_DUAL_SERVO_SWEEP,
     BENCH_DUAL_ULTRASONIC_READ,
     BENCH_MOTOR_AND_ENCODER,
-    BENCH_RF_LINK_PING
+    BENCH_ESPNOW_LINK_PING
 } BenchStage_t;
 
-static BenchStage_t g_stage = BENCH_LED_BUZZER;
+static BenchStage_t g_stage = BENCH_BUZZER;
 static uint32_t g_stage_tick_ms = 0U;
 
 void BenchTest_Init(uint32_t now_ms)
 {
-    g_stage = BENCH_LED_BUZZER;
+    g_stage = BENCH_BUZZER;
     g_stage_tick_ms = now_ms;
 }
 
@@ -65,15 +65,12 @@ BenchStage_t BenchTest_Step(uint32_t now_ms, float front_raw_cm, float rear_raw_
 
     switch (g_stage)
     {
-        case BENCH_LED_BUZZER:
+        case BENCH_BUZZER:
             if (out_preview != 0)
             {
-                out_preview->park_led_color = PARK_LED_YELLOW;
-                out_preview->brake_led_on = true;
-                out_preview->reverse_led_on = true;
-                out_preview->buzzer_on = (elapsed < 150U);
+                out_preview->buzzer_on = (elapsed < 180U);
             }
-            if (elapsed >= 1000U)
+            if (elapsed >= 800U)
             {
                 g_stage = BENCH_DUAL_SERVO_SWEEP;
                 g_stage_tick_ms = now_ms;
@@ -83,13 +80,14 @@ BenchStage_t BenchTest_Step(uint32_t now_ms, float front_raw_cm, float rear_raw_
         case BENCH_DUAL_SERVO_SWEEP:
             if (out_preview != 0)
             {
-                /* Sirali tarama: once On SG90, sonra Arka SG90 */
-                if (elapsed < 400U) { out_preview->front_servo_angle_deg = SERVO_ANGLE_RIGHT_DEG; }
-                else if (elapsed < 800U) { out_preview->front_servo_angle_deg = SERVO_ANGLE_LEFT_DEG; }
-                else if (elapsed < 1200U) { out_preview->rear_servo_angle_deg = SERVO_ANGLE_RIGHT_DEG; }
-                else if (elapsed < 1600U) { out_preview->rear_servo_angle_deg = SERVO_ANGLE_LEFT_DEG; }
+                /* Sirali yumusak tarama (80 deg/s, 10..170 deg): once On SG90, sonra Arka SG90 */
+                if (elapsed < 1100U)      { out_preview->front_servo_angle_deg = SERVO_ANGLE_RIGHT_DEG; }
+                else if (elapsed < 3200U) { out_preview->front_servo_angle_deg = SERVO_ANGLE_LEFT_DEG; }
+                else if (elapsed < 4300U) { out_preview->front_servo_angle_deg = SERVO_ANGLE_CENTER_DEG; }
+                else if (elapsed < 5400U) { out_preview->rear_servo_angle_deg = SERVO_ANGLE_RIGHT_DEG; }
+                else if (elapsed < 7500U) { out_preview->rear_servo_angle_deg = SERVO_ANGLE_LEFT_DEG; }
             }
-            if (elapsed >= 1800U)
+            if (elapsed >= 8700U)
             {
                 g_stage = BENCH_DUAL_ULTRASONIC_READ;
                 g_stage_tick_ms = now_ms;
@@ -121,16 +119,16 @@ BenchStage_t BenchTest_Step(uint32_t now_ms, float front_raw_cm, float rear_raw_
             }
             if (elapsed >= 1400U)
             {
-                g_stage = BENCH_RF_LINK_PING;
+                g_stage = BENCH_ESPNOW_LINK_PING;
                 g_stage_tick_ms = now_ms;
             }
             break;
 
-        case BENCH_RF_LINK_PING:
+        case BENCH_ESPNOW_LINK_PING:
         default:
             if (elapsed >= 1000U)
             {
-                g_stage = BENCH_LED_BUZZER;
+                g_stage = BENCH_BUZZER;
                 g_stage_tick_ms = now_ms;
             }
             break;
