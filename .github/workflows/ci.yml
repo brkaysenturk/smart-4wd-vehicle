@@ -87,12 +87,12 @@ jobs:
     - name: Compile and Run Native C99 Firmware Tests
       run: |
         gcc -std=c99 -Wall -Wextra -Werror -Wdouble-promotion \
-          -I stm32/common -I stm32/vehicle/Core/Inc \
+          -I esp32/common \
           tests/firmware/c_test_runner.c \
-          stm32/common/kalman_imu.c \
-          stm32/common/ultrasonic_filter.c \
-          stm32/common/wheel_odometry.c \
-          stm32/common/drive_control.c \
-          stm32/vehicle/Core/Src/oled_ssd1306.c \
+          esp32/common/kalman_imu.c \
+          esp32/common/ultrasonic_filter.c \
+          esp32/common/wheel_odometry.c \
+          esp32/common/drive_control.c \
+          esp32/common/oled_ssd1306.c \
           -lm -o /tmp/c_test_runner
         /tmp/c_test_runner

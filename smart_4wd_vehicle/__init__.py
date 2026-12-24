@@ -1,4 +1,4 @@
-"""ESP32-WROOM-32 & ESP-NOW Eldiven Kontrollu Akilli Otonom 4WD Arac Paketi."""
+"""Akilli 4WD Eldiven Kontrollu Arac Paketi."""
 
 from .config import (
     CONFIG,

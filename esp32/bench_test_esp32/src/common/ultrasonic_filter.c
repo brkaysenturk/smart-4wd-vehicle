@@ -159,7 +159,7 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
         dt_s = (float)ULTRASONIC_PERIOD_MS * 0.001f;
     }
 
-    /* 1. Adim: Sabit hizli hareket + beyaz ivme gurultusu (Q) modeliyle tahmin (Predict) */
+    /* 1. Adim: Sabit hizli hareket + beyaz ivme gurultusu (Q) modeliyle tahmin */
     d_pred = ukf->d_cm + ukf->d_dot_cms * dt_s;
     if (d_pred < 0.0f)
     {
@@ -180,7 +180,7 @@ void UltrasonicKalman_Update(UltrasonicKalman_t *ukf, float z_cm, float dt_s,
         p11 = ukf->P[1][1] + dt2 * q_acc;
     }
 
-    /* 2. Adim: Olcum guncellemesi (Update, H = [1, 0]) */
+    /* 2. Adim: Olcum guncellemesi (H = [1, 0]) */
     S = p00 + ukf->r_meas;
     if (S < 1e-6f)
     {

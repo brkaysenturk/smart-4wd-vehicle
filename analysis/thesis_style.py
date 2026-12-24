@@ -1,4 +1,4 @@
-"""Unified IEEE / Bachelor's Thesis Matplotlib styling for Smart Autonomous 4WD Vehicle."""
+"""Akilli 4WD Eldiven Kontrollu Arac icin birlesik IEEE / tez Matplotlib grafik stili."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ PALETTE: dict[str, str] = {
 
 
 def apply_thesis_style() -> None:
-    """Configure global Matplotlib rcParams for publication-grade thesis plots."""
+    """Yayin kalitesinde tez grafikleri icin genel Matplotlib rcParams ayarlarini uygular."""
     plt.rcParams.update(
         {
             "font.family": "serif",
@@ -77,7 +77,7 @@ def style_axes(
     grid_axis: str = "both",
     grid: bool = True,
 ) -> None:
-    """Apply consistent thesis spine, tick, and grid styling to one or more axes."""
+    """Bir veya daha fazla eksene tutarli tez cerceve, tik ve izgara stilini uygular."""
     axes_list = list(ax) if isinstance(ax, (list, tuple)) else [ax]
     for item in axes_list:
         item.set_axisbelow(True)
@@ -109,7 +109,7 @@ def style_table(
     border_color: str = "#CBD5E1",
     font_size: float = 9.0,
 ) -> None:
-    """Style a Matplotlib table with clean IEEE booktabs-inspired formatting."""
+    """Matplotlib tablosunu temiz IEEE booktabs bicimiyle stillendirir."""
     tbl.auto_set_font_size(False)
     tbl.set_fontsize(font_size)
     cells = tbl.get_celld()
@@ -130,7 +130,7 @@ def safe_savefig(
     dpi: int = 300,
     pad_inches: float = 0.14,
 ) -> Path:
-    """Save figure atomically at publication DPI and close it."""
+    """Grafigi yayin DPI degerinde atomik olarak kaydeder ve kapatir."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(f"{out.stem}_tmp{out.suffix}")

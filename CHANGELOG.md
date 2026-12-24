@@ -1,11 +1,34 @@
 # Changelog
 
-All notable changes to the STM32F103 & nRF24L01+ Glove-Controlled Smart Autonomous 4WD Vehicle project will be documented in this file.
+All notable changes to the Smart 4WD Glove-Controlled Vehicle project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.0] - 2026-12-24
+
+### Added
+- **ESP32-WROOM-32 & ESP32-C3 SuperMini ESP-NOW Migration (`esp32/`, `smart_4wd_vehicle/espnow_protocol.py`):**
+  - Replaced legacy STM32F103 + nRF24L01+ hardware architecture with dual-node ESP32-WROOM-32 (CP2102, 38-Pin, onboard 2.4 GHz PCB antenna) and boost-free ESP32-C3 SuperMini (`18650 + TP4056 + 470 uF`, `WIFI_POWER_11dBm`).
+  - Implemented zero-external-library Arduino IDE sketches (`vehicle_esp32`, `glove_esp32`, `bench_test_esp32`) with optional `platformio.ini`, SSOT `esp32/common/` C99 mirrors verified by pytest, and connectionless 50 Hz 11-byte CRC-8 `ESP-NOW` (Channel 1, `~1-3 ms` latency).
+- **Smooth Dual SG90 Servo Slew & OLED Anti-Tearing (`config.h`, `vehicle_esp32.ino`, `oled_ssd1306.c`):**
+  - Added `SERVO_SLEW_DEG_PER_SEC = 80.0 deg/s` rate-limited dual servo control over `10..170 deg` (`SERVO_ANGLE_RIGHT_DEG = 10`, `SERVO_ANGLE_LEFT_DEG = 170`) with extended `8 x 1050 ms` sequential boot self-test and `1450/2450/1100 ms` scan settle windows.
+  - Added `OLED_IsFlushBusy()` guard, `150 ms` (~6.7 Hz) refresh period, and automatic `400 kHz -> 100 kHz` I2C fallback on boot.
+- **Glove I2C Bus Recovery, Mounting Frame Remap & Live Telemetry (`glove_esp32.ino`):**
+  - Added `i2c_bus_recover()` (9-clock SDA unlock + 500 ms auto-retry), `+90 deg` Z-axis IMU mounting frame transform (`remap_imu_to_glove_frame`), and non-blocking 5 Hz USB Serial telemetry (`115200 baud`).
+- **LM393 Motor-Idle Vibration Gate & Bench Suite (`wheel_odometry.c`, `component_test/`):**
+  - Added `ENC_IDLE_GATE_HOLD_MS = 250 ms` per-channel vibration gate after motor stop, `ENC_MIN_PULSE_INTERVAL_US = 5000 us` glitch rejection, and `FALLING` edge interrupts on `GPIO 36/39`.
+
+### Changed
+- **Final Field-Calibrated Hardware Pinouts (17 Vehicle GPIOs, 5 Glove GPIOs):**
+  - Vehicle (`pins_vehicle.h`): Motors `PWMA=25`, `PWMB=14`, `AIN1/AIN2=26/27`, `BIN1/BIN2=13/32`; Servos `18/19`; HC-SR04 `TRIG 16/17`, `ECHO 34/35` (`1k/2k` dividers); LM393 `36/39`; OLED `21/22`; Passive Buzzer `23`. External park/brake/reverse LEDs disabled in final build.
+  - Glove (`pins_glove.h`): MPU-6050 `SDA=6 / SCL=10`; Buttons `Mode=3`, `Up=1`, `Down=4`; strapping pins `GPIO 2, 8, 9` left free (`PIN_CALIB_LED = -1`).
+- **4WD Skid-Steer Field Calibration (`config.h`, `config.py`):**
+  - Updated `WHEEL_TRACK_WIDTH_CM = 28.00 cm` (effective 4WD skid-steer track), `PWM_SLEW_RATE_PER_SEC = 2200.0`, `AUTO_TURN_SPEED_PCT = 90%`, `AUTO_TURN_DURATION_MS = 1150 ms`, `AUTO_REVERSE_ESCAPE_MS = 480 ms`, `PARK_MANEUVER_SPEED_PCT = 70%`, and `PARK_T1/T3 = 950 ms`.
+- **Full Digital Twin, Tests, Visuals & Release Standardization:**
+  - Synced Python digital twin, expanded `test_config_consistency.py`, updated native C99/pytest suites (`17 passed`), regenerated v2.0 English & Turkish vector SVG diagrams and 300 DPI validation plots, updated `docs/`, `component_test/`, `AGENTS.md`, `.gitattributes`, and `.gitignore`, and removed stray `.zip` archives.
 
 ## [1.3.0] - 2026-11-25
 

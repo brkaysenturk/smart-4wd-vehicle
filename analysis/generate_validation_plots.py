@@ -1,4 +1,4 @@
-"""Publication-grade 300 DPI validation plots for Smart Autonomous 4WD Vehicle."""
+"""Akilli 4WD Eldiven Kontrollu Arac icin 300 DPI dogrulama grafikleri."""
 
 from __future__ import annotations
 

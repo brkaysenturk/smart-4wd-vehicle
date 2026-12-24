@@ -32,12 +32,12 @@
 /* Cift HC-SR04 Ultrasonik Sensor (30 ms Ping-Pong) */
 #define PIN_FRONT_TRIG      16  /* TRIG_ON */
 #define PIN_REAR_TRIG       17  /* TRIG_ARKA */
-#define PIN_FRONT_ECHO      34  /* ECHO_ON (Input-Only: 1k/2k gerilim bolucu ile 5V -> 3.3V) */
-#define PIN_REAR_ECHO       35  /* ECHO_ARKA (Input-Only: 1k/2k gerilim bolucu ile 5V -> 3.3V) */
+#define PIN_FRONT_ECHO      34  /* ECHO_ON (Yalnizca Giris: 1k/2k gerilim bolucu ile 5V -> 3.3V) */
+#define PIN_REAR_ECHO       35  /* ECHO_ARKA (Yalnizca Giris: 1k/2k gerilim bolucu ile 5V -> 3.3V) */
 
 /* 2x LM393 (FC-03) 20-Yarikli Optik Enkoder (3.3V besleme, FALLING kesme) */
-#define PIN_ENC_LEFT        36  /* VP (Input-Only): Sol Tekerlek */
-#define PIN_ENC_RIGHT       39  /* VN (Input-Only): Sag Tekerlek */
+#define PIN_ENC_LEFT        36  /* VP (Yalnizca Giris): Sol Tekerlek */
+#define PIN_ENC_RIGHT       39  /* VN (Yalnizca Giris): Sag Tekerlek */
 
 /* I2C OLED Kokpit Ekrani (SSD1306 0.96" / SH1106 1.3", 400 kHz, 3.3V) */
 #define PIN_OLED_SDA        21

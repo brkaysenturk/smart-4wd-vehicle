@@ -245,7 +245,7 @@ void WheelOdometry_Update(WheelOdometry_t *odom, float dt_s)
         }
     }
 
-    /* ISR degiskenlerinin anlik goruntusunu (snapshot) al */
+    /* Kesme (ISR) degiskenlerinin anlik kopyasini al */
     cur_l = odom->ticks_left;
     cur_r = odom->ticks_right;
     period_l = odom->last_period_us_left;

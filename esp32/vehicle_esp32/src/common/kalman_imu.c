@@ -63,7 +63,7 @@ float KalmanIMU_UpdateAdaptive(KalmanIMU_t *kf, float accel_angle_deg, float gyr
         dt_s = 0.01f;
     }
 
-    /* 1. Adim: Durum ve kovaryans tahmini (Predict) */
+    /* 1. Adim: Durum ve kovaryans tahmini */
     rate = gyro_rate_dps - kf->bias_dps;
     kf->rate_dps = rate;
     kf->angle_deg += dt_s * rate;
@@ -73,7 +73,7 @@ float KalmanIMU_UpdateAdaptive(KalmanIMU_t *kf, float accel_angle_deg, float gyr
     kf->P[1][0] -= dt_s * kf->P[1][1];
     kf->P[1][1] += kf->q_bias * dt_s;
 
-    /* 2. Adim: Dogrusal el ivmesi reddi (Adaptive R) + Kalman guncellemesi */
+    /* 2. Adim: Dogrusal el ivmesi reddi (Uyarlamali R) + Kalman guncellemesi */
     r_eff = kf->r_measure;
     if (fabsf(accel_mag_g - 1.0f) > KF_IMU_ACCEL_GATE_G)
     {

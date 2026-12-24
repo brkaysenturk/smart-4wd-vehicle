@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * ESP32-WROOM-32 (CP2102, 38-PIN) AKILLI OTONOM 4WD ARAC - ALICI DUGUMU
+ * AKILLI 4WD ELDIVEN KONTROLLU ARAC - ALICI DUGUMU (ESP32-WROOM-32)
  * ============================================================================
  * Haberlesme: ESP-NOW (2.4 GHz, Kanal 1, 11-byte packed CRC-8 paket)
  *             Baglantisiz ~1-3 ms gecikme; menzilden cikinca aninda toparlar.
@@ -91,7 +91,7 @@ static volatile uint32_t g_ic_pulse_us[2] = {0U, 0U};
 static volatile bool g_ic_new_sample[2] = {false, false};
 static volatile bool g_ic_waiting_falling[2] = {false, false};
 
-/* 2x LM393 Enkoder ISR halka tamponlari (main loop icinde islenir) */
+/* 2x LM393 Enkoder ISR halka tamponlari (ana dongu icinde islenir) */
 static constexpr uint8_t ENC_RING_SIZE = 16U;
 struct EncEvent {
     uint32_t ts_us;
@@ -570,7 +570,7 @@ void loop(void)
     /* 2. LM393 optik enkoder ISR halka tamponlarini bosalt */
     drain_encoder_rings();
 
-    /* 3. On ve Arka HC-SR04 ornekleri + acik alan timeout isleme */
+    /* 3. On ve Arka HC-SR04 ornekleri + acik alan zaman asimi isleme */
     process_ultrasonic_channel(0U, now_ms, &g_front_median, &g_front_ukf, &g_front_us_state);
     process_ultrasonic_channel(1U, now_ms, &g_rear_median, &g_rear_ukf, &g_rear_us_state);
 

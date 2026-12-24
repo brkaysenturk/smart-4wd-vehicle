@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-Automatically regenerates the thesis-grade English vector SVG diagrams for the
-Glove-Controlled Smart Autonomous 4WD Vehicle from live `CONFIG` parameters,
-matching the publication style of `turret-multimission` and `self-balancing-robot`.
+Akilli 4WD Eldiven Kontrollu Arac icin canli `CONFIG` parametrelerinden
+tez standardinda vektor SVG diyagramlarini otomatik olarak yeniden uretir.
 
-Outputs:
+Ciktilar:
   docs/assets/smart_4wd_vehicle_architecture.svg
   docs/assets/smart_4wd_vehicle_flowchart.svg
   docs/assets/smart_4wd_vehicle_power.svg
@@ -31,16 +30,16 @@ NOTE = "#64748B"
 BG = "#FFFFFF"
 
 LIGHT_BAND_FILLS = {
-    "#7c3aed": "#F5F3FF",  # Soft violet (Sensing / UI)
-    "#2563eb": "#EFF6FF",  # Soft blue (Glove / Processing)
-    "#0ea5e9": "#F0F9FF",  # Soft sky (Wait / ESP-NOW)
-    "#0e7490": "#ECFEFF",  # Soft cyan (ESP32 Embedded)
-    "#0f766e": "#F0FDFA",  # Soft teal (Vehicle / Verification)
-    "#15803d": "#F0FDF4",  # Soft emerald (Active / Healthy)
-    "#b45309": "#FFFBEB",  # Soft amber (Control / Self-Test)
-    "#ea580c": "#FFF7ED",  # Soft orange (Power / ESP-NOW TX-RX)
-    "#dc2626": "#FEF2F2",  # Soft crimson (Failsafe / Battery)
-    "#64748b": "#F8FAFC",  # Soft slate (GND / Bus)
+    "#7c3aed": "#F5F3FF",  # Acik mor (Algilama / Arayuz)
+    "#2563eb": "#EFF6FF",  # Acik mavi (Eldiven / Isleme)
+    "#0ea5e9": "#F0F9FF",  # Acik gok mavisi (Bekleme / ESP-NOW)
+    "#0e7490": "#ECFEFF",  # Acik camgobegi (ESP32 Gomulu)
+    "#0f766e": "#F0FDFA",  # Acik turkuaz (Arac / Dogrulama)
+    "#15803d": "#F0FDF4",  # Acik yesil (Aktif / Saglikli)
+    "#b45309": "#FFFBEB",  # Acik kehribar (Kontrol / Acilis Testi)
+    "#ea580c": "#FFF7ED",  # Acik turuncu (Guc / ESP-NOW TX-RX)
+    "#dc2626": "#FEF2F2",  # Acik kirmizi (Failsafe / Batarya)
+    "#64748b": "#F8FAFC",  # Acik gri (GND / Veri Yolu)
 }
 
 DEEP_ACCENTS = {
@@ -71,7 +70,7 @@ BORDER_ACCENTS = {
 
 
 class SVG:
-    """Clean white-background IEEE/thesis vector SVG builder."""
+    """Temiz beyaz zeminli IEEE/tez vektor SVG olusturucu."""
 
     def __init__(self, width: int, height: int, background: str = BG):
         self.width = width
@@ -190,7 +189,7 @@ def build_system_architecture() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v2.0)",
+        "Smart 4WD Glove-Controlled Vehicle - Dual-Node System Architecture (v2.0)",
         size=21,
         color=INK,
         weight="bold",
@@ -207,7 +206,7 @@ def build_system_architecture() -> None:
         color=NOTE,
     )
 
-    # Left Node: Glove Transmitter
+    # Sol Dugum: Eldiven Verici
     svg.band(28, 82, 650, 848, "1. WEARABLE GLOVE TRANSMITTER NODE (18650 + TP4056 -> C3 SuperMini 5V)", "#2563eb")
 
     svg.card(
@@ -291,12 +290,12 @@ def build_system_architecture() -> None:
         "#64748b",
     )
 
-    # Arrows inside Glove
+    # Eldiven ici oklar
     svg.arrow([(197, 284), (197, 344)], "#7c3aed", label="I2C 100 Hz", label_at=(197, 314))
     svg.arrow([(509, 284), (509, 344)], "#7c3aed", label="GPIO Poll", label_at=(509, 314))
     svg.arrow([(353, 558), (353, 626)], "#ea580c", label="ESP-NOW 50 Hz TX", label_at=(353, 592))
 
-    # Right Node: Smart 4WD Vehicle Receiver
+    # Sag Dugum: Akilli 4WD Arac Alicisi
     svg.band(
         764,
         82,
@@ -406,13 +405,13 @@ def build_system_architecture() -> None:
         tag="tests/{control,firmware,platform}/",
     )
 
-    # Arrows inside Vehicle
+    # Arac ici oklar
     svg.arrow([(971, 318), (971, 366)], "#7c3aed", label="ISR + RingBuf", label_at=(971, 342))
     svg.arrow([(1351, 366), (1351, 318)], "#7c3aed", label="I2C + GPIO", label_at=(1351, 342))
     svg.arrow([(958, 626), (958, 580)], "#ea580c", label="ESP-NOW RX", label_at=(958, 603))
     svg.arrow([(1339, 580), (1339, 626)], "#15803d", label="LEDC PWM + Dir", label_at=(1339, 603))
 
-    # Wireless ESP-NOW bridge across nodes
+    # Dugumler arasi kablosuz ESP-NOW koprusu
     svg.arrow(
         [(610, 709), (788, 709)],
         "#dc2626",
@@ -434,7 +433,7 @@ def build_state_flowchart() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - State Machine & Control Flow (v2.0)",
+        "Smart 4WD Glove-Controlled Vehicle - State Machine & Control Flow (v2.0)",
         size=21,
         color=INK,
         weight="bold",
@@ -451,7 +450,7 @@ def build_state_flowchart() -> None:
         color=NOTE,
     )
 
-    # Top lifecycle band
+    # Ust yasam dongusu bandi
     svg.band(28, 82, 1424, 244, "1. POWER-ON LIFECYCLE, SAFE HANDSHAKE & WATCHDOG SUPERVISION", "#0ea5e9")
 
     svg.card(
@@ -510,7 +509,7 @@ def build_state_flowchart() -> None:
 
     svg.arrow([(444, 212), (526, 212)], "#b45309", label="Self-Test OK", label_at=(485, 190))
 
-    # Bottom running cluster band
+    # Alt calisma modlari bandi
     svg.band(
         28,
         396,
@@ -600,7 +599,7 @@ def build_state_flowchart() -> None:
         tag="MODE_4_AUTO_PARK",
     )
 
-    # Bottom shared safety footer inside SYS_RUNNING
+    # SYS_RUNNING icindeki ortak guvenlik alt bandi
     svg.card(
         52,
         762,
@@ -621,7 +620,7 @@ def build_state_flowchart() -> None:
         "#0e7490",
     )
 
-    # Transitions between top lifecycle and SYS_RUNNING
+    # Ust yasam dongusu ile SYS_RUNNING arasi gecisler
     svg.arrow([(726, 300), (726, 396)], "#15803d", width=2.4, label="First Valid ESP-NOW Pkt", label_at=(726, 348))
     svg.arrow(
         [(1130, 396), (1130, 300)],
@@ -649,7 +648,7 @@ def build_power_architecture() -> None:
     svg.text(
         40,
         36,
-        "Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution & Star Grounding (v2.0)",
+        "Smart 4WD Glove-Controlled Vehicle - Power Distribution & Star Grounding (v2.0)",
         size=21,
         color=INK,
         weight="bold",
@@ -662,7 +661,7 @@ def build_power_architecture() -> None:
         color=NOTE,
     )
 
-    # Left: Vehicle Power Tree
+    # Sol: Arac Guc Agaci
     svg.band(
         28,
         84,
@@ -758,7 +757,7 @@ def build_power_architecture() -> None:
         "#64748b",
     )
 
-    # Vehicle arrows
+    # Arac guc oklari
     svg.arrow([(296, 210), (336, 210)], "#dc2626", width=2.2)
     svg.arrow([(296, 236), (316, 236), (316, 408), (336, 408)], "#dc2626", width=2.2)
     svg.arrow([(586, 408), (626, 408)], "#0ea5e9", width=2.2, label="5.00V", label_at=(606, 386))
@@ -766,7 +765,7 @@ def build_power_architecture() -> None:
     svg.arrow([(461, 492), (461, 554)], "#64748b", width=1.8, dash="5 4")
     svg.arrow([(758, 492), (758, 554)], "#64748b", width=1.8, dash="5 4")
 
-    # Right: Glove Power Tree
+    # Sag: Eldiven Guc Agaci
     svg.band(944, 84, 508, 646, "2. GLOVE POWER DOMAIN (18650 + TP4056, No Boost)", "#7c3aed")
 
     svg.card(
@@ -840,7 +839,7 @@ def build_power_architecture() -> None:
         "#64748b",
     )
 
-    # Glove arrows
+    # Eldiven guc oklari
     svg.arrow([(1198, 242), (1198, 286)], "#dc2626", width=2.2, label="3.7-4.2V", label_at=(1198, 264))
     svg.arrow([(1130, 398), (1077, 444)], "#0ea5e9", width=2.0, label="RF/3V3", label_at=(1084, 418))
     svg.arrow([(1266, 398), (1316, 444)], "#0ea5e9", width=2.0, label="3.3V", label_at=(1312, 418))
@@ -857,7 +856,7 @@ def build_system_architecture_tr() -> None:
     svg.text(
         40,
         36,
-        "Eldiven Kontrollü Akıllı Otonom 4WD Araç - Sistem Mimarisi (v2.0)",
+        "Akıllı 4WD Eldiven Kontrollü Araç - Sistem Mimarisi (v2.0)",
         size=21,
         color=INK,
         weight="bold",
@@ -1101,7 +1100,7 @@ def build_state_flowchart_tr() -> None:
     svg.text(
         40,
         36,
-        "Eldiven Kontrollü Akıllı Otonom 4WD Araç - Durum Makinesi ve Akış Şeması (v2.0)",
+        "Akıllı 4WD Eldiven Kontrollü Araç - Durum Makinesi ve Akış Şeması (v2.0)",
         size=21,
         color=INK,
         weight="bold",
@@ -1316,7 +1315,7 @@ def build_power_architecture_tr() -> None:
     svg.text(
         40,
         36,
-        "Eldiven Kontrollü Akıllı Otonom 4WD Araç - Güç Dağıtımı ve Yıldız Topraklama (v2.0)",
+        "Akıllı 4WD Eldiven Kontrollü Araç - Güç Dağıtımı ve Yıldız Topraklama (v2.0)",
         size=21,
         color=INK,
         weight="bold",

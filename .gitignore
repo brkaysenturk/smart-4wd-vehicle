@@ -17,7 +17,8 @@ venv/
 .ruff_cache/
 *.egg-info/
 
-# STM32CubeIDE / Embedded Build Artifacts
+# Arduino / PlatformIO / Embedded Build Artifacts
+.pio/
 Debug/
 Release/
 build/
@@ -39,3 +40,7 @@ build/
 logs/*.csv
 scratch/
 temp/
+
+# Project report & raw video deliverables
+docs/report/
+docs/video/

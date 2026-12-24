@@ -3,7 +3,7 @@
 
 /**
  * ================================================================================
- * ESP32-WROOM-32 & ESP-NOW ELDIVEN KONTROLLU AKILLI OTONOM 4WD ARAC
+ * AKILLI 4WD ELDIVEN KONTROLLU ARAC (ESP32-WROOM-32 & ESP-NOW)
  * MERKEZI KONFIGURASYON VE KALIBRASYON DOSYASI (SINGLE SOURCE OF TRUTH - SSOT)
  * ================================================================================
  * Donanim Yapilandirmasi:

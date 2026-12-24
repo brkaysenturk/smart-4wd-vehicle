@@ -12,7 +12,7 @@ extern "C" {
 #endif
 
 /**
- * Arac sistem durumlari (State Machine).
+ * Arac sistem durumlari (Durum Makinesi).
  */
 typedef enum
 {

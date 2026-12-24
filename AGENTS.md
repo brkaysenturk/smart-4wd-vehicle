@@ -1,4 +1,4 @@
-# ESP32-WROOM-32 (CP2102) & ESP-NOW Tabanlı Eldiven Kontrollü Akıllı Otonom 4WD Araç
+# Akıllı 4WD Eldiven Kontrollü Araç
 
 ## Kapsamlı Proje Hafızası, Mimari Kararlar ve Gelişim Dokümanı (AGENTS.md)
 
