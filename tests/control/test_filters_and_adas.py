@@ -9,7 +9,7 @@ from smart_4wd_vehicle import (
     DriveMode,
     GloveCalibration,
     KalmanIMU,
-    RfControlPacket,
+    EspNowControlPacket,
     UltrasonicPipeline,
     WheelOdometry,
     apply_deadzone_and_expo,
@@ -86,7 +86,10 @@ def test_ultrasonic_median_open_space_unstick_and_servo_invalidate() -> None:
     assert st_open.filtered_cm > 100.0
 
     # Servo acisi degistiginde invalidate() eski gecmisi temizlemeli
+    pipe_stuck.step(15.0, dt)
     pipe_stuck.invalidate()
+    st_timeout = pipe_stuck.step(450.0, dt)
+    assert st_timeout.filtered_cm >= CONFIG.filters.us_max_valid_cm - 1e-3
     st_fresh = pipe_stuck.step(85.0, dt)
     assert abs(st_fresh.filtered_cm - 85.0) < 1e-6
     assert st_fresh.approach_speed_cms == 0.0
@@ -94,11 +97,33 @@ def test_ultrasonic_median_open_space_unstick_and_servo_invalidate() -> None:
 
 def test_lm393_odometry_mt_velocity_wrap_and_dual_health() -> None:
     odom = WheelOdometry()
-    # now_us == 0 kenar durumu ve 32-bit tasma siniri glitch reddi
+    # now_us == 0 kenar durumu, 32-bit tasma ve 5000 us alti titresim glitch reddi
     assert odom.on_pulse_isr(False, 1, 0)
     assert not odom.on_pulse_isr(False, 1, 500)
+    assert not odom.on_pulse_isr(False, 1, 3500)
     assert odom.on_pulse_isr(False, 1, 0xFFFFFF00)
-    assert not odom.on_pulse_isr(False, 1, 0x00000100)  # 512 us < 1500 us -> red
+    assert not odom.on_pulse_isr(False, 1, 0x00000100)  # 512 us < 5000 us -> red
+
+    # Motor dururken kanal bazli titresim kilidi ve atalet tutma suresi testi
+    odom_gate = WheelOdometry()
+    odom_gate.set_motor_active(False, False)
+    assert not odom_gate.on_pulse_isr(False, 1, 10_000)
+    assert not odom_gate.on_pulse_isr(True, 1, 10_000)
+    assert odom_gate.ticks_left == 0 and odom_gate.ticks_right == 0
+
+    odom_gate.set_motor_active(True, False)
+    assert odom_gate.on_pulse_isr(False, 1, 20_000)
+    assert not odom_gate.on_pulse_isr(True, 1, 20_000)
+    assert odom_gate.ticks_left == 1 and odom_gate.ticks_right == 0
+
+    odom_gate.set_motor_active(False, False)
+    odom_gate.update(0.15)
+    assert odom_gate.on_pulse_isr(False, 1, 170_000)
+    assert odom_gate.ticks_left == 2
+
+    odom_gate.update(0.15)
+    assert not odom_gate.on_pulse_isr(False, 1, 320_000)
+    assert odom_gate.ticks_left == 2
 
     # Sabit 30 cm/s hizda 100 Hz M/T (1/T) hiz kestiriminde testere disi salinim olmamali
     odom_mt = WheelOdometry()
@@ -191,13 +216,13 @@ def test_deadzone_expo_soft_knee_pwm_and_slew_limiter() -> None:
     assert abs(stepped - CONFIG.control.pwm_slew_rate_per_sec * 0.01) < 1e-6
 
 
-def test_rf_protocol_crc8_detects_swapped_bytes() -> None:
-    pkt = RfControlPacket(12, DriveMode.MODE_2_JOYSTICK, 0, 18.5, -9.2)
+def test_espnow_protocol_crc8_detects_swapped_bytes() -> None:
+    pkt = EspNowControlPacket(12, DriveMode.MODE_2_JOYSTICK, 0, 18.5, -9.2)
     raw = bytearray(pkt.pack())
     # Ilk iki veriyi degistirmek XOR'da ayni sonucu verirdi, CRC-8 yakalamali
     raw[1], raw[2] = raw[2], raw[1]
     try:
-        RfControlPacket.unpack(bytes(raw))
+        EspNowControlPacket.unpack(bytes(raw))
         raise AssertionError("CRC-8 swapped bytes tespit etmeliydi")
     except ValueError:
         pass

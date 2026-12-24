@@ -11,7 +11,7 @@ def _clamp(v: float, lo: float, hi: float) -> float:
 
 
 class WheelOdometry:
-    """stm32/common/wheel_odometry.c birebir Python eslenigi."""
+    """esp32/common/wheel_odometry.c birebir Python eslenigi."""
 
     def __init__(self, cfg: VehicleConfig = CONFIG) -> None:
         self.cfg = cfg
@@ -38,6 +38,11 @@ class WheelOdometry:
         self.total_distance_cm = 0.0
         self.traveled_abs_cm = 0.0
         self.active = False
+        self.motor_gate_enabled = False
+        self.motor_active_left = False
+        self.motor_active_right = False
+        self.motor_idle_s_left = cfg.odometry.enc_idle_gate_hold_ms * 0.001 + 1.0
+        self.motor_idle_s_right = cfg.odometry.enc_idle_gate_hold_ms * 0.001 + 1.0
 
     def reset_distance(self) -> None:
         self.dist_left_cm = 0.0
@@ -46,7 +51,26 @@ class WheelOdometry:
         self.total_distance_cm = 0.0
         self.traveled_abs_cm = 0.0
 
+    def set_motor_active(self, left_active: bool, right_active: bool) -> None:
+        self.motor_gate_enabled = True
+        self.motor_active_left = left_active
+        self.motor_active_right = right_active
+        if left_active:
+            self.motor_idle_s_left = 0.0
+        if right_active:
+            self.motor_idle_s_right = 0.0
+
+    def is_channel_gated(self, is_right_wheel: bool) -> bool:
+        if not self.motor_gate_enabled:
+            return False
+        hold_s = self.cfg.odometry.enc_idle_gate_hold_ms * 0.001
+        if not is_right_wheel:
+            return (not self.motor_active_left) and (self.motor_idle_s_left >= hold_s)
+        return (not self.motor_active_right) and (self.motor_idle_s_right >= hold_s)
+
     def on_pulse_isr(self, is_right_wheel: bool, motor_dir_sign: int, now_us: int) -> bool:
+        if self.is_channel_gated(is_right_wheel):
+            return False
         step = -1 if motor_dir_sign < 0 else 1
         min_dt = self.cfg.odometry.enc_min_pulse_interval_us
         now32 = now_us & 0xFFFFFFFF
@@ -116,6 +140,17 @@ class WheelOdometry:
     def update(self, dt_s: float) -> None:
         if dt_s <= 0.0:
             dt_s = 0.01
+        if self.motor_gate_enabled:
+            if self.motor_active_left:
+                self.motor_idle_s_left = 0.0
+            elif self.motor_idle_s_left < 10.0:
+                self.motor_idle_s_left += dt_s
+
+            if self.motor_active_right:
+                self.motor_idle_s_right = 0.0
+            elif self.motor_idle_s_right < 10.0:
+                self.motor_idle_s_right += dt_s
+
         cur_l = self.ticks_left
         cur_r = self.ticks_right
         d_l = cur_l - self.prev_ticks_left

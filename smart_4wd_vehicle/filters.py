@@ -266,6 +266,8 @@ class UltrasonicPipeline:
     def invalidate(self) -> None:
         self.median.buffer.clear()
         self.median.out_of_range_count = 0
+        self.median.last_valid_cm = self.median.max_valid_cm
+        self.kalman.d_cm = self.median.max_valid_cm
         self.kalman.initialized = False
         self.kalman.d_dot_cms = 0.0
 

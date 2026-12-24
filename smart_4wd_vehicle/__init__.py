@@ -1,4 +1,4 @@
-"""STM32F103 & nRF24L01+ Eldiven Kontrollu Akilli Otonom 4WD Arac Cekirdek Paketi."""
+"""ESP32-WROOM-32 & ESP-NOW Eldiven Kontrollu Akilli Otonom 4WD Arac Paketi."""
 
 from .config import (
     CONFIG,
@@ -32,13 +32,14 @@ from .filters import (
     compute_accel_angles,
 )
 from .odometry import WheelOdometry
-from .rf_protocol import DriveMode, RfControlPacket
+from .espnow_protocol import DriveMode, EspNowControlPacket
 
 __all__ = [
     "CONFIG",
     "AutoSubState",
     "ControlConfig",
     "DriveMode",
+    "EspNowControlPacket",
     "FilterConfig",
     "GloveButtonManager",
     "GloveCalibration",
@@ -48,7 +49,6 @@ __all__ = [
     "OdometryConfig",
     "ParkLedColor",
     "ParkSubState",
-    "RfControlPacket",
     "SystemState",
     "TimingConfig",
     "UltrasonicKalman",

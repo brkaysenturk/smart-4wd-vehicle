@@ -1,11 +1,14 @@
-"""nRF24L01+ 11-byte paket protokolu (stm32/common/rf_protocol.h eslenigi)."""
+"""ESP-NOW 11-byte paket protokolu (esp32/common/espnow_protocol.h eslenigi)."""
 
 from dataclasses import dataclass
 from enum import IntEnum
 import struct
 
-RF_PACKET_MAGIC = 0xA5
-RF_FLAG_CALIBRATED = 0x01
+ESPNOW_PACKET_MAGIC = 0xA5
+ESPNOW_FLAG_CALIBRATED = 0x01
+ESPNOW_FLAG_AUTO_RUNNING = 0x02
+ESPNOW_FLAG_PARK_LEFT = 0x04
+ESPNOW_FLAG_PARK_RUNNING = 0x08
 _STRUCT_FMT = "<BHBBhhBB"
 
 
@@ -29,13 +32,13 @@ def _crc8(data: bytes) -> int:
 
 
 @dataclass
-class RfControlPacket:
+class EspNowControlPacket:
     seq_num: int
     mode: DriveMode
     cruise_speed_pct: int
     pitch_deg: float
     roll_deg: float
-    flags: int = RF_FLAG_CALIBRATED
+    flags: int = ESPNOW_FLAG_CALIBRATED
 
     def pack(self) -> bytes:
         pitch_c = max(-90.0, min(90.0, self.pitch_deg))
@@ -44,7 +47,7 @@ class RfControlPacket:
         roll_x10 = int(round(roll_c * 10.0))
         body = struct.pack(
             "<BHBBhhB",
-            RF_PACKET_MAGIC,
+            ESPNOW_PACKET_MAGIC,
             self.seq_num & 0xFFFF,
             int(self.mode),
             int(self.cruise_speed_pct),
@@ -55,11 +58,11 @@ class RfControlPacket:
         return body + bytes([_crc8(body)])
 
     @classmethod
-    def unpack(cls, raw: bytes) -> "RfControlPacket":
+    def unpack(cls, raw: bytes) -> "EspNowControlPacket":
         if len(raw) != struct.calcsize(_STRUCT_FMT):
-            raise ValueError("Gecersiz RF paket boyutu")
+            raise ValueError("Gecersiz ESP-NOW paket boyutu")
         magic, seq, mode_val, spd, p10, r10, flags, chk = struct.unpack(_STRUCT_FMT, raw)
-        if magic != RF_PACKET_MAGIC:
+        if magic != ESPNOW_PACKET_MAGIC:
             raise ValueError("Gecersiz magic bayti")
         if chk != _crc8(raw[:-1]):
             raise ValueError("Checksum hatasi")

@@ -6,7 +6,14 @@ from typing import Optional, Tuple
 
 from .config import CONFIG, VehicleConfig
 from .odometry import WheelOdometry
-from .rf_protocol import RF_FLAG_CALIBRATED, DriveMode, RfControlPacket
+from .espnow_protocol import (
+    ESPNOW_FLAG_AUTO_RUNNING,
+    ESPNOW_FLAG_CALIBRATED,
+    ESPNOW_FLAG_PARK_LEFT,
+    ESPNOW_FLAG_PARK_RUNNING,
+    DriveMode,
+    EspNowControlPacket,
+)
 
 
 class SystemState(IntEnum):
@@ -137,7 +144,7 @@ def compute_adas_throttle_scale(
 
 
 class GloveButtonManager:
-    """Sabit gorevli 3 eldiven butonu (debouncing + yalnizca Mod 1'de Hiz +/-)."""
+    """4 modda akilli gorevli 3 eldiven butonu (debouncing + mod bazli kontroller)."""
 
     def __init__(self, cfg: VehicleConfig = CONFIG) -> None:
         self.cfg = cfg
@@ -146,6 +153,30 @@ class GloveButtonManager:
         self.last_change_ms = [0, 0, 0]
         self.current_mode = DriveMode.MODE_1_CRUISE
         self.cruise_speed_pct = 0
+        self.joystick_max_speed_pct = cfg.control.joystick_max_cap_pct
+        self.auto_speed_pct = cfg.control.auto_speed_mid_pct
+        self.auto_running = False
+        self.park_left = False
+        self.park_running = False
+
+    def get_active_speed_pct(self) -> int:
+        if self.current_mode == DriveMode.MODE_1_CRUISE:
+            return self.cruise_speed_pct
+        if self.current_mode == DriveMode.MODE_2_JOYSTICK:
+            return self.joystick_max_speed_pct
+        if self.current_mode == DriveMode.MODE_3_AUTONOMOUS:
+            return self.auto_speed_pct
+        return 0
+
+    def get_packet_flags(self) -> int:
+        flags = ESPNOW_FLAG_CALIBRATED
+        if self.auto_running:
+            flags |= ESPNOW_FLAG_AUTO_RUNNING
+        if self.park_left:
+            flags |= ESPNOW_FLAG_PARK_LEFT
+        if self.park_running:
+            flags |= ESPNOW_FLAG_PARK_RUNNING
+        return flags
 
     def update(
         self,
@@ -154,6 +185,7 @@ class GloveButtonManager:
         btn_speed_up_pressed: bool,
         btn_speed_down_pressed: bool,
     ) -> None:
+        c = self.cfg.control
         inputs = [btn_mode_pressed, btn_speed_up_pressed, btn_speed_down_pressed]
         for i in range(3):
             if inputs[i] != self.raw_state[i]:
@@ -168,18 +200,46 @@ class GloveButtonManager:
                         if nxt > int(DriveMode.MODE_4_PARALLEL_PARK):
                             nxt = int(DriveMode.MODE_1_CRUISE)
                         self.current_mode = DriveMode(nxt)
+                        self.auto_running = False
+                        self.park_running = False
                         if self.current_mode == DriveMode.MODE_1_CRUISE:
                             self.cruise_speed_pct = 0
-                    elif i == 1 and self.current_mode == DriveMode.MODE_1_CRUISE:
-                        self.cruise_speed_pct = min(
-                            self.cfg.control.cruise_max_speed_pct,
-                            self.cruise_speed_pct + self.cfg.control.cruise_speed_step_pct,
-                        )
-                    elif i == 2 and self.current_mode == DriveMode.MODE_1_CRUISE:
-                        self.cruise_speed_pct = max(
-                            0,
-                            self.cruise_speed_pct - self.cfg.control.cruise_speed_step_pct,
-                        )
+                    elif i == 1:
+                        if self.current_mode == DriveMode.MODE_1_CRUISE:
+                            self.cruise_speed_pct = min(
+                                c.cruise_max_speed_pct,
+                                self.cruise_speed_pct + c.cruise_speed_step_pct,
+                            )
+                        elif self.current_mode == DriveMode.MODE_2_JOYSTICK:
+                            self.joystick_max_speed_pct = min(
+                                c.joystick_max_cap_pct,
+                                self.joystick_max_speed_pct + c.joystick_cap_step_pct,
+                            )
+                        elif self.current_mode == DriveMode.MODE_3_AUTONOMOUS:
+                            self.auto_running = not self.auto_running
+                        elif self.current_mode == DriveMode.MODE_4_PARALLEL_PARK:
+                            if not self.park_running:
+                                self.park_left = not self.park_left
+                    elif i == 2:
+                        if self.current_mode == DriveMode.MODE_1_CRUISE:
+                            self.cruise_speed_pct = max(
+                                0,
+                                self.cruise_speed_pct - c.cruise_speed_step_pct,
+                            )
+                        elif self.current_mode == DriveMode.MODE_2_JOYSTICK:
+                            self.joystick_max_speed_pct = max(
+                                c.joystick_min_cap_pct,
+                                self.joystick_max_speed_pct - c.joystick_cap_step_pct,
+                            )
+                        elif self.current_mode == DriveMode.MODE_3_AUTONOMOUS:
+                            if self.auto_speed_pct == c.auto_speed_mid_pct:
+                                self.auto_speed_pct = c.auto_speed_high_pct
+                            elif self.auto_speed_pct == c.auto_speed_high_pct:
+                                self.auto_speed_pct = c.auto_speed_low_pct
+                            else:
+                                self.auto_speed_pct = c.auto_speed_mid_pct
+                        elif self.current_mode == DriveMode.MODE_4_PARALLEL_PARK:
+                            self.park_running = not self.park_running
 
 
 @dataclass
@@ -201,10 +261,15 @@ class VehicleCommandOutput:
     armed: bool
     speed_display_pct: int
     actual_speed_cms: float
+    auto_paused: bool = False
+    park_paused: bool = False
+    park_left_side: bool = False
+    park_completed: bool = False
+    target_speed_pct: int = 0
 
 
 class VehicleFSM:
-    """stm32/common/drive_control.c ile birebir eslenik arac durum makinesi."""
+    """esp32/common/drive_control.c ile birebir eslenik arac durum makinesi."""
 
     def __init__(self, start_ms: int = 0, cfg: VehicleConfig = CONFIG) -> None:
         self.cfg = cfg
@@ -218,7 +283,7 @@ class VehicleFSM:
         self.has_ever_connected = False
         self.rx_seen_first_packet = False
         self.armed = False
-        self.last_pkt: Optional[RfControlPacket] = None
+        self.last_pkt: Optional[EspNowControlPacket] = None
 
         self.current_pwm_left = 0.0
         self.current_pwm_right = 0.0
@@ -245,6 +310,7 @@ class VehicleFSM:
         self.park_turn_start_heading_deg = 0.0
         self.park_saw_first_wall = False
         self.park_rear_needs_settle = False
+        self.park_left_side = False
 
         self.last_beep_toggle_ms = start_ms
         self.buzzer_phase = False
@@ -266,9 +332,10 @@ class VehicleFSM:
         self.park_turn_start_heading_deg = 0.0
         self.park_saw_first_wall = False
         self.park_rear_needs_settle = False
+        self.park_left_side = False
 
-    def on_rf_packet(self, pkt: RfControlPacket, now_ms: int) -> None:
-        if (pkt.flags & RF_FLAG_CALIBRATED) == 0:
+    def on_espnow_packet(self, pkt: EspNowControlPacket, now_ms: int) -> None:
+        if (pkt.flags & ESPNOW_FLAG_CALIBRATED) == 0:
             return
 
         if self.rx_seen_first_packet:
@@ -300,7 +367,7 @@ class VehicleFSM:
         if self.sys_state in (SystemState.WAIT_SIGNAL, SystemState.FAILSAFE):
             self.sys_state = SystemState.RUNNING
 
-    def _is_packet_neutral_for_arming(self, pkt: RfControlPacket) -> bool:
+    def _is_packet_neutral_for_arming(self, pkt: EspNowControlPacket) -> bool:
         c = self.cfg.control
         imu_neutral = (
             abs(pkt.pitch_deg) <= c.deadzone_pitch_deg
@@ -310,6 +377,10 @@ class VehicleFSM:
             return pkt.cruise_speed_pct == 0
         if pkt.mode == DriveMode.MODE_2_JOYSTICK:
             return imu_neutral
+        if pkt.mode == DriveMode.MODE_3_AUTONOMOUS:
+            return imu_neutral and (pkt.flags & ESPNOW_FLAG_AUTO_RUNNING) == 0
+        if pkt.mode == DriveMode.MODE_4_PARALLEL_PARK:
+            return imu_neutral and (pkt.flags & ESPNOW_FLAG_PARK_RUNNING) == 0
         return imu_neutral and pkt.cruise_speed_pct == 0
 
     def _update_buzzer(self, now_ms: int, half_period_ms: int, active: bool) -> bool:
@@ -360,7 +431,8 @@ class VehicleFSM:
         odom_dual_healthy = odom is not None and odom.is_dual_healthy()
 
         if self.sys_state == SystemState.BOOT_SELFTEST:
-            step = (now_ms - self.boot_start_ms) // t.selftest_step_ms
+            elapsed = now_ms - self.boot_start_ms
+            step = elapsed // t.selftest_step_ms
             front_servo = m.servo_angle_center_deg
             rear_servo = m.servo_angle_center_deg
             park_led = ParkLedColor.OFF
@@ -370,19 +442,21 @@ class VehicleFSM:
             if step == 0:
                 front_servo = m.servo_angle_right_deg
                 park_led = ParkLedColor.GREEN
-            elif step == 1:
+            elif step in (1, 2):
                 front_servo = m.servo_angle_left_deg
                 park_led = ParkLedColor.YELLOW
-            elif step == 2:
-                park_led = ParkLedColor.RED
             elif step == 3:
+                front_servo = m.servo_angle_center_deg
+                park_led = ParkLedColor.RED
+            elif step == 4:
                 rear_servo = m.servo_angle_right_deg
                 brake_led = True
-            elif step == 4:
+            elif step in (5, 6):
                 rear_servo = m.servo_angle_left_deg
                 reverse_led = True
-            elif step == 5:
-                buzzer = True
+            elif step == 7:
+                rear_servo = m.servo_angle_center_deg
+                buzzer = elapsed < (7 * t.selftest_step_ms + 200)
             else:
                 self.sys_state = (
                     SystemState.RUNNING if self.rx_seen_first_packet else SystemState.WAIT_SIGNAL
@@ -504,8 +578,14 @@ class VehicleFSM:
         adas_fwd_blocked = False
         adas_rev_blocked = False
         is_braking = False
+        auto_paused = False
+        park_paused = False
+        park_left_side = False
+        park_completed = False
+        target_speed_pct = 0
 
         if self.active_mode == DriveMode.MODE_1_CRUISE:
+            target_speed_pct = min(pkt.cruise_speed_pct, c.cruise_max_speed_pct)
             adas_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
                 front_dist_cm,
                 front_approach_cms,
@@ -529,11 +609,23 @@ class VehicleFSM:
             )
 
         elif self.active_mode == DriveMode.MODE_2_JOYSTICK:
-            raw_throttle = apply_deadzone_and_expo(
-                pkt.pitch_deg, c.deadzone_pitch_deg, c.max_tilt_deg, c.expo_factor
+            if c.joystick_min_cap_pct <= pkt.cruise_speed_pct <= c.joystick_max_cap_pct:
+                cap_scale = pkt.cruise_speed_pct / 100.0
+                target_speed_pct = pkt.cruise_speed_pct
+            else:
+                cap_scale = 1.0
+                target_speed_pct = c.joystick_max_cap_pct
+            raw_throttle = (
+                apply_deadzone_and_expo(
+                    pkt.pitch_deg, c.deadzone_pitch_deg, c.max_tilt_deg, c.expo_factor
+                )
+                * cap_scale
             )
-            steer_norm = apply_deadzone_and_expo(
-                pkt.roll_deg, c.deadzone_roll_deg, c.max_tilt_deg, c.expo_factor
+            steer_norm = (
+                apply_deadzone_and_expo(
+                    pkt.roll_deg, c.deadzone_roll_deg, c.max_tilt_deg, c.expo_factor
+                )
+                * cap_scale
             )
             front_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
                 front_dist_cm,
@@ -558,10 +650,23 @@ class VehicleFSM:
             )
 
         elif self.active_mode == DriveMode.MODE_3_AUTONOMOUS:
+            auto_run = (pkt.flags & ESPNOW_FLAG_AUTO_RUNNING) != 0
             elapsed = now_ms - self.auto_state_start_ms
-            auto_spd = m.auto_cruise_speed_pct / 100.0
+            if c.auto_speed_low_pct <= pkt.cruise_speed_pct <= 100:
+                auto_spd = pkt.cruise_speed_pct / 100.0
+                target_speed_pct = pkt.cruise_speed_pct
+            else:
+                auto_spd = m.auto_cruise_speed_pct / 100.0
+                target_speed_pct = m.auto_cruise_speed_pct
             turn_spd = m.auto_turn_speed_pct / 100.0
-            if self.auto_state == AutoSubState.DRIVE_FORWARD:
+            if not auto_run:
+                is_braking = True
+                throttle_norm = 0.0
+                target_norm_l = 0.0
+                target_norm_r = 0.0
+                self._reset_mode3(now_ms)
+                auto_paused = True
+            elif self.auto_state == AutoSubState.DRIVE_FORWARD:
                 auto_scale, adas_front_active, adas_fwd_blocked = compute_adas_throttle_scale(
                     front_dist_cm,
                     front_approach_cms,
@@ -651,131 +756,162 @@ class VehicleFSM:
                     self.auto_state_start_ms = now_ms
 
         elif self.active_mode == DriveMode.MODE_4_PARALLEL_PARK:
+            park_run = (pkt.flags & ESPNOW_FLAG_PARK_RUNNING) != 0
+            req_left = (pkt.flags & ESPNOW_FLAG_PARK_LEFT) != 0
             elapsed = now_ms - self.park_state_start_ms
             search_spd = m.park_search_speed_pct / 100.0
             man_spd = m.park_maneuver_speed_pct / 100.0
-            if self.park_state == ParkSubState.TURN_SENSOR_SIDE:
-                front_servo = m.servo_angle_right_deg
-                if elapsed >= m.auto_servo_settle_ms:
-                    self.park_saw_first_wall = False
-                    self.park_state = ParkSubState.PASS_FIRST_OBSTACLE
-                    self.park_state_start_ms = now_ms
-            elif self.park_state == ParkSubState.PASS_FIRST_OBSTACLE:
-                front_servo = m.servo_angle_right_deg
-                throttle_norm = search_spd
-                target_norm_l = search_spd
-                target_norm_r = search_spd
-                if front_dist_cm <= m.park_side_wall_max_cm:
-                    self.park_saw_first_wall = True
-                if (
-                    self.park_saw_first_wall
-                    and front_dist_cm > m.park_gap_min_depth_cm
-                    and elapsed >= 250
-                ):
-                    self.park_state = ParkSubState.MEASURE_GAP
-                    self.park_state_start_ms = now_ms
-                    self.park_gap_start_ms = now_ms
-                    self.park_gap_start_dist_cm = odom_abs_cm
-            elif self.park_state == ParkSubState.MEASURE_GAP:
-                front_servo = m.servo_angle_right_deg
-                throttle_norm = search_spd
-                target_norm_l = search_spd
-                target_norm_r = search_spd
-                if front_dist_cm >= m.park_gap_min_depth_cm:
-                    gap_ok = (
-                        (odom_abs_cm - self.park_gap_start_dist_cm) >= m.park_min_gap_cm
-                        if odom_active
-                        else (now_ms - self.park_gap_start_ms) >= m.park_min_gap_time_ms
-                    )
-                    if gap_ok:
-                        self.park_state = ParkSubState.STOP_BEFORE_MANEUVER
-                        self.park_state_start_ms = now_ms
-                elif front_dist_cm < (m.park_gap_min_depth_cm - m.park_gap_hysteresis_cm):
-                    self.park_gap_start_ms = now_ms
-                    self.park_gap_start_dist_cm = odom_abs_cm
-            elif self.park_state == ParkSubState.STOP_BEFORE_MANEUVER:
-                front_servo = m.servo_angle_right_deg
-                rear_servo = m.servo_angle_right_deg
+            if not park_run:
+                self._reset_mode4(now_ms)
+                self.park_left_side = req_left
+                side_servo = m.servo_angle_left_deg if self.park_left_side else m.servo_angle_right_deg
+                front_servo = side_servo
+                rear_servo = m.servo_angle_center_deg
                 is_braking = True
-                if elapsed >= m.auto_servo_settle_ms:
-                    self.park_turn_start_heading_deg = odom_heading_deg
-                    self.park_rear_needs_settle = False
-                    self.park_state = ParkSubState.PHASE_T1_BACK_RIGHT
-                    self.park_state_start_ms = now_ms
-            elif self.park_state == ParkSubState.PHASE_T1_BACK_RIGHT:
-                front_servo = m.servo_angle_right_deg
-                rear_servo = m.servo_angle_right_deg
-                if rear_dist_cm <= c.adas_critical_dist_cm:
-                    adas_rev_blocked = True
-                    is_braking = True
-                    self.park_rear_needs_settle = True
-                    self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
-                    self.park_state_start_ms = now_ms
-                else:
-                    throttle_norm = -man_spd
-                    target_norm_l = -man_spd
-                    target_norm_r = -0.06
-                    if odom_dual_healthy:
-                        d_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
-                        t1_done = d_h >= m.park_turn_target_deg or elapsed >= (
-                            2 * m.park_t1_back_right_ms
+                throttle_norm = 0.0
+                target_norm_l = 0.0
+                target_norm_r = 0.0
+                park_paused = True
+                park_left_side = self.park_left_side
+            else:
+                side_servo = m.servo_angle_left_deg if self.park_left_side else m.servo_angle_right_deg
+                park_left_side = self.park_left_side
+                if self.park_state == ParkSubState.TURN_SENSOR_SIDE:
+                    self.park_left_side = req_left
+                    side_servo = m.servo_angle_left_deg if self.park_left_side else m.servo_angle_right_deg
+                    park_left_side = self.park_left_side
+                    front_servo = side_servo
+                    if elapsed >= m.auto_servo_settle_ms:
+                        self.park_saw_first_wall = False
+                        self.park_state = ParkSubState.PASS_FIRST_OBSTACLE
+                        self.park_state_start_ms = now_ms
+                elif self.park_state == ParkSubState.PASS_FIRST_OBSTACLE:
+                    front_servo = side_servo
+                    throttle_norm = search_spd
+                    target_norm_l = search_spd
+                    target_norm_r = search_spd
+                    if front_dist_cm <= m.park_side_wall_max_cm:
+                        self.park_saw_first_wall = True
+                    if (
+                        self.park_saw_first_wall
+                        and front_dist_cm > m.park_gap_min_depth_cm
+                        and elapsed >= 250
+                    ):
+                        self.park_state = ParkSubState.MEASURE_GAP
+                        self.park_state_start_ms = now_ms
+                        self.park_gap_start_ms = now_ms
+                        self.park_gap_start_dist_cm = odom_abs_cm
+                elif self.park_state == ParkSubState.MEASURE_GAP:
+                    front_servo = side_servo
+                    throttle_norm = search_spd
+                    target_norm_l = search_spd
+                    target_norm_r = search_spd
+                    if front_dist_cm >= m.park_gap_min_depth_cm:
+                        gap_ok = (
+                            (odom_abs_cm - self.park_gap_start_dist_cm) >= m.park_min_gap_cm
+                            if odom_active
+                            else (now_ms - self.park_gap_start_ms) >= m.park_min_gap_time_ms
                         )
-                    else:
-                        t1_done = elapsed >= m.park_t1_back_right_ms
-                    if t1_done:
-                        self.park_state = ParkSubState.PHASE_T2_BACK_STRAIGHT
-                        self.park_state_start_ms = now_ms
-            elif self.park_state == ParkSubState.PHASE_T2_BACK_STRAIGHT:
-                if rear_dist_cm <= c.adas_critical_dist_cm and elapsed >= 180:
-                    adas_rev_blocked = True
-                    is_braking = True
-                    self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
-                    self.park_state_start_ms = now_ms
-                else:
-                    throttle_norm = -man_spd
-                    target_norm_l = -man_spd
-                    target_norm_r = -man_spd
-                    if elapsed >= m.park_t2_back_straight_ms:
-                        self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
-                        self.park_state_start_ms = now_ms
-            elif self.park_state == ParkSubState.PHASE_T3_BACK_LEFT:
-                if self.park_rear_needs_settle:
+                        if gap_ok:
+                            self.park_state = ParkSubState.STOP_BEFORE_MANEUVER
+                            self.park_state_start_ms = now_ms
+                    elif front_dist_cm < (m.park_gap_min_depth_cm - m.park_gap_hysteresis_cm):
+                        self.park_gap_start_ms = now_ms
+                        self.park_gap_start_dist_cm = odom_abs_cm
+                elif self.park_state == ParkSubState.STOP_BEFORE_MANEUVER:
+                    front_servo = side_servo
+                    rear_servo = side_servo
                     is_braking = True
                     if elapsed >= m.auto_servo_settle_ms:
+                        self.park_turn_start_heading_deg = odom_heading_deg
                         self.park_rear_needs_settle = False
+                        self.park_state = ParkSubState.PHASE_T1_BACK_RIGHT
                         self.park_state_start_ms = now_ms
-                elif rear_dist_cm <= c.adas_critical_dist_cm:
-                    adas_rev_blocked = True
-                    is_braking = True
-                    self.park_state = ParkSubState.PHASE_T4_ALIGN_FWD
-                    self.park_state_start_ms = now_ms
-                else:
-                    throttle_norm = -man_spd
-                    target_norm_l = -0.06
-                    target_norm_r = -man_spd
-                    if odom_dual_healthy and elapsed >= 200:
-                        rem_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
-                        t3_done = rem_h <= 5.0 or elapsed >= (2 * m.park_t3_back_left_ms)
+                elif self.park_state == ParkSubState.PHASE_T1_BACK_RIGHT:
+                    front_servo = side_servo
+                    rear_servo = side_servo
+                    if rear_dist_cm <= c.adas_critical_dist_cm:
+                        adas_rev_blocked = True
+                        is_braking = True
+                        self.park_rear_needs_settle = True
+                        self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
+                        self.park_state_start_ms = now_ms
                     else:
-                        t3_done = elapsed >= m.park_t3_back_left_ms
-                    if t3_done:
+                        throttle_norm = -man_spd
+                        if self.park_left_side:
+                            target_norm_l = -0.06
+                            target_norm_r = -man_spd
+                        else:
+                            target_norm_l = -man_spd
+                            target_norm_r = -0.06
+                        if odom_dual_healthy:
+                            d_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
+                            t1_done = d_h >= m.park_turn_target_deg or elapsed >= (
+                                2 * m.park_t1_back_right_ms
+                            )
+                        else:
+                            t1_done = elapsed >= m.park_t1_back_right_ms
+                        if t1_done:
+                            self.park_state = ParkSubState.PHASE_T2_BACK_STRAIGHT
+                            self.park_state_start_ms = now_ms
+                elif self.park_state == ParkSubState.PHASE_T2_BACK_STRAIGHT:
+                    if rear_dist_cm <= c.adas_critical_dist_cm and elapsed >= 180:
+                        adas_rev_blocked = True
+                        is_braking = True
+                        self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
+                        self.park_state_start_ms = now_ms
+                    else:
+                        throttle_norm = -man_spd
+                        target_norm_l = -man_spd
+                        target_norm_r = -man_spd
+                        if elapsed >= m.park_t2_back_straight_ms:
+                            self.park_state = ParkSubState.PHASE_T3_BACK_LEFT
+                            self.park_state_start_ms = now_ms
+                elif self.park_state == ParkSubState.PHASE_T3_BACK_LEFT:
+                    if self.park_rear_needs_settle:
+                        is_braking = True
+                        if elapsed >= m.auto_servo_settle_ms:
+                            self.park_rear_needs_settle = False
+                            self.park_state_start_ms = now_ms
+                    elif rear_dist_cm <= c.adas_critical_dist_cm:
+                        adas_rev_blocked = True
+                        is_braking = True
                         self.park_state = ParkSubState.PHASE_T4_ALIGN_FWD
                         self.park_state_start_ms = now_ms
-            elif self.park_state == ParkSubState.PHASE_T4_ALIGN_FWD:
-                if front_dist_cm <= c.adas_critical_dist_cm:
-                    adas_fwd_blocked = True
-                    is_braking = True
-                    self.park_state = ParkSubState.DONE
-                    self.park_state_start_ms = now_ms
-                else:
-                    throttle_norm = search_spd * 0.85
-                    target_norm_l = throttle_norm
-                    target_norm_r = throttle_norm
-                    if elapsed >= m.park_t4_forward_align_ms:
+                    else:
+                        throttle_norm = -man_spd
+                        if self.park_left_side:
+                            target_norm_l = -man_spd
+                            target_norm_r = -0.06
+                        else:
+                            target_norm_l = -0.06
+                            target_norm_r = -man_spd
+                        if odom_dual_healthy and elapsed >= 200:
+                            rem_h = abs(odom_heading_deg - self.park_turn_start_heading_deg)
+                            t3_done = rem_h <= 5.0 or elapsed >= (2 * m.park_t3_back_left_ms)
+                        else:
+                            t3_done = elapsed >= m.park_t3_back_left_ms
+                        if t3_done:
+                            self.park_state = ParkSubState.PHASE_T4_ALIGN_FWD
+                            self.park_state_start_ms = now_ms
+                elif self.park_state == ParkSubState.PHASE_T4_ALIGN_FWD:
+                    if front_dist_cm <= c.adas_critical_dist_cm:
+                        adas_fwd_blocked = True
+                        is_braking = True
                         self.park_state = ParkSubState.DONE
                         self.park_state_start_ms = now_ms
-            else:
-                is_braking = True
+                        park_completed = True
+                    else:
+                        throttle_norm = search_spd * 0.85
+                        target_norm_l = throttle_norm
+                        target_norm_r = throttle_norm
+                        if elapsed >= m.park_t4_forward_align_ms:
+                            self.park_state = ParkSubState.DONE
+                            self.park_state_start_ms = now_ms
+                            park_completed = True
+                else:
+                    is_braking = True
+                    park_completed = True
 
         target_pwm_l = map_norm_to_pwm(target_norm_l, c.min_pwm, c.max_pwm)
         target_pwm_r = map_norm_to_pwm(target_norm_r, c.min_pwm, c.max_pwm)
@@ -898,4 +1034,9 @@ class VehicleFSM:
             armed=self.armed,
             speed_display_pct=speed_pct,
             actual_speed_cms=odom_speed_cms,
+            auto_paused=auto_paused,
+            park_paused=park_paused,
+            park_left_side=park_left_side,
+            park_completed=park_completed,
+            target_speed_pct=target_speed_pct,
         )
