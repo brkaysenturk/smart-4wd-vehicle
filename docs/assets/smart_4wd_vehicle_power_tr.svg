@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; background-color: #FFFFFF; color-scheme: light;" width="1480" height="760" viewBox="0 0 1480 760" role="img">
+<defs>
+<marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
+<marker id="arrow-0369A1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0369A1"/></marker>
+<marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="1480" height="760" fill="#FFFFFF"/>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Eldiven Kontrollü Akıllı Otonom 4WD Araç - Güç Dağıtımı ve Yıldız Topraklama (v2.0)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">İzole Motor Hattı (3S LiPo 11.1V/12.6V) ve Regüleli 5V Buck Mantık/Servo Hattı | Ortak Yıldız GND | 3.3V GPIO Koruması (1k/2k Echo Bölücü)</text>
+<rect x="28" y="84" width="886" height="646" rx="14" ry="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="46" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">1. ARAÇ GÜÇ ALANI (3S LiPo 11.1V Nominal / 12.6V Tam Şarj)</text>
+<rect x="52" y="130" width="244" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3S LiPo Batarya Paketi</text>
+<text x="68" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">11.1V Nom / 12.6V Maks (20C+)</text>
+<text x="68" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- XT60 + 5A-10A inline sigorta</text>
+<text x="68" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 6A-10A ana ON/OFF anahtar</text>
+<text x="68" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3S balans alarmı (3.5V/hücre)</text>
+<text x="68" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Kesim &gt;= 9.9V (3.3V/hücre)</text>
+<rect x="336" y="130" width="250" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="336" y="130" width="5" height="162" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="352" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Motor Sürücü Hattı (VM)</text>
+<text x="352" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">TB6612FNG / L298N (3S LiPo VM)</text>
+<text x="352" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4x 6V sarı TT motor sürüşü</text>
+<text x="352" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MAX_PWM = 540/999 (~6.0V etkin)</text>
+<text x="352" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470 uF 25V VM + 4x 100 nF EMI</text>
+<text x="352" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 18-20 AWG direkt GND dönüşü</text>
+<rect x="336" y="326" width="250" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
+<rect x="336" y="326" width="5" height="166" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="352" y="351" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Buck Regülatör</text>
+<text x="352" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">LM2596 / MP1584 (5.00V Çıkış)</text>
+<text x="352" y="389" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 11.1V-12.6V -&gt; tam 5.00V</text>
+<text x="352" y="406" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 470-1000 uF (25V) çıkış filtre</text>
+<text x="352" y="423" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MCU&#x27;yu motor gerilim düşümünden korur</text>
+<text x="352" y="440" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 5V pertinaks dağıtımını besler</text>
+<rect x="626" y="130" width="264" height="362" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
+<rect x="626" y="130" width="5" height="362" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="642" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Pertinaks Dağıtımı</text>
+<text x="642" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">Regüleli Mantık, Radar ve Servo</text>
+<text x="642" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- ESP32 5V pin -&gt; 3.3V LDO -&gt; OLED</text>
+<text x="642" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x SG90 Servo (GPIO 18 / 19)</text>
+<text x="642" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x HC-SR04 Sensör (TRIG 16/17)</text>
+<text x="642" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 1k/2k bölücü -&gt; GPIO 34/35 ECHO</text>
+<text x="642" y="261" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 3.3V besleme (GPIO 36/39)</text>
+<text x="642" y="278" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pasif Buzzer (GPIO 23, 2.5 kHz)</text>
+<text x="642" y="295" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Harici LED&#x27;ler devre dışı (17 GPIO)</text>
+<text x="642" y="312" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yumuşak 80°/s çift servo açılış</text>
+<text x="642" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 5V Buck tepe akımını düşürür</text>
+<text x="642" y="346" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- TB6612FNG STBY -&gt; direkt 3V3</text>
+<text x="876" y="482" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Kesin 3.3V Güvenliği</text>
+<rect x="52" y="554" width="838" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="554" width="5" height="148" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="579" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ARAÇ ORTAK YILDIZ TOPRAK BARASI (Pertinaks Bakır Hat)</text>
+<text x="68" y="597" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Toprak Döngülerini ve Reset Brownout Riskini Önleyen Tek Nokta Referans</text>
+<text x="68" y="617" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pil (-), Motor Sürücü GND, 5V Buck GND, ESP32 GND, 2x SG90, 2x HC-SR04, 2x LM393, 1k/2k Bölücü, OLED ve Buzzer burada birleşir</text>
+<text x="68" y="634" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yüksek akımlı motor dönüş hatları I2C / Echo / Enkoder sinyal toprağından ayrı yıldız noktasına bağlanır</text>
+<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yazılımsal rampa sınırlayıcı (2200 PWM/s) ani 3S LiPo akım darbelerini yumuşatır</text>
+<path d="M 296 210 L 336 210" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<path d="M 296 236 L 316 236 L 316 408 L 336 408" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<path d="M 586 408 L 626 408" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="578.0" y="376" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="606" y="389.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">5.00V</text>
+<path d="M 174 292 L 174 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<rect x="146.0" y="414" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.1" opacity="1.0"/>
+<text x="174" y="427.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#475569" font-weight="bold" text-anchor="middle" opacity="1.0">GND</text>
+<path d="M 461 492 L 461 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<path d="M 758 492 L 758 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<rect x="944" y="84" width="508" height="646" rx="14" ry="14" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="962" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">2. ELDİVEN GÜÇ ALANI (18650 + TP4056, Boost Yok)</text>
+<rect x="984" y="130" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
+<rect x="984" y="130" width="5" height="112" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1000" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">1x 18650 Li-ion (3.7V) + Korumalı TP4056</text>
+<text x="1000" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">DW01A + 8205A Koruma | ON/OFF Anahtar + 470 uF</text>
+<text x="1000" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- TP4056 OUT+ -&gt; Anahtar -&gt; 470 uF -&gt; C3 5V pini</text>
+<text x="1000" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MT3608 boost gerekmez (~%85-90 verimlilik)</text>
+<rect x="984" y="286" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
+<rect x="984" y="286" width="5" height="112" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1000" y="311" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-C3 SuperMini (5V Giriş -&gt; ME6211 LDO)</text>
+<text x="1000" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">Düşük Düşümlü 3.3V LDO (~0.3V) | 11 dBm TX Limiti</text>
+<text x="1000" y="349" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3.7V-4.2V 1S pilden ~3.4V seviyesine kadar çalışır</text>
+<text x="1000" y="366" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- MPU-6050 ve 3x buton besler (GPIO 3/1/4, LED 8 yok)</text>
+<rect x="970" y="444" width="214" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="970" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="986" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dahili 2.4 GHz Anten</text>
+<text x="986" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Seramik Anten (C3)</text>
+<text x="986" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- SuperMini üzerinde hazır</text>
+<text x="986" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- WiFi.setTxPower(11 dBm)</text>
+<text x="986" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Düşük tepe akım tüketimi</text>
+<rect x="1206" y="444" width="220" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="1206" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1222" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 (GY-521)</text>
+<text x="1222" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C 400 kHz Sensör (3.3V)</text>
+<text x="1222" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- C3 3V3 pininden beslenir</text>
+<text x="1222" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz 14-byte burst okuma</text>
+<text x="1222" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 6 (SDA) / 10 (SCL)</text>
+<rect x="970" y="604" width="456" height="98" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
+<rect x="970" y="604" width="5" height="98" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="986" y="629" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ELDİVEN ORTAK GND BARASI (Pertinaks)</text>
+<text x="986" y="647" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Pil (-), ESP32-C3, MPU-6050 ve 3x Buton Ortak Referansı</text>
+<text x="986" y="667" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 3 / 1 / 4 butonları doğrudan ortak GND&#x27;ye çeker</text>
+<path d="M 1198 242 L 1198 286" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<rect x="1163.4" y="254" width="69.2" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="1198" y="267.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">3.7-4.2V</text>
+<path d="M 1130 398 L 1077 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="1055.8" y="408" width="56.400000000000006" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="1084" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">RF/3V3</text>
+<path d="M 1266 398 L 1316 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
+<rect x="1284.0" y="408" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="1312" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">3.3V</text>
+<path d="M 1077 568 L 1077 604" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+<path d="M 1316 568 L 1316 604" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
+</svg>

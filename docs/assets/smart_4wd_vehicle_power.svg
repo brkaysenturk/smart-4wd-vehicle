@@ -6,8 +6,8 @@
 <marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
 </defs>
 <rect width="1480" height="760" fill="#FFFFFF"/>
-<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution &amp; Star Grounding (v1.3)</text>
-<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Isolated High-Current Motor Rail (3S LiPo 11.1V/12.6V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | 5V FT Protection</text>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Power Distribution &amp; Star Grounding (v2.0)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Isolated High-Current Motor Rail (3S LiPo 11.1V/12.6V) vs. Regulated 5V Buck Logic/Servo Rail | Common Star GND | Strict 3.3V GPIO Protection (1k/2k Echo Dividers)</text>
 <rect x="28" y="84" width="886" height="646" rx="14" ry="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
 <text x="46" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">1. VEHICLE POWER DOMAIN (3S LiPo 11.1V Nominal / 12.6V Full Charge)</text>
 <rect x="52" y="130" width="244" height="162" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
@@ -38,24 +38,24 @@
 <rect x="626" y="130" width="5" height="362" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="642" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">5V Perfboard Distribution</text>
 <text x="642" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">Regulated Logic, Radar &amp; Servos</text>
-<text x="642" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- STM32 5V pin -&gt; 3.3V LDO -&gt; OLED</text>
-<text x="642" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x SG90 Servos (Front + Rear)</text>
-<text x="642" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x HC-SR04 Sensors (5V Vcc)</text>
-<text x="642" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 Optical Encoders</text>
-<text x="642" y="261" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- YL-105 Adapter -&gt; 3.3V nRF24L01+</text>
-<text x="642" y="278" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Active 5V Buzzer &amp; Park LEDs</text>
-<text x="642" y="295" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Sequential dual-servo boot test</text>
-<text x="642" y="312" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Halves peak 5V Buck inrush load</text>
-<text x="642" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- ECHO/EXTI strictly on 5V FT pins</text>
-<text x="642" y="346" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB8, PB9, PB10, PB11, PB3 = FT</text>
-<text x="876" y="482" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Zero 3.3V Overvoltage</text>
+<text x="642" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- ESP32 5V pin -&gt; 3.3V LDO -&gt; OLED</text>
+<text x="642" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x SG90 Servos (GPIO 18 / 19)</text>
+<text x="642" y="227" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x HC-SR04 Sensors (TRIG 16/17)</text>
+<text x="642" y="244" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 1k/2k divider -&gt; GPIO 34/35 ECHO</text>
+<text x="642" y="261" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 powered at 3.3V (GPIO 36/39)</text>
+<text x="642" y="278" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Passive Buzzer (GPIO 23, 2.5 kHz)</text>
+<text x="642" y="295" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- External LEDs disabled (17 GPIOs)</text>
+<text x="642" y="312" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Smooth 80 deg/s dual-servo boot</text>
+<text x="642" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Lowers peak 5V Buck inrush load</text>
+<text x="642" y="346" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- TB6612FNG STBY tied directly to 3V3</text>
+<text x="876" y="482" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Strict 3.3V GPIO Safety</text>
 <rect x="52" y="554" width="838" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
 <rect x="52" y="554" width="5" height="148" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="579" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">VEHICLE COMMON STAR GROUND BUS (Perfboard Copper Rail)</text>
 <text x="68" y="597" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Single-Point Low-Impedance Reference Eliminating Ground Loops &amp; Reset Brownouts</text>
-<text x="68" y="617" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ties Battery (-), Motor Driver GND, 5V Buck GND, STM32 GND, 2x SG90 GND, 2x HC-SR04 GND, 2x LM393 GND, YL-105 GND, OLED &amp; LEDs</text>
-<text x="68" y="634" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- High-current motor return paths routed separately to the star node away from I2C1 / SPI1 signal ground</text>
-<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Software slew-rate limiter (1500 PWM/s) prevents 3S LiPo surge brownout dips</text>
+<text x="68" y="617" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ties Battery (-), Motor Driver GND, 5V Buck GND, ESP32 GND, 2x SG90 GND, 2x HC-SR04 GND, 2x LM393 GND, 1k/2k Dividers, OLED &amp; Buzzer</text>
+<text x="68" y="634" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- High-current motor return paths routed separately to the star node away from I2C / Echo / Encoder signal ground</text>
+<text x="68" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Software slew-rate limiter (2200 PWM/s) prevents 3S LiPo surge brownout dips</text>
 <path d="M 296 210 L 336 210" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
 <path d="M 296 236 L 316 236 L 316 408 L 336 408" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
 <path d="M 586 408 L 626 408" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
@@ -67,44 +67,44 @@
 <path d="M 461 492 L 461 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
 <path d="M 758 492 L 758 554" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-475569)"/>
 <rect x="944" y="84" width="508" height="646" rx="14" ry="14" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
-<text x="962" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">2. GLOVE POWER DOMAIN (3xAA Alkaline 4.5V)</text>
+<text x="962" y="110" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">2. GLOVE POWER DOMAIN (18650 + TP4056, No Boost)</text>
 <rect x="984" y="130" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
 <rect x="984" y="130" width="5" height="112" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="1000" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3xAA Alkaline Battery Pack (4.5V)</text>
-<text x="1000" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">Wearable Wrist Enclosure</text>
-<text x="1000" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Red (+) wired through physical ON/OFF toggle switch</text>
-<text x="1000" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Low-weight pack sufficient for &lt; 120 mA glove draw</text>
+<text x="1000" y="155" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">1x 18650 Li-ion (3.7V) + Protected TP4056</text>
+<text x="1000" y="173" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">DW01A + 8205A Protection | ON/OFF Switch + 470 uF</text>
+<text x="1000" y="193" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- TP4056 OUT+ -&gt; Switch -&gt; 470 uF cap -&gt; C3 5V pin</text>
+<text x="1000" y="210" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- No MT3608 boost needed (~85-90% linear efficiency)</text>
 <rect x="984" y="286" width="428" height="112" rx="10" ry="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.3" opacity="1.0"/>
 <rect x="984" y="286" width="5" height="112" rx="2.5" ry="2.5" fill="#0369A1" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="1000" y="311" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (5V Input -&gt; 3.3V LDO)</text>
-<text x="1000" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">Onboard RT9193 / AMS1117 3.3V Regulator</text>
-<text x="1000" y="349" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Regulates 4.5V battery input cleanly to 3.3V logic rail</text>
-<text x="1000" y="366" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drives Cortex-M3 core, PC13 LED &amp; SPI1/I2C1 peripherals</text>
+<text x="1000" y="311" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-C3 SuperMini (5V Input -&gt; ME6211 LDO)</text>
+<text x="1000" y="329" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">Low-Dropout 3.3V LDO (~0.3V) | 11 dBm TX Limit</text>
+<text x="1000" y="349" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Runs cleanly from 3.7V-4.2V 1S cell down to ~3.4V</text>
+<text x="1000" y="366" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drives MPU-6050 &amp; 3x buttons (GPIO 3/1/4, no LED 8)</text>
 <rect x="970" y="444" width="214" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="970" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="986" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">nRF24L01+ (3.3V)</text>
-<text x="986" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Local RF Decoupling</text>
-<text x="986" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3.3V Vcc from STM32 LDO</text>
-<text x="986" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 10 uF // 100 nF at pins</text>
-<text x="986" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Prevents TX droop resets</text>
+<text x="986" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Onboard 2.4 GHz Antenna</text>
+<text x="986" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Ceramic Antenna (C3)</text>
+<text x="986" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Built-in on SuperMini</text>
+<text x="986" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- WiFi.setTxPower(11 dBm)</text>
+<text x="986" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Low TX peak current</text>
 <rect x="1206" y="444" width="220" height="124" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="1206" y="444" width="5" height="124" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1222" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 (GY-521)</text>
-<text x="1222" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C1 400 kHz Sensor</text>
-<text x="1222" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Powered via 3.3V / 4.5V</text>
-<text x="1222" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Onboard GY-521 LDO</text>
-<text x="1222" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB6 (SCL) / PB7 (SDA)</text>
+<text x="1222" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C 400 kHz Sensor (3.3V)</text>
+<text x="1222" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Powered from C3 3V3</text>
+<text x="1222" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 14-byte burst @ 100 Hz</text>
+<text x="1222" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 6 (SDA) / 10 (SCL)</text>
 <rect x="970" y="604" width="456" height="98" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
 <rect x="970" y="604" width="5" height="98" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="986" y="629" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">GLOVE COMMON GND BUS (Perfboard)</text>
-<text x="986" y="647" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Shared Reference for Battery (-), STM32, nRF24, MPU-6050 &amp; 3x Buttons</text>
-<text x="986" y="667" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB12 / PB13 / PB14 tactile buttons pull directly to common GND</text>
+<text x="986" y="647" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Shared Reference for Battery (-), ESP32-C3, MPU-6050 &amp; 3x Buttons</text>
+<text x="986" y="667" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 3 / 1 / 4 tactile buttons pull directly to common GND</text>
 <path d="M 1198 242 L 1198 286" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
-<rect x="1170.0" y="254" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
-<text x="1198" y="267.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">4.5V</text>
+<rect x="1163.4" y="254" width="69.2" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="1198" y="267.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">3.7-4.2V</text>
 <path d="M 1130 398 L 1077 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
-<rect x="1056.0" y="408" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
-<text x="1084" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">3.3V</text>
+<rect x="1055.8" y="408" width="56.400000000000006" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
+<text x="1084" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">RF/3V3</text>
 <path d="M 1266 398 L 1316 444" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0369A1)"/>
 <rect x="1284.0" y="408" width="56" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.1" opacity="1.0"/>
 <text x="1312" y="421.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#0369A1" font-weight="bold" text-anchor="middle" opacity="1.0">3.3V</text>

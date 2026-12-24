@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; background-color: #FFFFFF; color-scheme: light;" width="1580" height="960" viewBox="0 0 1580 960" role="img">
+<defs>
+<marker id="arrow-5B21B6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5B21B6"/></marker>
+<marker id="arrow-C2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C2410C"/></marker>
+<marker id="arrow-15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D"/></marker>
+<marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
+</defs>
+<rect width="1580" height="960" fill="#FFFFFF"/>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Eldiven Kontrollü Akıllı Otonom 4WD Araç - Sistem Mimarisi (v2.0)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Araç: ESP32-WROOM-32 | Eldiven: ESP32-C3 SuperMini | ESP-NOW K1 (11-byte, ~1-3 ms) | 2x HC-SR04 (30 ms Ping-Pong) + 2x SG90 + 2x LM393 (20 yarık/tur)</text>
+<rect x="28" y="82" width="650" height="848" rx="14" ry="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">1. GİYİLEBİLİR ELDİVEN VERİCİ DÜĞÜMÜ (18650 + TP4056 -&gt; C3 SuperMini 5V)</text>
+<rect x="52" y="126" width="290" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="126" width="5" height="158" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 6-Eksen IMU (GY-521)</text>
+<text x="68" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C: GPIO 6 (SDA) / GPIO 10 (SCL) @ 400 kHz</text>
+<text x="68" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz (10 ms) burst + I2C kurtarma</text>
+<text x="68" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Durağanlık kontrollü 1000 ms Tare + bias</text>
+<text x="68" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yukarı/Aşağı 1 sn basarak yeniden Tare</text>
+<text x="68" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- +90° Z eksen dönüşümü &amp; atan2f()</text>
+<text x="328" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">mpu6050_esp32.cpp</text>
+<rect x="364" y="126" width="290" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="364" y="126" width="5" height="158" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="380" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3x Moda Duyarlı Taktik Buton</text>
+<text x="380" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">INPUT_PULLUP + 35 ms Yazılımsal Debounce</text>
+<text x="380" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 3 (Mod): Mod 1-&gt;2-&gt;3-&gt;4-&gt;1 döngüsü</text>
+<text x="380" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 1 (Yukarı) / GPIO 4 (Aşağı): M1 +/-%10</text>
+<text x="380" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- M2: %40-100 | M3: Başlat / %40-50-65</text>
+<text x="380" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- M4: Sağ/Sol cep (B2) | Başlat/Sıfırla (B3)</text>
+<text x="640" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">glove_esp32.ino</text>
+<rect x="52" y="344" width="602" height="214" rx="10" ry="10" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="344" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-C3 SuperMini (Eldiven Kontrolcü — RISC-V, Boost Yok)</text>
+<text x="68" y="387" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">5 Güvenli GPIO (2, 8, 9 Boş) | 5 Hz USB Telemetri | 11 dBm TX</text>
+<text x="68" y="407" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz Adaptif Kalman (Q=0.001, R=0.03, |a|-1g &gt; 0.15g ise 25x R)</text>
+<text x="68" y="424" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- i2c_bus_recover() kurtarma + IMU arıza koruması (hata varsa TX yok)</text>
+<text x="68" y="441" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 11-byte EspNowControlPacket_t (0xA5, sıra, mod, hız%, 0.1°, CRC-8)</text>
+<text x="68" y="458" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Kanal 1 üzerinden 50 Hz (20 ms periyot) doğrudan yayın</text>
+<text x="68" y="475" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Çekirdek C99 kodu GCC -std=c99 -Wdouble-promotion -Werror ile doğrulandı</text>
+<text x="640" y="548" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">esp32/glove_esp32/</text>
+<rect x="96" y="626" width="514" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="96" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="112" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP-NOW 2.4 GHz Verici + Dahili PCB Anten</text>
+<text x="112" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Wi-Fi STA Kanal 1 (2.412 GHz) | Broadcast / Opsiyonel MAC Kilidi</text>
+<text x="112" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Dahili 2.4 GHz PCB anten (harici anten gerekmez)</text>
+<text x="112" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Eşleşme veya yeniden bağlanma gecikmesi yok (~1-3 ms)</text>
+<text x="112" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 11-byte paket gönderimi (0xA5 + CRC-8, &lt; 250 B limiti)</text>
+<text x="596" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">espnow_protocol.h</text>
+<rect x="52" y="822" width="602" height="86" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="822" width="5" height="86" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="847" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Eldiven Zamanlama ve Güvenlik Sözleşmesi</text>
+<text x="68" y="865" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Deterministik Gerçek Zamanlı Telemetri</text>
+<text x="68" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Açılışta daima Mod 1 ve %0 hız | Araç watchdog zaman aşımı: 500 ms</text>
+<path d="M 197 284 L 197 344" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
+<rect x="156.0" y="304" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="197" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C 100 Hz</text>
+<path d="M 509 284 L 509 344" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
+<rect x="468.0" y="304" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="509" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">GPIO Okuma</text>
+<path d="M 353 558 L 353 626" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-C2410C)"/>
+<rect x="292.8" y="582" width="120.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
+<text x="353" y="595.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW 50 Hz TX</text>
+<rect x="764" y="82" width="788" height="848" rx="14" ry="14" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="782" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">2. AKILLI OTONOM 4WD ARAÇ ALICI DÜĞÜMÜ (3S LiPo 11.1V/12.6V + 5V Buck)</text>
+<rect x="788" y="126" width="366" height="192" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="788" y="126" width="5" height="192" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="804" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Çift Radar (2x HC-SR04 + 2x SG90) &amp; 2x LM393</text>
+<text x="804" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Kesin 3.3V Pin Güvenliği (ESP32 5V Toleranslı Değil)</text>
+<text x="804" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ön ECHO: GPIO 34 (1k/2k bölücü) | TRIG: GPIO 16</text>
+<text x="804" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Arka ECHO: GPIO 35 (1k/2k bölücü) | TRIG: GPIO 17</text>
+<text x="804" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms ping-pong + 35 ms timeout açma</text>
+<text x="804" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ön SG90: GPIO 18 | Arka SG90: GPIO 19 (10..170°, 80°/s)</text>
+<text x="804" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 (3.3V, FALLING): GPIO 36/39 (5000 us + kilit)</text>
+<text x="1140" y="308" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">ultrasonic + odometry</text>
+<rect x="1174" y="126" width="354" height="192" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="1174" y="126" width="5" height="192" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1190" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">OLED Kokpit &amp; Pasif Buzzer (17 Güvenli GPIO)</text>
+<text x="1190" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Zaman Dilimli I2C SH1106/SSD1306 (~6.7 Hz, 150 ms)</text>
+<text x="1190" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- OLED 128x64: GPIO 21 (SDA) / GPIO 22 (SCL)</text>
+<text x="1190" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- I2C 400 kHz + otomatik 100 kHz yedek</text>
+<text x="1190" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Canlı Ekran: Mod, ENOW:OK, ÖN/ARK cm, Hız cm/s</text>
+<text x="1190" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pasif Buzzer: GPIO 23 (LEDC 2.5 kHz ikaz tonu)</text>
+<text x="1190" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Harici park/fren/geri LED&#x27;leri devre dışı (v2.0)</text>
+<text x="1514" y="308" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">oled_ssd1306.c</text>
+<rect x="788" y="366" width="740" height="214" rx="10" ry="10" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.3" opacity="1.0"/>
+<rect x="788" y="366" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="804" y="391" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-WROOM-32 (CP2102, Araç Kontrolcü — 240 MHz)</text>
+<text x="804" y="409" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">100 Hz Kontrol Döngüsü | IRAM_ATTR Kesmeler + esp_timer_get_time() | SSOT config.h</text>
+<text x="804" y="429" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Medyan-5 + 1D Kalman (ön ve arka, 2..400 cm) + servo sıfırlama</text>
+<text x="804" y="446" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Öngörülü PD ADAS (55 cm, Kp=1.00, Kd=0.85, &lt;= 18+3 cm short-brake)</text>
+<text x="804" y="463" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 M/T (1/T) + PI sync (Kp=2.20, Ki=6.00) | iz=28 cm</text>
+<text x="804" y="480" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4 Mod: Sabit (%0 kilit), Joystick, Otonom (%90), Park (%70, &gt;= 32 cm)</text>
+<text x="804" y="497" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yumuşak [0.01..0.08] PWM, rampa 2200/s, nötr re-arm, 500 ms failsafe</text>
+<text x="1514" y="570" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">esp32/vehicle_esp32/</text>
+<rect x="788" y="626" width="340" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="788" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="804" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP-NOW 2.4 GHz Alıcı + Dahili PCB Anten</text>
+<text x="804" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Wi-Fi STA Kanal 1 (2.412 GHz) | Anında Bağlantı</text>
+<text x="804" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Dahili 2.4 GHz PCB anten (harici anten gerekmez)</text>
+<text x="804" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 0xA5, CRC-8 ve ESPNOW_FLAG_CALIBRATED doğrulaması</text>
+<text x="804" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- loop() içine kilitli güvenli aktarım; 500 ms sayaç reset</text>
+<text x="1114" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">espnow_protocol.h</text>
+<rect x="1150" y="626" width="378" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
+<rect x="1150" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1166" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Çift H-Köprüsü Sürücü ve 4x TT Motor</text>
+<text x="1166" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">LEDC 1 kHz 10-bit: GPIO 25 (PWMA) / GPIO 14 (PWMB)</text>
+<text x="1166" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yön: GPIO 26/27 (Sol), GPIO 13/32 (Sağ), STBY -&gt; 3V3</text>
+<text x="1166" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yumuşak rampa + [250..540] PWM + TB6612 Short-Brake</text>
+<text x="1166" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Motor terminallerinde 4x 100 nF seramik EMI kondansatör</text>
+<text x="1514" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">drive_control.c</text>
+<rect x="788" y="822" width="740" height="86" rx="10" ry="10" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3" opacity="1.0"/>
+<rect x="788" y="822" width="5" height="86" rx="2.5" ry="2.5" fill="#0F766E" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="804" y="847" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Çift Dilli Dijital İkiz ve CI Doğrulaması</text>
+<text x="804" y="865" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">Yerel GCC C99 (-Wdouble-promotion -Werror) + Python Eşleniği (smart_4wd_vehicle/)</text>
+<text x="804" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 17 otomatik pytest testi: SSOT, Arduino aynaları, bağımsız link, CRC-8, IMU, odometri, ADAS ve FSM</text>
+<text x="1514" y="898" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">tests/{control,firmware,platform}/</text>
+<path d="M 971 318 L 971 366" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
+<rect x="923.6" y="332" width="94.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="971" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">ISR + Tampon</text>
+<path d="M 1351 366 L 1351 318" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
+<rect x="1310.0" y="332" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="1351" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C + GPIO</text>
+<path d="M 958 626 L 958 580" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-C2410C)"/>
+<rect x="917.0" y="593" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
+<text x="958" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW RX</text>
+<path d="M 1339 580 L 1339 626" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-15803D)"/>
+<rect x="1285.2" y="593" width="107.60000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.1" opacity="1.0"/>
+<text x="1339" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">LEDC PWM + Yön</text>
+<path d="M 610 709 L 788 709" fill="none" stroke="#B91C1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#arrow-B91C1C)"/>
+<rect x="645.2" y="676" width="107.60000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="699" y="689.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW (11 B)</text>
+<text x="699" y="730" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">50 Hz | ~1-3 ms</text>
+<text x="699" y="745" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.2" fill="#64748B" font-weight="normal" text-anchor="middle" opacity="1.0">K1 | 0xA5 + CRC-8</text>
+</svg>

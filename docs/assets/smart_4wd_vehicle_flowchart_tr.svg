@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; background-color: #FFFFFF; color-scheme: light;" width="1480" height="920" viewBox="0 0 1480 920" role="img">
+<defs>
+<marker id="arrow-B45309" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/></marker>
+<marker id="arrow-15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D"/></marker>
+<marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
+</defs>
+<rect width="1480" height="920" fill="#FFFFFF"/>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Eldiven Kontrollü Akıllı Otonom 4WD Araç - Durum Makinesi ve Akış Şeması (v2.0)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Bağımsız Açılış | Sıralı Çift Servo Self-Test | 4 Sürüş Modu | Çift Yönlü PD ADAS (&lt;= 18 cm Blok) | 500 ms Watchdog Failsafe</text>
+<rect x="28" y="82" width="1424" height="244" rx="14" ry="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#0369A1" font-weight="bold" text-anchor="start" opacity="1.0">1. AÇILIŞ YAŞAM DÖNGÜSÜ, GÜVENLİ EL SIKIŞMA VE WATCHDOG DENETİMİ</text>
+<rect x="54" y="124" width="390" height="176" rx="10" ry="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.3" opacity="1.0"/>
+<rect x="54" y="124" width="5" height="176" rx="2.5" ry="2.5" fill="#B45309" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="70" y="149" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">SYS_BOOT_SELFTEST</text>
+<text x="70" y="167" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B45309" font-weight="bold" text-anchor="start" opacity="1.0">Yumuşak Donanım Testi (8 x 1050 ms)</text>
+<text x="70" y="187" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- ESP-NOW, OLED (400/100 kHz), LEDC ve kesmeleri başlat</text>
+<text x="70" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Yumuşak Ön SG90 (10-&gt;170-&gt;90), sonra Arka SG90</text>
+<text x="70" y="221" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 80°/s hız sınırı ile 5V Buck akımını korur</text>
+<text x="70" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pasif buzzer testi (GPIO 23, 200 ms ikaz tonu)</text>
+<text x="70" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Motor çıkışları kesinlikle kilitli (PWM = 0)</text>
+<text x="430" y="290" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">vehicle_esp32.ino</text>
+<rect x="526" y="124" width="400" height="176" rx="10" ry="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" opacity="1.0"/>
+<rect x="526" y="124" width="5" height="176" rx="2.5" ry="2.5" fill="#1B4F72" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="542" y="149" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">SYS_WAIT_SIGNAL</text>
+<text x="542" y="167" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">OLED Kokpit: &quot;SINYAL BEKLENIYOR&quot;</text>
+<text x="542" y="187" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Motorlar kilitli (PWM = 0); servolar 90° merkezde</text>
+<text x="542" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Eldiven ~1000 ms durağanlık kontrollü Tare yapar</text>
+<text x="542" y="221" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Bağımsız açılış sırası (önce araç veya eldiven)</text>
+<text x="542" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Geçerli 0xA5 + CRC-8 + CALIBRATED paketi başlatır</text>
+<text x="542" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Sürüş öncesi nötr konum onayı (armed) şarttır</text>
+<text x="912" y="290" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">Güvenli Başlatma</text>
+<rect x="1012" y="124" width="414" height="176" rx="10" ry="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3" opacity="1.0"/>
+<rect x="1012" y="124" width="5" height="176" rx="2.5" ry="2.5" fill="#B91C1C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1028" y="149" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">SYS_FAILSAFE (500 ms Watchdog)</text>
+<text x="1028" y="167" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="bold" text-anchor="start" opacity="1.0">OLED Kokpit: &quot;SINYAL YOK - FAILSAFE&quot;</text>
+<text x="1028" y="187" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 500 ms geçerli ESP-NOW paketi gelmezse tetiklenir</text>
+<text x="1028" y="204" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Anında Short-Brake (PWM = 0) + armed kilidi sıfırla</text>
+<text x="1028" y="221" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pasif buzzer (GPIO 23) + OLED uyarı ekranı</text>
+<text x="1028" y="238" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Buzzer ikaz periyodu: 250 ms</text>
+<text x="1028" y="255" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Sadece eldiven nötr konuma dönünce sürüşe geçer</text>
+<text x="1412" y="290" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">drive_control.c</text>
+<path d="M 444 212 L 526 212" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B45309)"/>
+<rect x="437.6" y="180" width="94.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B45309" stroke-width="1.1" opacity="1.0"/>
+<text x="485" y="193.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B45309" font-weight="bold" text-anchor="middle" opacity="1.0">Self-Test OK</text>
+<rect x="28" y="396" width="1424" height="494" rx="14" ry="14" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
+<text x="46" y="422" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">2. SYS_RUNNING — 100 Hz KAPALI ÇEVRİM KONTROL VE 4 ÇALIŞMA MODU (Mod Butonu GPIO 3: 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 1)</text>
+<rect x="52" y="444" width="326" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#0F766E" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MOD 1: SABİT HIZ (CRUISE)</text>
+<text x="68" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">%0 Hızla Başlar | Hız +/- Aktif</text>
+<text x="68" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- %0&#x27;da dönüş kilitli; GPIO 1/4 +/-%10 (0..100)</text>
+<text x="68" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Eldiven Roll (+/-12° ölü bölge) ile dönüş</text>
+<text x="68" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Çift sağlıklı LM393 PI düz gidiş senkronu</text>
+<text x="68" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ön PD ADAS &lt; 55 cm&#x27;de devreye girer</text>
+<text x="68" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- İleri sert blokaj &lt;= 18 cm (+3 cm hist.)</text>
+<text x="68" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Acil frende rampa atlanır + Short-Brake</text>
+<text x="68" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Duruşta fren bayrağı 300 ms aktif kalır</text>
+<text x="364" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_1_CRUISE</text>
+<rect x="400" y="444" width="326" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" opacity="1.0"/>
+<rect x="400" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#1B4F72" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="416" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MOD 2: ORANSAL ELDİVEN</text>
+<text x="416" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">Joystick | B2/B3: %40-100 Tavan</text>
+<text x="416" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Pitch: ileri/geri hız (+/-12° ölü bölge)</text>
+<text x="416" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Roll: doyum korumalı diferansiyel dönüş</text>
+<text x="416" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Kübik Expo (0.45) + yumuşak PWM eğrisi</text>
+<text x="416" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Çift yönlü (ön + arka) öngörülü PD ADAS</text>
+<text x="416" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Geri blokaj &lt;= 18 cm (+3 cm hist.)</text>
+<text x="416" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Arka mesafeye bağlı dinamik buzzer bip</text>
+<text x="416" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Geri vites bayrağı arka ADAS&#x27;ı izler</text>
+<text x="712" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_2_JOYSTICK</text>
+<rect x="748" y="444" width="330" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
+<rect x="748" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="764" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MOD 3: OTONOM PARKUR</text>
+<text x="764" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">B2: Başlat/Duraklat | B3: %40/50/65</text>
+<text x="764" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- %50 hızla PD ADAS + PI düz gidiş</text>
+<text x="764" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ön engel &lt;= 32 cm olunca fren yapar</text>
+<text x="764" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- SG90 sağ (1450 ms) ve sol (2450 ms) @ 80°/s</text>
+<text x="764" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- %90 güçle 90° dönüş (iz=28 cm)</text>
+<text x="764" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- İki yön kapalıysa geri kaçış + 180° dönüş</text>
+<text x="764" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Arka HC-SR04 &lt;= 18 cm&#x27;de kaçışı keser</text>
+<text x="764" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Servoyu 90° merkeze alır (1100 ms)</text>
+<text x="1064" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_3_AUTO_OBSTACLE</text>
+<rect x="1100" y="444" width="326" height="294" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
+<rect x="1100" y="444" width="5" height="294" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1116" y="469" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MOD 4: PARALEL PARK</text>
+<text x="1116" y="487" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">B2: Sağ/Sol | B3: Başlat/Sıfırla</text>
+<text x="1116" y="507" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Ön SG90 10°/170° açıyla tarar</text>
+<text x="1116" y="524" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Duvar &lt;= 25 cm, boşluk &gt;= 35 cm onay</text>
+<text x="1116" y="541" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 en az 32 cm cep ölçer (3 cm hist.)</text>
+<text x="1116" y="558" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Arka SG90 hazır; T1 42° (%70 güç)</text>
+<text x="1116" y="575" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- T2 düz geri -&gt; T3 geri-sol (arka korumalı)</text>
+<text x="1116" y="592" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- T4 (300 ms) ileri hizalama adımı</text>
+<text x="1116" y="609" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Bitişte her iki servo 90° merkeze döner</text>
+<text x="1412" y="728" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">MODE_4_AUTO_PARK</text>
+<rect x="52" y="762" width="1374" height="104" rx="10" ry="10" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.3" opacity="1.0"/>
+<rect x="52" y="762" width="5" height="104" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="68" y="787" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Ortak 100 Hz Sürüş Güvenliği ve Telemetri Hattı (Tüm 4 Modda Aktif)</text>
+<text x="68" y="805" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">LEDC PWM Kanallarına (GPIO 25 / 14) Yazılmadan Önce Uygulanır</text>
+<text x="68" y="825" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rampa sınırlayıcı (2200 PWM/s), acil Short-Brake&#x27;te atlanır | Yumuşak geçiş + [250..540] PWM (3S LiPo&#x27;da 6V motor koruma)</text>
+<text x="68" y="842" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms Ping-Pong HC-SR04 -&gt; Medyan-5 + açık alan kurtarma -&gt; 1D Kalman -&gt; PD ADAS | Zaman dilimli ~6.7 Hz (150 ms) OLED + kilit</text>
+<path d="M 726 300 L 726 396" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-15803D)"/>
+<rect x="656.2" y="338" width="139.60000000000002" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.1" opacity="1.0"/>
+<text x="726" y="351.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">İlk Geçerli ESP-NOW</text>
+<path d="M 1130 396 L 1130 300" fill="none" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-B91C1C)"/>
+<rect x="1060.2" y="338" width="139.60000000000002" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="1130" y="351.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">&gt; 500 ms Sinyal Yok</text>
+<path d="M 1310 300 L 1310 396" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-15803D)"/>
+<rect x="1246.6" y="338" width="126.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.1" opacity="1.0"/>
+<text x="1310" y="351.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">Sinyal Geri Geldi</text>
+</svg>

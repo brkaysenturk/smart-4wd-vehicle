@@ -23,7 +23,7 @@ from smart_4wd_vehicle import (  # noqa: E402
     DriveMode,
     GloveButtonManager,
     KalmanIMU,
-    RfControlPacket,
+    EspNowControlPacket,
     UltrasonicPipeline,
     VehicleFSM,
     WheelOdometry,
@@ -352,26 +352,26 @@ def plot_fig4_modes_and_failsafe() -> None:
     brake_led: list[int] = []
     rev_led: list[int] = []
 
-    for ms in range(0, 4800, 20):
-        if ms == 1500:
+    for ms in range(0, 12000, 20):
+        if ms == 8600:
             mgr.current_mode = DriveMode.MODE_1_CRUISE
             mgr.cruise_speed_pct = 0
-        elif ms == 1900:
+        elif ms == 9000:
             mgr.cruise_speed_pct = 50
-        elif ms == 2600:
+        elif ms == 9800:
             mgr.current_mode = DriveMode.MODE_2_JOYSTICK
 
-        if 1900 <= ms < 2600:
+        if 9000 <= ms < 9800:
             odom.on_pulse_isr(False, 1, ms * 1000)
             odom.on_pulse_isr(True, 1, ms * 1000)
             if (ms // 20) % 2 == 0:
                 odom.on_pulse_isr(True, 1, ms * 1000 + 5000)
             odom.update(0.02)
 
-        if 1500 <= ms <= 3400:
-            pitch = -32.0 if ms >= 2600 else 0.0
-            pkt = RfControlPacket(ms // 20, mgr.current_mode, mgr.cruise_speed_pct, pitch, 0.0)
-            fsm.on_rf_packet(pkt, ms)
+        if 8600 <= ms <= 10600:
+            pitch = -32.0 if ms >= 9800 else 0.0
+            pkt = EspNowControlPacket(ms // 20, mgr.current_mode, mgr.cruise_speed_pct, pitch, 0.0)
+            fsm.on_espnow_packet(pkt, ms)
 
         out = fsm.update(ms, 0.02, 85.0, 0.0, 40.0, 5.0, odom)
         t_s.append(ms * 0.001)
@@ -382,13 +382,19 @@ def plot_fig4_modes_and_failsafe() -> None:
 
     fig, axes = plt.subplots(2, 1, figsize=(11.0, 6.2), sharex=True)
     fig.suptitle(
-        "End-to-End FSM Lifecycle: Sequential Self-Test, LM393 Sync, Reverse ADAS & 500 ms Failsafe",
+        "End-to-End FSM Lifecycle: Smooth Dual-Servo Self-Test, LM393 Sync, Reverse ADAS & 500 ms Failsafe",
         y=0.99,
     )
 
-    axes[0].axvspan(0.0, 1.32, color="#FEF3C7", alpha=0.55, label="Sequential Dual-Servo Self-Test")
-    axes[0].axvspan(3.4, 3.9, color="#E2E8F0", alpha=0.70, label="500 ms Watchdog Grace Window")
-    axes[0].axvspan(3.9, 4.8, color="#FEE2E2", alpha=0.65, label="Failsafe Latch (SINYAL YOK)")
+    axes[0].axvspan(
+        0.0,
+        8.4,
+        color="#FEF3C7",
+        alpha=0.55,
+        label="Smooth Dual-Servo Self-Test (10..170 deg, 80 deg/s)",
+    )
+    axes[0].axvspan(10.6, 11.1, color="#E2E8F0", alpha=0.70, label="500 ms Watchdog Grace Window")
+    axes[0].axvspan(11.1, 12.0, color="#FEE2E2", alpha=0.65, label="Failsafe Latch (SINYAL YOK)")
     axes[0].plot(t_s, pwm_l, color=PALETTE["navy"], linewidth=2.0, label="Left Motor PWM (LM393 Trim)")
     axes[0].plot(
         t_s,
@@ -399,9 +405,9 @@ def plot_fig4_modes_and_failsafe() -> None:
         label="Right Motor PWM",
     )
     axes[0].axhline(0.0, color=PALETTE["charcoal"], linewidth=0.8, alpha=0.6)
-    axes[0].set_title("(a) Motor PWM Output Across Boot, Mode 1 Cruise (50%), Mode 2 Reverse & RF Loss")
+    axes[0].set_title("(a) Motor PWM Output Across Boot, Mode 1 Cruise (50%), Mode 2 Reverse & ESP-NOW Loss")
     axes[0].set_ylabel("Motor PWM (-999..+999)")
-    axes[0].legend(loc="upper right", ncol=2, fontsize=8.4)
+    axes[0].legend(loc="lower left", ncol=2, fontsize=8.4)
 
     axes[1].step(
         t_s,
@@ -409,7 +415,7 @@ def plot_fig4_modes_and_failsafe() -> None:
         where="post",
         color=PALETTE["crimson"],
         linewidth=1.9,
-        label="Rear Brake LEDs (2x Red)",
+        label="Brake Hold Flag",
     )
     axes[1].step(
         t_s,
@@ -418,11 +424,11 @@ def plot_fig4_modes_and_failsafe() -> None:
         color=PALETTE["emerald"],
         linewidth=1.9,
         linestyle="--",
-        label="Rear Reverse LED (1x White)",
+        label="Reverse State Flag",
     )
-    axes[1].set_title("(b) Safety Lighting Telemetry (Brake Hold & Reverse Indication)")
+    axes[1].set_title("(b) FSM Safety Telemetry Flags (Brake Hold & Reverse State)")
     axes[1].set_xlabel("Time (s)")
-    axes[1].set_ylabel("LED State (0 / 1)")
+    axes[1].set_ylabel("Flag State (0 / 1)")
     axes[1].set_yticks([0, 1])
     axes[1].set_ylim(-0.15, 1.32)
     axes[1].legend(loc="upper left")

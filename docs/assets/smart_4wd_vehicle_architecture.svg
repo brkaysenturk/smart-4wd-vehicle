@@ -7,105 +7,105 @@
 <marker id="arrow-B91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B91C1C"/></marker>
 </defs>
 <rect width="1580" height="960" fill="#FFFFFF"/>
-<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v1.3)</text>
-<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">2x STM32F103C8T6 (72 MHz C99 HAL) | nRF24L01+ Ch 76 (11-byte Packed) | 2x HC-SR04 (30 ms Ping-Pong) + 2x SG90 + 2x LM393 (20 slots/rev)</text>
+<text x="40" y="36" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="21" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove-Controlled Smart Autonomous 4WD Vehicle - Dual-Node System Architecture (v2.0)</text>
+<text x="40" y="59" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="11.6" fill="#64748B" font-weight="normal" text-anchor="start" opacity="1.0">Vehicle: ESP32-WROOM-32 | Glove: ESP32-C3 SuperMini | ESP-NOW Ch 1 (11-byte Packed, ~1-3 ms) | 2x HC-SR04 (30 ms Ping-Pong) + 2x SG90 + 2x LM393 (20 slots/rev)</text>
 <rect x="28" y="82" width="650" height="848" rx="14" ry="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
-<text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">1. WEARABLE GLOVE TRANSMITTER NODE (3xAA 4.5V -&gt; STM32 5V -&gt; 3.3V LDO)</text>
+<text x="46" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#1B4F72" font-weight="bold" text-anchor="start" opacity="1.0">1. WEARABLE GLOVE TRANSMITTER NODE (18650 + TP4056 -&gt; C3 SuperMini 5V)</text>
 <rect x="52" y="126" width="290" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="52" y="126" width="5" height="158" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">MPU-6050 6-DoF IMU (GY-521)</text>
-<text x="68" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C1: PB6 (SCL) / PB7 (SDA) @ 400 kHz</text>
-<text x="68" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz (10 ms) 14-byte burst reads</text>
+<text x="68" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">I2C: GPIO 6 (SDA) / GPIO 10 (SCL) @ 400 kHz</text>
+<text x="68" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz (10 ms) 14-byte burst + I2C recover</text>
 <text x="68" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Stillness-gated 1000 ms Tare + gyro bias</text>
-<text x="68" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Runtime re-tare via Speed+/- 1 s hold</text>
-<text x="68" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Single-precision float atan2f() pitch/roll</text>
-<text x="328" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">mpu6050.c</text>
+<text x="68" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Runtime re-tare via Up/Down 1 s hold</text>
+<text x="68" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- +90 deg Z frame remap &amp; atan2f() pitch/roll</text>
+<text x="328" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">mpu6050_esp32.cpp</text>
 <rect x="364" y="126" width="290" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="364" y="126" width="5" height="158" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="380" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3x Fixed-Duty Tactile Buttons</text>
+<text x="380" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">3x Context-Aware Tactile Buttons</text>
 <text x="380" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">INPUT_PULLUP + 35 ms Software Debounce</text>
-<text x="380" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB12 (Mode): cycles Mode 1-&gt;2-&gt;3-&gt;4-&gt;1</text>
-<text x="380" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB13 (Speed +): +10% in Mode 1 only</text>
-<text x="380" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- PB14 (Speed -): -10% in Mode 1 only</text>
-<text x="380" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Speed buttons locked out in Modes 2, 3, 4</text>
-<text x="640" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">glove_app.c</text>
+<text x="380" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 3 (Mode): cycles Mode 1-&gt;2-&gt;3-&gt;4-&gt;1</text>
+<text x="380" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- GPIO 1 (Up) / GPIO 4 (Down): M1 +/-10%</text>
+<text x="380" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- M2: 40-100% cap | M3: Run/40-50-65%</text>
+<text x="380" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- M4: Right/Left (B2) | Start/Reset (B3)</text>
+<text x="640" y="274" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">glove_esp32.ino</text>
 <rect x="52" y="344" width="602" height="214" rx="10" ry="10" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.3" opacity="1.0"/>
 <rect x="52" y="344" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="68" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (Glove Controller — 72 MHz Cortex-M3)</text>
-<text x="68" y="387" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">Non-Blocking HAL_GetTick() Scheduler | Zero HAL_Delay() | Zero double Promotions</text>
+<text x="68" y="369" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-C3 SuperMini (Glove Controller — RISC-V, Boost-Free)</text>
+<text x="68" y="387" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">5 Safe GPIOs (Strapping 2, 8, 9 Free) | 5 Hz USB Telemetry | 11 dBm TX</text>
 <text x="68" y="407" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 100 Hz Adaptive-R Kalman (Q=0.001, R=0.03, 25x R on |a|-1g &gt; 0.15g)</text>
-<text x="68" y="424" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Independent boot + IMU fault guard (blocks TX if MPU-6050 fails)</text>
-<text x="68" y="441" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Packs 11-byte RfControlPacket_t (0xA5, seq, mode, cruise%, 0.1 deg, CRC-8)</text>
-<text x="68" y="458" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Transmits deterministically at 50 Hz (20 ms period) over SPI1</text>
-<text x="68" y="475" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Compiled &amp; unit-tested natively under gcc -std=c99 -Wdouble-promotion -Werror</text>
-<text x="640" y="548" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">stm32/glove/ + common/</text>
+<text x="68" y="424" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- i2c_bus_recover() auto-retry + IMU fault guard (no TX on sensor error)</text>
+<text x="68" y="441" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Packs 11-byte EspNowControlPacket_t (0xA5, seq, mode, cruise%, 0.1 deg, CRC-8)</text>
+<text x="68" y="458" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Transmits directly at 50 Hz (20 ms period) on Ch 1</text>
+<text x="68" y="475" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Core C99 unit-tested natively under gcc -std=c99 -Wdouble-promotion -Werror</text>
+<text x="640" y="548" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">esp32/glove_esp32/</text>
 <rect x="96" y="626" width="514" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="96" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="112" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">nRF24L01+ 2.4 GHz Transceiver (TX — PCB Antenna)</text>
-<text x="112" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">SPI1: PA4 (CSN), PA5 (SCK), PA6 (MISO), PA7 (MOSI) | PB1 (CE)</text>
-<text x="112" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- RF Channel 76 (2.476 GHz), 1 Mbps data rate, hardware 16-bit CRC + Auto-ACK</text>
-<text x="112" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 3.3V supply decoupled right at header with 10 uF electrolytic // 100 nF ceramic</text>
-<text x="112" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Zero dynamic allocation; fixed 11-byte hardware payload width</text>
-<text x="596" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">nrf24l01.c</text>
+<text x="112" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP-NOW 2.4 GHz Transmitter + Onboard PCB Antenna</text>
+<text x="112" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Wi-Fi STA Ch 1 (2.412 GHz) | Broadcast Default / Optional MAC Lock</text>
+<text x="112" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Built-in PCB trace antenna (no external antenna required)</text>
+<text x="112" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Zero pairing or reconnect delay; ~1-3 ms packet latency</text>
+<text x="112" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Sends 11-byte packed payload (0xA5 + CRC-8, &lt; 250 B limit)</text>
+<text x="596" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">espnow_protocol.h</text>
 <rect x="52" y="822" width="602" height="86" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" opacity="1.0"/>
 <rect x="52" y="822" width="5" height="86" rx="2.5" ry="2.5" fill="#475569" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="68" y="847" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Glove Timing &amp; Safety Contract</text>
 <text x="68" y="865" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#475569" font-weight="bold" text-anchor="start" opacity="1.0">Deterministic Real-Time Telemetry</text>
 <text x="68" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Always powers up into Mode 1 at 0% cruise speed | Watchdog window on vehicle: 500 ms</text>
 <path d="M 197 284 L 197 344" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
-<rect x="152.8" y="304" width="88.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
-<text x="197" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C1 100 Hz</text>
+<rect x="156.0" y="304" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="197" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C 100 Hz</text>
 <path d="M 509 284 L 509 344" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
-<rect x="455.2" y="304" width="107.60000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
-<text x="509" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">GPIO EXTI/Poll</text>
+<rect x="471.2" y="304" width="75.6" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="509" y="317.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">GPIO Poll</text>
 <path d="M 353 558 L 353 626" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-C2410C)"/>
-<rect x="302.4" y="582" width="101.2" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
-<text x="353" y="595.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">SPI1 50 Hz TX</text>
+<rect x="292.8" y="582" width="120.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
+<text x="353" y="595.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW 50 Hz TX</text>
 <rect x="764" y="82" width="788" height="848" rx="14" ry="14" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2" stroke-dasharray="6 4" opacity="1.0"/>
 <text x="782" y="108" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="12.5" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">2. SMART AUTONOMOUS 4WD VEHICLE RECEIVER NODE (3S LiPo 11.1V/12.6V + 5V Buck)</text>
 <rect x="788" y="126" width="366" height="192" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="788" y="126" width="5" height="192" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="804" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dual Radar (2x HC-SR04 + 2x SG90) &amp; 2x LM393</text>
-<text x="804" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">All 5V Signals Strictly on STM32 5V-Tolerant (FT) Pins</text>
-<text x="804" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front ECHO: PB8 (TIM4_CH3 FT) | TRIG: PB5</text>
-<text x="804" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear ECHO: PB9 (TIM4_CH4 FT) | TRIG: PB4 (SWD-Only)</text>
+<text x="804" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Strict 3.3V Pin Safety (NO 5V-Tolerant Inputs on ESP32)</text>
+<text x="804" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front ECHO: GPIO 34 (1k/2k divider) | TRIG: GPIO 16</text>
+<text x="804" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Rear ECHO: GPIO 35 (1k/2k divider) | TRIG: GPIO 17</text>
 <text x="804" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 30 ms ping-pong + 35 ms echo timeout unstick</text>
-<text x="804" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front SG90: PB0 (TIM3_CH3) | Rear SG90: PB1 (TIM3_CH4)</text>
-<text x="804" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393: PB10/PB11 (32-bit TIM4 us, 1500 us glitch filter)</text>
+<text x="804" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Front SG90: GPIO 18 | Rear SG90: GPIO 19 (10..170 deg, 80 deg/s)</text>
+<text x="804" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 2x LM393 (3.3V, FALLING): GPIO 36/39 (5000 us + idle gate)</text>
 <text x="1140" y="308" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">ultrasonic + odometry</text>
 <rect x="1174" y="126" width="354" height="192" rx="10" ry="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.3" opacity="1.0"/>
 <rect x="1174" y="126" width="5" height="192" rx="2.5" ry="2.5" fill="#5B21B6" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="1190" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">OLED Cockpit, Park Alert &amp; Safety Lights</text>
-<text x="1190" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Time-Sliced I2C1 SSD1306 (10 Hz, 1 page / 10 ms)</text>
-<text x="1190" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- OLED 128x64: PB6 (SCL) / PB7 (SDA) non-blocking flush</text>
-<text x="1190" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Live HUD: Mode, ARM?, ON/ARK cm, Speed cm/s, Failsafe</text>
-<text x="1190" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Park LEDs: PB15 (G&gt;50cm), PA8 (Y), PA9 (R&lt;25cm)</text>
-<text x="1190" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Brake: PA10 (2x Red) | Reverse: PA11 (1x White)</text>
-<text x="1190" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Active Buzzer: PA12 (distance-modulated park/failsafe)</text>
+<text x="1190" y="151" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">OLED Cockpit &amp; Passive Buzzer (17 Safe GPIOs)</text>
+<text x="1190" y="169" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#5B21B6" font-weight="bold" text-anchor="start" opacity="1.0">Time-Sliced I2C SH1106/SSD1306 (~6.7 Hz, 150 ms, busy guard)</text>
+<text x="1190" y="189" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- OLED 128x64: GPIO 21 (SDA) / GPIO 22 (SCL)</text>
+<text x="1190" y="206" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- I2C 400 kHz with automatic 100 kHz fallback</text>
+<text x="1190" y="223" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Live HUD: Mode, ENOW:OK, ON/ARK cm, Speed cm/s</text>
+<text x="1190" y="240" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Passive Buzzer: GPIO 23 (LEDC 2.5 kHz alert)</text>
+<text x="1190" y="257" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- External park/brake/reverse LEDs disabled (v2.0)</text>
 <text x="1514" y="308" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">oled_ssd1306.c</text>
 <rect x="788" y="366" width="740" height="214" rx="10" ry="10" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.3" opacity="1.0"/>
 <rect x="788" y="366" width="5" height="214" rx="2.5" ry="2.5" fill="#0E7490" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="804" y="391" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">STM32F103C8T6 Blue Pill (Vehicle Controller — 72 MHz Cortex-M3)</text>
-<text x="804" y="409" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">100 Hz Control Loop | SWD-Only (__HAL_AFIO_REMAP_SWJ_NOJTAG) | SSOT config.h</text>
+<text x="804" y="391" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP32-WROOM-32 (CP2102, Vehicle Controller — Dual-Core 240 MHz)</text>
+<text x="804" y="409" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0E7490" font-weight="bold" text-anchor="start" opacity="1.0">100 Hz Control Loop | IRAM_ATTR ISRs + esp_timer_get_time() | SSOT config.h</text>
 <text x="804" y="429" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Median-5 + white-accel 1D Kalman (front &amp; rear, 2..400 cm) + servo reset</text>
 <text x="804" y="446" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Lookahead PD ADAS (55 cm, Kp=1.00, Kd=0.85, &lt;= 18+3 cm short-brake)</text>
-<text x="804" y="463" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 M/T (1/T) speed + PI straight sync (Kp=2.20, Ki=6.00) + dual-health guard</text>
-<text x="804" y="480" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4 Modes: Cruise (0% steer-lock), Joystick, Auto (&lt;= 32 cm, 90/180 deg), Park (&gt;= 32 cm)</text>
-<text x="804" y="497" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Soft-knee [0.01..0.08] PWM, emergency slew bypass, neutral re-arming, 500 ms RF watchdog</text>
-<text x="1514" y="570" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">stm32/vehicle/ + common/</text>
+<text x="804" y="463" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- LM393 M/T (1/T) + PI sync (Kp=2.20, Ki=6.00) | track=28 cm</text>
+<text x="804" y="480" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4 Modes: Cruise (0% lock), Joystick, Auto (90% turn), Park (70%, &gt;= 32 cm)</text>
+<text x="804" y="497" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Soft-knee [0.01..0.08] PWM, slew 2200/s, neutral re-arm, 500 ms watchdog</text>
+<text x="1514" y="570" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">esp32/vehicle_esp32/</text>
 <rect x="788" y="626" width="340" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.3" opacity="1.0"/>
 <rect x="788" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#C2410C" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="804" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">nRF24L01+ &amp; YL-105 Adapter (RX)</text>
-<text x="804" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">SPI1: PA4..PA7 | PB3 (CE, 5V FT)</text>
-<text x="804" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- YL-105 onboard 5V -&gt; 3.3V clean LDO power</text>
-<text x="804" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Verifies 0xA5, CRC-8 &amp; RF_FLAG_CALIBRATED</text>
-<text x="804" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Drains RX FIFO to latest packet; resets 500 ms timer</text>
-<text x="1114" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">rf_protocol.h</text>
+<text x="804" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">ESP-NOW 2.4 GHz Receiver + Onboard PCB Antenna</text>
+<text x="804" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#C2410C" font-weight="bold" text-anchor="start" opacity="1.0">Wi-Fi STA Ch 1 (2.412 GHz) | Instant Link</text>
+<text x="804" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Built-in 2.4 GHz PCB antenna (no external antenna needed)</text>
+<text x="804" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Verifies 0xA5, CRC-8 &amp; ESPNOW_FLAG_CALIBRATED</text>
+<text x="804" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Thread-safe handoff to loop(); resets 500 ms timer</text>
+<text x="1114" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">espnow_protocol.h</text>
 <rect x="1150" y="626" width="378" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" opacity="1.0"/>
 <rect x="1150" y="626" width="5" height="166" rx="2.5" ry="2.5" fill="#15803D" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1166" y="651" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dual H-Bridge Driver &amp; 4x TT Gearmotors</text>
-<text x="1166" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">TIM2 PWM: PA0 (Left) / PA1 (Right) @ 0..999</text>
-<text x="1166" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Direction pins: PA2/PA3 (L), PB12/PB13 (R), STBY PB14</text>
+<text x="1166" y="669" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#15803D" font-weight="bold" text-anchor="start" opacity="1.0">LEDC 1 kHz 10-bit: GPIO 25 (PWMA/L) / GPIO 14 (PWMB/R)</text>
+<text x="1166" y="689" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Dir: GPIO 26/27 (L), GPIO 13/32 (R), STBY -&gt; 3V3</text>
 <text x="1166" y="706" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- Soft-knee + [250..540] PWM + TB6612 Short-Brake</text>
 <text x="1166" y="723" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 4x 100 nF ceramic EMI capacitors across motor terminals</text>
 <text x="1514" y="782" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">drive_control.c</text>
@@ -113,23 +113,23 @@
 <rect x="788" y="822" width="5" height="86" rx="2.5" ry="2.5" fill="#0F766E" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="804" y="847" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="13.2" fill="#0F172A" font-weight="bold" text-anchor="start" opacity="1.0">Dual-Language Digital Twin &amp; CI Verification</text>
 <text x="804" y="865" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.2" fill="#0F766E" font-weight="bold" text-anchor="start" opacity="1.0">C99 Native GCC (-Wdouble-promotion -Werror) + Python Mirror (smart_4wd_vehicle/)</text>
-<text x="804" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 14 automated pytest suites verify SSOT parity, Adaptive-R IMU, M/T odometry, lookahead ADAS, CRC-8, and FSM</text>
+<text x="804" y="885" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="10.5" fill="#334155" font-weight="normal" text-anchor="start" opacity="1.0">- 17 automated pytest suites verify SSOT, mirrors, link, CRC-8, IMU, odometry, ADAS &amp; FSM</text>
 <text x="1514" y="898" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.0" fill="#64748B" font-weight="normal" text-anchor="end" opacity="1.0">tests/{control,firmware,platform}/</text>
 <path d="M 971 318 L 971 366" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
-<rect x="926.8" y="332" width="88.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
-<text x="971" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">TIM4 + EXTI</text>
+<rect x="920.4" y="332" width="101.2" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="971" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">ISR + RingBuf</text>
 <path d="M 1351 366 L 1351 318" fill="none" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-5B21B6)"/>
-<rect x="1306.8" y="332" width="88.4" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
-<text x="1351" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C1 + GPIO</text>
+<rect x="1310.0" y="332" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.1" opacity="1.0"/>
+<text x="1351" y="345.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#5B21B6" font-weight="bold" text-anchor="middle" opacity="1.0">I2C + GPIO</text>
 <path d="M 958 626 L 958 580" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-C2410C)"/>
-<rect x="926.6" y="593" width="62.800000000000004" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
-<text x="958" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">SPI1 RX</text>
+<rect x="917.0" y="593" width="82.0" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.1" opacity="1.0"/>
+<text x="958" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#C2410C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW RX</text>
 <path d="M 1339 580 L 1339 626" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-15803D)"/>
 <rect x="1285.2" y="593" width="107.60000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.1" opacity="1.0"/>
-<text x="1339" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">TIM2 PWM + Dir</text>
+<text x="1339" y="606.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#15803D" font-weight="bold" text-anchor="middle" opacity="1.0">LEDC PWM + Dir</text>
 <path d="M 610 709 L 788 709" fill="none" stroke="#B91C1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#arrow-B91C1C)"/>
-<rect x="635.6" y="676" width="126.80000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
-<text x="699" y="689.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">2.4 GHz RF (11 B)</text>
-<text x="699" y="730" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">50 Hz | Auto-ACK</text>
-<text x="699" y="745" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.2" fill="#64748B" font-weight="normal" text-anchor="middle" opacity="1.0">CRC16 + CRC-8</text>
+<rect x="645.2" y="676" width="107.60000000000001" height="20" rx="5" ry="5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.1" opacity="1.0"/>
+<text x="699" y="689.6" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">ESP-NOW (11 B)</text>
+<text x="699" y="730" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.5" fill="#B91C1C" font-weight="bold" text-anchor="middle" opacity="1.0">50 Hz | ~1-3 ms</text>
+<text x="699" y="745" font-family="Arial, Helvetica, Segoe UI, sans-serif" font-size="9.2" fill="#64748B" font-weight="normal" text-anchor="middle" opacity="1.0">Ch 1 | 0xA5 + CRC-8</text>
 </svg>
